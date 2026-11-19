@@ -6,7 +6,8 @@
  * Runs as a persistent companion service alongside Next.js under PM2:
  * pm2 start scripts/cron-scheduler.js --name "reddington-cron"
  *
- * Automatically triggers the daily 24-hour leads report every day at exactly 10:00 AM IST (Asia/Kolkata).
+ * Automatically triggers the daily 24-hour leads report every day at exactly 10:00 AM IST (Asia/Kolkata),
+ * and the sales, leads & traffic performance report every Monday and Thursday at 10:30 AM IST.
  */
 
 const fs = require('fs');
@@ -57,6 +58,28 @@ async function triggerDailyReport() {
   }
 }
 
+// Performance report days (0 = Sunday). Each report covers the full days since the previous one:
+// Monday covers Thursday–Sunday (4 days), Thursday covers Monday–Wednesday (3 days).
+const PERFORMANCE_REPORT_WEEKDAYS = [1, 4];
+let lastPerformanceRunDate = '';
+
+async function triggerPerformanceReport(weekday) {
+  const idx = PERFORMANCE_REPORT_WEEKDAYS.indexOf(weekday);
+  const prevWeekday = PERFORMANCE_REPORT_WEEKDAYS[(idx - 1 + PERFORMANCE_REPORT_WEEKDAYS.length) % PERFORMANCE_REPORT_WEEKDAYS.length];
+  const days = (weekday - prevWeekday + 7) % 7 || 7;
+
+  console.log(`[${new Date().toISOString()}] 📈 Triggering performance report (last ${days} days)...`);
+  try {
+    const { generatePerformanceReport } = await import('../lib/reports/performanceReport.js');
+    const result = await generatePerformanceReport({ days, sendEmail: true });
+    console.log(`✅ Performance report for ${result.period.label}:`, result.sales);
+    console.log('- Traffic:', result.traffic, '- Search:', result.search);
+    console.log('- Email Status:', result.emailResult);
+  } catch (err) {
+    console.error(`❌ [${new Date().toISOString()}] Error in performance report:`, err);
+  }
+}
+
 function checkSchedule() {
   // Get current Indian Standard Time (IST)
   const istFormatter = new Intl.DateTimeFormat('en-CA', {
@@ -85,11 +108,19 @@ function checkSchedule() {
     lastRunDate = todayStr;
     triggerDailyReport();
   }
+
+  // Trigger the performance report at 10:30 AM IST on report days
+  const weekday = new Date(`${todayStr}T00:00:00Z`).getUTCDay();
+  if (PERFORMANCE_REPORT_WEEKDAYS.includes(weekday) && hour === 10 && minute === 30 && lastPerformanceRunDate !== todayStr) {
+    lastPerformanceRunDate = todayStr;
+    triggerPerformanceReport(weekday);
+  }
 }
 
 console.log('------------------------------------------------------------');
 console.log('🕒 Reddington Global Lead Report Cron Daemon Initialized');
 console.log('⏰ Scheduled to run daily at 10:00 AM IST (Asia/Kolkata)');
+console.log('📈 Performance report: Monday & Thursday at 10:30 AM IST');
 console.log('👥 Recipients: Jyotsana Bora, Vishal Bora, sales@reddingtonglobal.com');
 console.log('------------------------------------------------------------');
 

@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "indexnow": "node scripts/indexnow.js"
+    "indexnow": "node scripts/indexnow.js",
+    "report": "node scripts/send-performance-report.js"
   },
   "dependencies": {
     "mongoose": "^9.10.4",
