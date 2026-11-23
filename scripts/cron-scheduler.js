@@ -7,7 +7,8 @@
  * pm2 start scripts/cron-scheduler.js --name "reddington-cron"
  *
  * Automatically triggers the daily 24-hour leads report every day at exactly 10:00 AM IST (Asia/Kolkata),
- * and the sales, leads & traffic performance report every Monday and Thursday at 10:30 AM IST.
+ * the sales, leads & traffic performance report every Monday and Thursday at 10:30 AM IST,
+ * and a one-time booking reminder email to unpaid leads (checked every 15 minutes).
  */
 
 const fs = require('fs');
@@ -80,7 +81,33 @@ async function triggerPerformanceReport(weekday) {
   }
 }
 
+// Booking reminders: one email to leads who stopped without paying (see lib/lead-followup.js)
+const REMINDER_INTERVAL_MS = 15 * 60 * 1000;
+let lastReminderRun = 0;
+let remindersRunning = false;
+
+async function triggerBookingReminders() {
+  if (remindersRunning) return;
+  remindersRunning = true;
+  try {
+    const { sendDueBookingReminders } = await import('../lib/lead-followup.js');
+    const result = await sendDueBookingReminders();
+    if (result.checked) {
+      console.log(`[${new Date().toISOString()}] 📧 Booking reminders: ${result.sent} sent, skipped:`, result.skipped);
+    }
+  } catch (err) {
+    console.error(`❌ [${new Date().toISOString()}] Error sending booking reminders:`, err);
+  } finally {
+    remindersRunning = false;
+  }
+}
+
 function checkSchedule() {
+  if (Date.now() - lastReminderRun >= REMINDER_INTERVAL_MS) {
+    lastReminderRun = Date.now();
+    triggerBookingReminders();
+  }
+
   // Get current Indian Standard Time (IST)
   const istFormatter = new Intl.DateTimeFormat('en-CA', {
     timeZone: 'Asia/Kolkata',
@@ -121,6 +148,7 @@ console.log('------------------------------------------------------------');
 console.log('🕒 Reddington Global Lead Report Cron Daemon Initialized');
 console.log('⏰ Scheduled to run daily at 10:00 AM IST (Asia/Kolkata)');
 console.log('📈 Performance report: Monday & Thursday at 10:30 AM IST');
+console.log('📧 Booking reminders to unpaid leads: checked every 15 minutes');
 console.log('👥 Recipients: Jyotsana Bora, Vishal Bora, sales@reddingtonglobal.com');
 console.log('------------------------------------------------------------');
 

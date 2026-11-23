@@ -3,6 +3,7 @@ import crypto from 'crypto';
 import { connectDB } from '../../../lib/mongodb';
 import Order from '../../../models/Order';
 import { sendInvoiceEmail, sendRejectionEmail } from '../../../lib/email';
+import { claimRejectionNotice } from '../../../lib/lead-followup';
 import { getISTTimestamp } from '../../../lib/date';
 
 export async function POST(req) {
@@ -52,7 +53,7 @@ export async function POST(req) {
         }
       }
 
-      if (failedDoc?.customer?.email || failedDoc?.email) {
+      if ((failedDoc?.customer?.email || failedDoc?.email) && (await claimRejectionNotice(razorpay_order_id))) {
         try {
           await sendRejectionEmail({
             order: failedDoc,

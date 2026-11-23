@@ -168,6 +168,13 @@ const OrderSchema = new mongoose.Schema(
       type: Boolean,
       default: false,
     },
+    // Booking reminder for unpaid leads: checked once per order, sent at most once per person
+    reminderCheckedAt: {
+      type: Date,
+    },
+    reminderSentAt: {
+      type: Date,
+    },
 
     paidAt: {
       type: Date,

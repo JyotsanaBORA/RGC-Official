@@ -3,6 +3,7 @@ import crypto from 'crypto';
 import { connectDB } from '../../../lib/mongodb';
 import Order from '../../../models/Order';
 import { sendInvoiceEmail, sendRejectionEmail } from '../../../lib/email';
+import { personAlreadyEmailed } from '../../../lib/lead-followup';
 import { getISTTimestamp } from '../../../lib/date';
 
 /**
@@ -181,7 +182,11 @@ export async function POST(req) {
         );
 
         if (orderDoc) {
-          shouldSendRejection = true;
+          // One follow-up email per person: skip if they already got one on another booking
+          shouldSendRejection = !(await personAlreadyEmailed(orderDoc));
+          if (!shouldSendRejection) {
+            console.log(`[Razorpay Webhook] Customer of order ${orderId} was already emailed on another booking. Skipping rejection notice.`);
+          }
         } else {
           const existing = await Order.findOne({ orderId });
           if (existing && existing.rejectionSent) {

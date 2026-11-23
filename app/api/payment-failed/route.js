@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { connectDB } from '../../../lib/mongodb';
 import Order from '../../../models/Order';
 import { sendRejectionEmail } from '../../../lib/email';
+import { claimRejectionNotice } from '../../../lib/lead-followup';
 import { getISTTimestamp } from '../../../lib/date';
 
 export async function POST(req) {
@@ -37,7 +38,8 @@ export async function POST(req) {
 
     // Send rejection/incomplete payment notice email to the client
     const targetCustomer = orderDoc?.customer || customer;
-    if (targetCustomer?.email) {
+    // Without a saved booking there is nothing to check against, so only known bookings get a notice
+    if (targetCustomer?.email && orderDoc && (await claimRejectionNotice(order_id))) {
       try {
         await sendRejectionEmail({
           order: orderDoc || { orderId: order_id, service: 'Strategic Business Consultancy' },

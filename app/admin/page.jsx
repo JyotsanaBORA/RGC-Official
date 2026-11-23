@@ -686,6 +686,11 @@ export default function AdminPage() {
                               🎯 Interested: {order.interestedPlan}
                             </div>
                           )}
+                          {order.reminderSentAt && (
+                            <div style={{ fontSize: '11px', color: '#475569', marginTop: '2px' }}>
+                              📧 Booking reminder emailed {new Date(order.reminderSentAt).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })}
+                            </div>
+                          )}
 
                           {/* Traffic Source & Ad Campaign Attribution Badge */}
                           <div style={{ marginTop: '8px', display: 'flex', flexWrap: 'wrap', gap: '4px', alignItems: 'center' }}>

@@ -99,6 +99,7 @@ export async function GET(req) {
         callStatus: callStatus,
         callNotes: order.callNotes || '',
         calledAt: order.calledAt || null,
+        reminderSentAt: order.reminderSentAt || null,
         createdAt: order.createdAt || null,
         paidAt: order.paidAt || null,
         failedAt: order.failedAt || null,
