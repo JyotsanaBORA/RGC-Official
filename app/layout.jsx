@@ -64,6 +64,12 @@ export const metadata = {
       'max-snippet': -1,
     },
   },
+  verification: {
+    other: {
+      // Meta Business Settings → Brand safety → Domains
+      'facebook-domain-verification': 'unmmsu6vkimx7f38mpp1ymmodnsc5a',
+    },
+  },
 };
 
 const jsonLd = {
