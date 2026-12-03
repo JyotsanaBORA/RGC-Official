@@ -29,11 +29,19 @@ function getContextualPrompts(path = '') {
       'How do I book a payroll consultation?',
     ];
   }
+  if (path.includes('vetting')) {
+    return [
+      'How does vendor & client vetting work?',
+      'What do you check on a vendor?',
+      'Which countries do you cover?',
+      'How do I book a ₹99 consultation?',
+    ];
+  }
   if (path.includes('bpo')) {
     return [
       'Tell me about 24/7 dual-shore customer care',
       'How does inbound SDR lead qualification work?',
-      'How does vendor & client vetting work?',
+      'What back office & KYC services do you offer?',
       'How do I book a ₹99 strategy consultation?',
     ];
   }
@@ -150,7 +158,7 @@ function ChatMessageContent({ content }) {
 
   flushList();
 
-  const serviceUrlMatch = content.match(/https?:\/\/[^\s)]+(?:\/services\/[a-z0-9-]+|\/contact|\/bpo-partnerships)/i);
+  const serviceUrlMatch = content.match(/https?:\/\/[^\s)]+(?:\/services\/[a-z0-9-]+|\/contact|\/vendor-client-vetting)/i);
   const hasWhatsApp = /wa\.me|\+91\s*98182\s*24995|9818224995/i.test(content);
 
   if (serviceUrlMatch || hasWhatsApp) {
@@ -176,7 +184,7 @@ function ChatMessageContent({ content }) {
         btnLabel = 'Explore BPO Sales & Operations →';
       } else if (matchedUrl.includes('bpo-backoffice')) {
         btnLabel = 'Explore Back Office Solutions →';
-      } else if (matchedUrl.includes('bpo-partnerships')) {
+      } else if (matchedUrl.includes('vendor-client-vetting')) {
         btnLabel = 'Explore Vendor & Client Vetting →';
       } else if (matchedUrl.includes('digital-marketing')) {
         btnLabel = 'Explore Digital Marketing →';

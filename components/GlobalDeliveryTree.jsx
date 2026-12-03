@@ -132,16 +132,16 @@ export default function GlobalDeliveryTree() {
 
           {/* Level 4: Unified Foundation Base */}
           <div className="rg-tree-base">
-            <Link href="/bpo-partnerships" className="rg-tree-base-box">
+            <Link href="/vendor-client-vetting" className="rg-tree-base-box">
               <div className="rg-tree-base-meta">
                 <span className="rg-tree-base-tag">UNIFIED CAPABILITY FOUNDATION</span>
                 <span className="rg-tree-base-title">Global Delivery Partner</span>
                 <p className="rg-tree-base-desc">
-                  Dual-shore execution hubs, enterprise SLA governance, and BPO campaign partnerships.
+                  Dual-shore execution hubs, enterprise SLA governance, and vendor & client vetting before every partnership.
                 </p>
               </div>
               <span className="btn btn--gold btn--sm rg-tree-base-btn">
-                Explore Partnerships &rarr;
+                Explore Vendor &amp; Client Vetting &rarr;
               </span>
             </Link>
           </div>

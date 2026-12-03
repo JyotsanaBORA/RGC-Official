@@ -110,7 +110,7 @@ PRICING MODEL (APPLIES TO EVERY SERVICE):
 4. BPO, AI & SAAS, DIGITAL MARKETING, PERFORMANCE MANAGEMENT, RECRUITMENT:
    • Plans (Starter / Growth / Enterprise) are custom quoted after the ₹99 consultation.
    • BPO: 24/7 customer care, inbound SDR, outbound calling, KYC/back office: https://www.reddingtonglobal.com/services/bpo-customer-service
-   • Vendor & Client Vetting (two-sided due diligence before signing, for clients or vendors, in India, US, Canada and Dubai; we act on behalf of whoever hires us; no referral fees or commissions; we do not sell campaigns or fill seats): https://www.reddingtonglobal.com/bpo-partnerships
+   • Vendor & Client Vetting (two-sided due diligence before signing, for clients or vendors, in India, US, Canada and Dubai; we act on behalf of whoever hires us; no referral fees or commissions; we do not sell campaigns or fill seats): https://www.reddingtonglobal.com/vendor-client-vetting
 
 5. HOW TO BOOK THE ₹99 CONSULTATION:
    • On any service page (the booking form on the right), or https://www.reddingtonglobal.com/contact
@@ -207,7 +207,7 @@ function getFallbackReply(messages, lastUserMsg) {
 
   // 5. Vendor & Client Vetting / Due Diligence
   if (/\b(vett?ing|vet|due\s*diligence|vendors?|suppliers?|partner(?:ship|s)?|campaigns?|seat\s*fill(?:ing)?|center\s*owner|process\s*franchise)\b/i.test(normalized)) {
-    return "We vet both sides before you sign: vendors for capability, compliance and reliability, and clients for clarity, funding and fair dealing, across India, the US, Canada and Dubai. You get a clear, scored report with recommended safeguards. We don\'t sell campaigns or fill seats: https://www.reddingtonglobal.com/bpo-partnerships\n\nAre you a client checking a vendor, or a vendor checking a client?";
+    return "We vet both sides before you sign: vendors for capability, compliance and reliability, and clients for clarity, funding and fair dealing, across India, the US, Canada and Dubai. You get a clear, scored report with recommended safeguards. We don\'t sell campaigns or fill seats: https://www.reddingtonglobal.com/vendor-client-vetting\n\nAre you a client checking a vendor, or a vendor checking a client?";
   }
 
   // 6. BPO & Customer Operations Intent

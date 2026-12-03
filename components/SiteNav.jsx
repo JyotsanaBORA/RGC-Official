@@ -80,19 +80,6 @@ export default function SiteNav() {
       ),
     },
     {
-      id: 'bpo-partnerships',
-      label: 'Vendor & Client Vetting',
-      href: '/bpo-partnerships',
-      icon: (
-        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-          <path d="m11 17 2 2a1 1 0 0 0 1.4 0l4.3-4.3a1 1 0 0 0 0-1.4l-2.3-2.3a1 1 0 0 0-1.4 0L13 13" />
-          <path d="m13 13-3.3-3.3a1 1 0 0 0-1.4 0L6 12a1 1 0 0 0 0 1.4l4.3 4.3a1 1 0 0 0 1.4 0l2-2" />
-          <path d="m18 11 3-3a2.8 2.8 0 0 0 0-4v0a2.8 2.8 0 0 0-4 0l-3 3" />
-          <path d="m6 13-3 3a2.8 2.8 0 0 0 0 4v0a2.8 2.8 0 0 0 4 0l3-3" />
-        </svg>
-      ),
-    },
-    {
       id: 'about',
       label: 'Who We Are',
       href: '/about',
@@ -100,6 +87,17 @@ export default function SiteNav() {
         <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
           <circle cx="12" cy="12" r="10" />
           <path d="M12 16v-4M12 8h.01" />
+        </svg>
+      ),
+    },
+    {
+      id: 'vetting',
+      label: 'Vendor & Client Vetting',
+      href: '/vendor-client-vetting',
+      icon: (
+        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+          <path d="m9 12 2 2 4-4" />
         </svg>
       ),
     },
@@ -160,9 +158,7 @@ export default function SiteNav() {
     },
   ];
 
-  const displayedNavMenuItems = isHome
-    ? navMenuItems
-    : navMenuItems.filter((item) => item.id !== 'bpo-partnerships');
+  const displayedNavMenuItems = navMenuItems;
 
   return (
     <>
@@ -505,23 +501,10 @@ export default function SiteNav() {
                       </ul>
                     </div>
                   </div>
-
-                  {/* Unified Global Delivery Partner Strip */}
-                  {isHome && (
-                    <div className="infosys-partner-banner">
-                      <div className="infosys-partner-banner__meta">
-                        <span className="infosys-partner-banner__tag">GLOBAL DELIVERY PARTNER</span>
-                        <p className="infosys-partner-banner__title">Vendor & Client Vetting Before You Sign</p>
-                      </div>
-                      <Link href="/bpo-partnerships" className="btn btn--gold btn--sm" onClick={() => setIsOpen(false)}>
-                        Explore Vendor & Client Vetting →
-                      </Link>
-                    </div>
-                  )}
                 </div>
               )}
 
-              {isHome && activeTab === 'bpo-partnerships' && (
+              {activeTab === 'vetting' && (
                 <div className="infosys-single-view">
                   <div className="infosys-panel__header">
                     <h2 className="infosys-panel__title">Vendor & Client Vetting</h2>
@@ -535,10 +518,10 @@ export default function SiteNav() {
                       We check vendors for capability, compliance and reliability, and clients for clarity, funding and fair dealing, then give you a clear, scored report with recommended safeguards.
                     </p>
                     <div style={{ marginTop: '20px', display: 'flex', gap: '12px' }}>
-                      <Link href="/bpo-partnerships" className="btn btn--gold btn--sm" onClick={() => setIsOpen(false)}>
+                      <Link href="/vendor-client-vetting" className="btn btn--gold btn--sm" onClick={() => setIsOpen(false)}>
                         Go to Vendor & Client Vetting →
                       </Link>
-                      <Link href="/bpo-partnerships#partner-form" className="btn btn--ghost btn--sm" onClick={() => setIsOpen(false)}>
+                      <Link href="/vendor-client-vetting#partner-form" className="btn btn--ghost btn--sm" onClick={() => setIsOpen(false)}>
                         Request a Call
                       </Link>
                     </div>

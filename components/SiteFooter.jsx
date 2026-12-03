@@ -19,7 +19,7 @@ export default function SiteFooter() {
         <nav className="footer__col" aria-label="Useful links">
           <h4>Useful Links</h4>
           <Link href="/about">About Us</Link>
-          <Link href="/bpo-partnerships">Vendor &amp; Client Vetting</Link>
+          <Link href="/vendor-client-vetting">Vendor &amp; Client Vetting</Link>
           <Link href="/#services">Our Services</Link>
           <Link href="/team">Our Team</Link>
           <Link href="/careers">Careers</Link>

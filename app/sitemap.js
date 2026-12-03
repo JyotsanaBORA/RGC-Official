@@ -7,7 +7,7 @@ export default function sitemap() {
   const staticRoutes = [
     '',
     '/about',
-    '/bpo-partnerships',
+    '/vendor-client-vetting',
     '/careers',
     '/contact',
     '/faq',

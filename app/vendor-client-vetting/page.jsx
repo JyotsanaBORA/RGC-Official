@@ -2,14 +2,14 @@ import SiteNav from '../../components/SiteNav';
 import SiteFooter from '../../components/SiteFooter';
 import ClientScripts from '../../components/ClientScripts';
 import ServiceFaqAccordion from '../../components/ServiceFaqAccordion';
-import BpoPartnerForm from './BpoPartnerForm';
+import VettingForm from './VettingForm';
 
 export const metadata = {
   title: 'Vendor & Client Vetting, Due Diligence Consultancy',
   description:
     'Two-sided vetting for businesses in India, the US, Canada and Dubai. We verify vendors and clients before you sign, reducing risk and disputes.',
   keywords:
-    'vendor due diligence, vendor vetting, client vetting, supplier verification, third-party risk assessment, business partner verification, procurement risk consultancy, BPO due diligence',
+    'vendor due diligence, vendor vetting, client vetting, supplier verification, third-party risk assessment, business partner verification, procurement risk consultancy',
   openGraph: {
     title: 'Vendor & Client Vetting — Reddington Global',
     description:
@@ -102,9 +102,9 @@ const forVendors = {
     'Support with fair terms, so you are protected as well as the client.',
   ],
   who: [
-    'BPOs, call centers and service providers',
-    'Agencies, consultants and contractors',
-    'Manufacturers and suppliers',
+    'Service providers, agencies and consultants',
+    'Manufacturers, suppliers and contractors',
+    'BPOs and outsourcing firms',
     'Growing firms that want to compete for larger clients',
   ],
 };
@@ -188,7 +188,7 @@ function SectionHead({ eyebrow, title, accent, lead }) {
   );
 }
 
-export default function BpoPartnershipsPage() {
+export default function VendorClientVettingPage() {
   return (
     <>
       <div className="progress" id="progressBar" aria-hidden="true"></div>
@@ -200,7 +200,7 @@ export default function BpoPartnershipsPage() {
           <div
             className="svc-hero__bg"
             // Soft blur and slight darkening keep the hero text readable; the scale hides blurred edges
-            style={{ backgroundImage: 'url(/assets/img/svc-bpo-opt.webp)', filter: 'blur(4px) brightness(0.8)', transform: 'scale(1.06)' }}
+            style={{ backgroundImage: 'url(/assets/img/svc-compliance-opt.webp)', filter: 'blur(4px) brightness(0.8)', transform: 'scale(1.06)' }}
           ></div>
           <div className="svc-hero__veil"></div>
           <div className="container svc-hero__content">
@@ -462,7 +462,7 @@ export default function BpoPartnershipsPage() {
             </div>
 
             <div className="ct-form-wrap">
-              <BpoPartnerForm />
+              <VettingForm />
             </div>
           </div>
         </section>

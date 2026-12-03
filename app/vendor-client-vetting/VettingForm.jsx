@@ -2,7 +2,7 @@
 import React, { useState } from 'react';
 import { trackLeadSubmission } from '../../lib/analytics/events';
 
-export default function BpoPartnerForm() {
+export default function VettingForm() {
   const [submitted, setSubmitted] = useState(false);
   const [formData, setFormData] = useState({
     name: '',
@@ -42,7 +42,7 @@ export default function BpoPartnerForm() {
   };
 
   return (
-    <div className="bpo-form-container" id="partner-form">
+    <div className="vetting-form-container" id="partner-form">
       <div className="ct-form-header">
         <p className="ct-form-header__eyebrow">Vetting Enquiry</p>
         <h3 className="ct-form-header__title">Request a Call</h3>
@@ -53,7 +53,7 @@ export default function BpoPartnerForm() {
       </div>
 
       {submitted ? (
-        <div className="bpo-success-state" style={{ textAlign: 'center', padding: '36px 20px' }}>
+        <div className="vetting-success-state" style={{ textAlign: 'center', padding: '36px 20px' }}>
           <div style={{ fontSize: '42px', marginBottom: '12px' }}>✓</div>
           <h4 style={{ fontSize: '22px', color: '#F6D97E', marginBottom: '8px' }}>Enquiry Received</h4>
           <p style={{ color: 'rgba(255,255,255,0.8)', maxWidth: '440px', margin: '0 auto' }}>
