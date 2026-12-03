@@ -3,7 +3,7 @@ import React from 'react';
 const LEADERS = [
   {
     name: 'Jyotsana Bora',
-    role: 'Founder & CHRO',
+    role: 'Founder & CEO',
     badge: 'Human Capital Strategy',
     photo: '/assets/img/jyotsana.webp',
     bio: 'Founded Reddington Global in 2022 with a people-first ethos. Psychology Honours background with deep expertise in workforce design, executive talent acquisition, and organizational development across India and international delivery hubs.',
