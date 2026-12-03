@@ -200,9 +200,6 @@ export default function SiteNav() {
           <div className="infosys-header__right">
             {isHome && (
               <>
-                <Link href="/bpo-partnerships" className="infosys-header__pill-link">
-                  BPO Partnerships
-                </Link>
                 <Link
                   href="/contact"
                   className="btn btn--gold btn--sm"
