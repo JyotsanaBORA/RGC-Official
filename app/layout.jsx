@@ -85,13 +85,13 @@ const jsonLd = {
   email: 'sales@reddingtonglobal.com',
   address: {
     '@type': 'PostalAddress',
-    streetAddress: 'Unit 319, 3rd Floor, Suncity Success Tower, Sector 65, Golf Course Extension Road',
-    addressLocality: 'Gurugram',
+    streetAddress: 'Suncity Success Tower, Sector 65',
+    addressLocality: 'Gurgaon',
     addressRegion: 'Haryana',
     postalCode: '122101',
     addressCountry: 'IN',
   },
-  hasMap: 'https://www.google.com/maps/search/?api=1&query=Suncity+Success+Tower+Sector+65+Golf+Course+Extension+Road+Gurugram',
+  hasMap: 'https://www.google.com/maps/search/?api=1&query=Suncity+Success+Tower+Sector+65+Gurgaon',
   sameAs: ['https://www.linkedin.com/company/reddingtonglobal/'],
 };
 

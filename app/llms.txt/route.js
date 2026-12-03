@@ -41,7 +41,7 @@ ${services}
 
 - Email: sales@reddingtonglobal.com
 - Phone / WhatsApp: +91 98182 24995
-- Office: Unit 319, 3rd Floor, Suncity Success Tower, Sector 65, Golf Course Extension Road, Gurugram, Haryana 122101, India
+- Office: Suncity Success Tower, Sector 65, Gurgaon, Haryana 122101, India
 `;
 
   return new Response(body, {
