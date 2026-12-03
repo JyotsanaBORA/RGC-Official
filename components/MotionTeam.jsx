@@ -11,7 +11,7 @@ const LEADERS = [
   },
   {
     name: 'Vishal Bora',
-    role: 'Co-Founder & CEO',
+    role: 'Founder & Investor',
     badge: 'Harvard Business School Alum',
     photo: '/assets/img/vishal.webp',
     position: 'center 25%',
