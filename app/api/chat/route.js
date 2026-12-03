@@ -110,7 +110,7 @@ PRICING MODEL (APPLIES TO EVERY SERVICE):
 4. BPO, AI & SAAS, DIGITAL MARKETING, PERFORMANCE MANAGEMENT, RECRUITMENT:
    • Plans (Starter / Growth / Enterprise) are custom quoted after the ₹99 consultation.
    • BPO: 24/7 customer care, inbound SDR, outbound calling, KYC/back office: https://www.reddingtonglobal.com/services/bpo-customer-service
-   • BPO Partnerships for call center owners: https://www.reddingtonglobal.com/bpo-partnerships
+   • Vendor & Client Vetting (two-sided due diligence before signing, for clients or vendors, in India, US, Canada and Dubai; we act on behalf of whoever hires us; no referral fees or commissions; we do not sell campaigns or fill seats): https://www.reddingtonglobal.com/bpo-partnerships
 
 5. HOW TO BOOK THE ₹99 CONSULTATION:
    • On any service page (the booking form on the right), or https://www.reddingtonglobal.com/contact
@@ -205,9 +205,9 @@ function getFallbackReply(messages, lastUserMsg) {
     return "Website plans start @ **₹4,999** (Basic), with Standard from ₹9,999 and Premium from ₹19,999 for payments, bookings and CRM integrations. Book a **₹99 consultation** and we will recommend the right plan, timeline and quote: https://www.reddingtonglobal.com/services/web-development#plans\n\nWhat type of website or business are you looking to launch?";
   }
 
-  // 5. BPO Partnerships / Seat Filling
-  if (/\b(partner(?:ship|s)?|campaign(?:s)?|seat\s*fill(?:ing)?|center\s*owner|process\s*franchise)\b/i.test(normalized)) {
-    return "We partner with qualified BPO centers to place verified enterprise voice & non-voice campaigns: https://www.reddingtonglobal.com/bpo-partnerships\n\nHow many active seats does your center operate?";
+  // 5. Vendor & Client Vetting / Due Diligence
+  if (/\b(vett?ing|vet|due\s*diligence|vendors?|suppliers?|partner(?:ship|s)?|campaigns?|seat\s*fill(?:ing)?|center\s*owner|process\s*franchise)\b/i.test(normalized)) {
+    return "We vet both sides before you sign: vendors for capability, compliance and reliability, and clients for clarity, funding and fair dealing, across India, the US, Canada and Dubai. You get a clear, scored report with recommended safeguards. We don\'t sell campaigns or fill seats: https://www.reddingtonglobal.com/bpo-partnerships\n\nAre you a client checking a vendor, or a vendor checking a client?";
   }
 
   // 6. BPO & Customer Operations Intent

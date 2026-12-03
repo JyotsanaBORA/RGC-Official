@@ -5,16 +5,13 @@ import { trackLeadSubmission } from '../../lib/analytics/events';
 export default function BpoPartnerForm() {
   const [submitted, setSubmitted] = useState(false);
   const [formData, setFormData] = useState({
+    name: '',
     companyName: '',
-    contactPerson: '',
     email: '',
     phone: '',
-    location: '',
-    seatCapacity: '',
-    campaignType: 'US Voice Process',
-    infrastructure: '',
-    experience: '',
-    message: '',
+    role: 'Client',
+    project: '',
+    contactTime: '',
   });
 
   const handleChange = (e) => {
@@ -25,23 +22,20 @@ export default function BpoPartnerForm() {
   const handleSubmit = (e) => {
     e.preventDefault();
     trackLeadSubmission({
-      form_name: 'bpo_partnership_registration',
-      service_requested: `BPO Partnership - ${formData.campaignType} (${formData.seatCapacity || 'Seats unspecified'})`,
+      form_name: 'vetting_enquiry',
+      service_requested: `Vendor & Client Vetting - ${formData.role}`,
       company: formData.companyName,
-      amount: 5000,
+      amount: 99,
     });
-    const subject = encodeURIComponent(`BPO Partnership Registration: ${formData.companyName}`);
+    const subject = encodeURIComponent(`Vetting Enquiry (${formData.role}): ${formData.companyName}`);
     const body = encodeURIComponent(
-      `Company Name: ${formData.companyName}\n` +
-      `Contact Person: ${formData.contactPerson}\n` +
+      `Name: ${formData.name}\n` +
+      `Company: ${formData.companyName}\n` +
       `Email: ${formData.email}\n` +
       `Phone: ${formData.phone}\n` +
-      `Location: ${formData.location}\n` +
-      `Available Seats: ${formData.seatCapacity}\n` +
-      `Preferred Campaign: ${formData.campaignType}\n` +
-      `Infrastructure/Dialer: ${formData.infrastructure}\n` +
-      `Experience Summary: ${formData.experience}\n\n` +
-      `Additional Notes:\n${formData.message}`
+      `I am a: ${formData.role}\n` +
+      `Preferred Contact Time: ${formData.contactTime}\n\n` +
+      `About the Project:\n${formData.project}`
     );
     window.location.href = `mailto:sales@reddingtonglobal.com?subject=${subject}&body=${body}`;
     setSubmitted(true);
@@ -50,10 +44,10 @@ export default function BpoPartnerForm() {
   return (
     <div className="bpo-form-container" id="partner-form">
       <div className="ct-form-header">
-        <p className="ct-form-header__eyebrow">Partner Onboarding</p>
-        <h3 className="ct-form-header__title">Register Your Call Center</h3>
+        <p className="ct-form-header__eyebrow">Vetting Enquiry</p>
+        <h3 className="ct-form-header__title">Request a Call</h3>
         <p style={{ color: 'rgba(255,255,255,0.75)', fontSize: '14px', marginTop: '6px' }}>
-          Tell us about your team and capacity. Our partnership managers will review your profile and reach out within 24 hours.
+          Your details stay confidential. We reply within one business day.
         </p>
         <div className="ct-form-header__rule" aria-hidden="true"></div>
       </div>
@@ -61,9 +55,9 @@ export default function BpoPartnerForm() {
       {submitted ? (
         <div className="bpo-success-state" style={{ textAlign: 'center', padding: '36px 20px' }}>
           <div style={{ fontSize: '42px', marginBottom: '12px' }}>✓</div>
-          <h4 style={{ fontSize: '22px', color: '#F6D97E', marginBottom: '8px' }}>Registration Received</h4>
+          <h4 style={{ fontSize: '22px', color: '#F6D97E', marginBottom: '8px' }}>Enquiry Received</h4>
           <p style={{ color: 'rgba(255,255,255,0.8)', maxWidth: '440px', margin: '0 auto' }}>
-            Thank you for registering. Your details have been routed to our BPO Campaign Management desk. We will connect with you shortly.
+            Thank you. Our team will call you within one business day to understand your project.
           </p>
           <button
             type="button"
@@ -71,169 +65,69 @@ export default function BpoPartnerForm() {
             style={{ marginTop: '20px' }}
             onClick={() => setSubmitted(false)}
           >
-            Submit Another Center
+            Submit Another Enquiry
           </button>
         </div>
       ) : (
         <form className="ct-form" onSubmit={handleSubmit}>
           <div className="ct-form__row">
             <div className="ff">
-              <input
-                id="bpCompany"
-                name="companyName"
-                type="text"
-                placeholder=" "
-                required
-                value={formData.companyName}
-                onChange={handleChange}
-              />
-              <label htmlFor="bpCompany">Company / Call Center Name *</label>
+              <input id="vtName" name="name" type="text" placeholder=" " required value={formData.name} onChange={handleChange} />
+              <label htmlFor="vtName">Name *</label>
               <span className="ff__bar"></span>
             </div>
 
             <div className="ff">
-              <input
-                id="bpPerson"
-                name="contactPerson"
-                type="text"
-                placeholder=" "
-                required
-                value={formData.contactPerson}
-                onChange={handleChange}
-              />
-              <label htmlFor="bpPerson">Contact Person Name & Title *</label>
+              <input id="vtCompany" name="companyName" type="text" placeholder=" " required value={formData.companyName} onChange={handleChange} />
+              <label htmlFor="vtCompany">Company *</label>
               <span className="ff__bar"></span>
             </div>
           </div>
 
           <div className="ct-form__row">
             <div className="ff">
-              <input
-                id="bpEmail"
-                name="email"
-                type="email"
-                placeholder=" "
-                required
-                value={formData.email}
-                onChange={handleChange}
-              />
-              <label htmlFor="bpEmail">Business Email *</label>
+              <input id="vtEmail" name="email" type="email" placeholder=" " required value={formData.email} onChange={handleChange} />
+              <label htmlFor="vtEmail">Email *</label>
               <span className="ff__bar"></span>
             </div>
 
             <div className="ff">
-              <input
-                id="bpPhone"
-                name="phone"
-                type="tel"
-                placeholder=" "
-                required
-                value={formData.phone}
-                onChange={handleChange}
-              />
-              <label htmlFor="bpPhone">Phone / WhatsApp Number *</label>
-              <span className="ff__bar"></span>
-            </div>
-          </div>
-
-          <div className="ct-form__row">
-            <div className="ff">
-              <input
-                id="bpLocation"
-                name="location"
-                type="text"
-                placeholder=" "
-                required
-                value={formData.location}
-                onChange={handleChange}
-              />
-              <label htmlFor="bpLocation">Operating Location (City, Country) *</label>
-              <span className="ff__bar"></span>
-            </div>
-
-            <div className="ff ct-form__select-wrap">
-              <select
-                id="bpSeats"
-                name="seatCapacity"
-                required
-                value={formData.seatCapacity}
-                onChange={handleChange}
-              >
-                <option value="" disabled hidden></option>
-                <option value="10 - 25 Seats">10 – 25 Seats</option>
-                <option value="25 - 50 Seats">25 – 50 Seats</option>
-                <option value="50 - 100 Seats">50 – 100 Seats</option>
-                <option value="100+ Seats">100+ Enterprise Seats</option>
-              </select>
-              <label htmlFor="bpSeats">Available Seat Capacity *</label>
+              <input id="vtPhone" name="phone" type="tel" placeholder=" " required value={formData.phone} onChange={handleChange} />
+              <label htmlFor="vtPhone">Phone *</label>
               <span className="ff__bar"></span>
             </div>
           </div>
 
           <div className="ct-form__row">
             <div className="ff ct-form__select-wrap">
-              <select
-                id="bpCampaign"
-                name="campaignType"
-                value={formData.campaignType}
-                onChange={handleChange}
-              >
-                <option value="US Voice (Outbound / Inbound)">US Voice (Outbound / Inbound)</option>
-                <option value="Financial Services & Debt Campaigns">Financial Services & Debt Campaigns</option>
-                <option value="24/7 Customer Care & Support">24/7 Customer Care & Support</option>
-                <option value="Lead Generation & Surveys">Lead Generation & Surveys</option>
-                <option value="Back Office & Non-Voice">Back Office & Non-Voice</option>
+              <select id="vtRole" name="role" value={formData.role} onChange={handleChange}>
+                <option value="Client">Client</option>
+                <option value="Vendor">Vendor</option>
+                <option value="Both">Both</option>
               </select>
-              <label htmlFor="bpCampaign">Primary Campaign Domain</label>
+              <label htmlFor="vtRole">I am a</label>
               <span className="ff__bar"></span>
             </div>
 
             <div className="ff">
-              <input
-                id="bpInfra"
-                name="infrastructure"
-                type="text"
-                placeholder=" "
-                value={formData.infrastructure}
-                onChange={handleChange}
-              />
-              <label htmlFor="bpInfra">Dialer / Infra (e.g. Vicidial, Five9)</label>
+              <input id="vtTime" name="contactTime" type="text" placeholder=" " value={formData.contactTime} onChange={handleChange} />
+              <label htmlFor="vtTime">Preferred Contact Time</label>
               <span className="ff__bar"></span>
             </div>
           </div>
 
           <div className="ff ff--textarea">
-            <textarea
-              id="bpExp"
-              name="experience"
-              rows={2}
-              placeholder=" "
-              value={formData.experience}
-              onChange={handleChange}
-            />
-            <label htmlFor="bpExp">Prior Campaign Experience & Highlights</label>
-            <span className="ff__bar"></span>
-          </div>
-
-          <div className="ff ff--textarea">
-            <textarea
-              id="bpMsg"
-              name="message"
-              rows={3}
-              placeholder=" "
-              value={formData.message}
-              onChange={handleChange}
-            />
-            <label htmlFor="bpMsg">Any specific requirements or queries?</label>
+            <textarea id="vtProject" name="project" rows={4} placeholder=" " required value={formData.project} onChange={handleChange} />
+            <label htmlFor="vtProject">Tell us about the project *</label>
             <span className="ff__bar"></span>
           </div>
 
           <div style={{ display: 'flex', gap: '14px', alignItems: 'center', flexWrap: 'wrap', marginTop: '10px' }}>
             <button type="submit" className="btn btn--gold">
-              Register Your Call Center →
+              Request a Call →
             </button>
             <a href="tel:+919818224995" className="btn btn--ghost btn--sm">
-              Speak With Our Partnership Team
+              Call +91 98182 24995
             </a>
           </div>
         </form>

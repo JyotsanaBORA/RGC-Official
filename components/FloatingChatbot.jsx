@@ -33,7 +33,7 @@ function getContextualPrompts(path = '') {
     return [
       'Tell me about 24/7 dual-shore customer care',
       'How does inbound SDR lead qualification work?',
-      'How do BPO Partnerships & Campaign seat-filling work?',
+      'How does vendor & client vetting work?',
       'How do I book a ₹99 strategy consultation?',
     ];
   }
@@ -177,7 +177,7 @@ function ChatMessageContent({ content }) {
       } else if (matchedUrl.includes('bpo-backoffice')) {
         btnLabel = 'Explore Back Office Solutions →';
       } else if (matchedUrl.includes('bpo-partnerships')) {
-        btnLabel = 'Explore BPO Partnerships →';
+        btnLabel = 'Explore Vendor & Client Vetting →';
       } else if (matchedUrl.includes('digital-marketing')) {
         btnLabel = 'Explore Digital Marketing →';
       } else if (matchedUrl.includes('recruitment-hiring')) {

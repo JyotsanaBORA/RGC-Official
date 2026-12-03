@@ -81,7 +81,7 @@ export default function SiteNav() {
     },
     {
       id: 'bpo-partnerships',
-      label: 'BPO Partnerships',
+      label: 'Vendor & Client Vetting',
       href: '/bpo-partnerships',
       icon: (
         <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -511,10 +511,10 @@ export default function SiteNav() {
                     <div className="infosys-partner-banner">
                       <div className="infosys-partner-banner__meta">
                         <span className="infosys-partner-banner__tag">GLOBAL DELIVERY PARTNER</span>
-                        <p className="infosys-partner-banner__title">Campaign Opportunities for BPOs & Call Centers</p>
+                        <p className="infosys-partner-banner__title">Vendor & Client Vetting Before You Sign</p>
                       </div>
                       <Link href="/bpo-partnerships" className="btn btn--gold btn--sm" onClick={() => setIsOpen(false)}>
-                        Explore BPO Partnerships →
+                        Explore Vendor & Client Vetting →
                       </Link>
                     </div>
                   )}
@@ -524,22 +524,22 @@ export default function SiteNav() {
               {isHome && activeTab === 'bpo-partnerships' && (
                 <div className="infosys-single-view">
                   <div className="infosys-panel__header">
-                    <h2 className="infosys-panel__title">BPO Partnerships</h2>
+                    <h2 className="infosys-panel__title">Vendor & Client Vetting</h2>
                     <p className="infosys-panel__desc">
-                      Connect your contact center with high-volume enterprise campaign opportunities across US voice, customer support, and financial services.
+                      Good partnerships start with proof, not promises. We vet vendors and clients before you sign, across India, the US, Canada and Dubai.
                     </p>
                   </div>
                   <div className="infosys-preview-card">
-                    <h3>Campaign Opportunities for BPOs & Call Centers</h3>
+                    <h3>Verify the other side before you commit</h3>
                     <p>
-                      We bring together delivery centers with partners seeking reliable teams to support their campaigns. From initial assessment to partner introductions and onboarding coordination, we build high-performing partnerships.
+                      We check vendors for capability, compliance and reliability, and clients for clarity, funding and fair dealing, then give you a clear, scored report with recommended safeguards.
                     </p>
                     <div style={{ marginTop: '20px', display: 'flex', gap: '12px' }}>
                       <Link href="/bpo-partnerships" className="btn btn--gold btn--sm" onClick={() => setIsOpen(false)}>
-                        Go to BPO Partnerships Page →
+                        Go to Vendor & Client Vetting →
                       </Link>
                       <Link href="/bpo-partnerships#partner-form" className="btn btn--ghost btn--sm" onClick={() => setIsOpen(false)}>
-                        Register Center
+                        Request a Call
                       </Link>
                     </div>
                   </div>
