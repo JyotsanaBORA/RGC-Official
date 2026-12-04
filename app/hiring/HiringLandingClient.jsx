@@ -141,7 +141,9 @@ export default function HiringLandingClient({ initialJobs = [], preselectedRole 
   const [openFaq, setOpenFaq] = useState(0);
 
   const fileInputRef = useRef(null);
-  const applicationIdRef = useRef(null);
+  const createAppId = () => `app_${Date.now()}_${Math.random().toString(36).substring(2, 8)}`;
+  const applicationIdRef = useRef(createAppId());
+  const isSubmittingRef = useRef(false);
   const debounceTimerRef = useRef(null);
   const formStartedRef = useRef(false);
   const leadCapturedRef = useRef(false);
@@ -243,11 +245,16 @@ export default function HiringLandingClient({ initialJobs = [], preselectedRole 
 
   // 3. Background Draft Auto-Capture
   const saveCareerDraft = async (nextForm = formState, jobKey = selectedJobKey) => {
+    if (isSubmittingRef.current) return;
     const cleanPhone = (nextForm.phone || '').trim();
     const cleanEmail = (nextForm.email || '').trim();
     const hasValidPhone = cleanPhone.replace(/\D/g, '').length >= 7;
     const hasValidEmail = cleanEmail.includes('@') && cleanEmail.includes('.');
     if (!hasValidPhone && !hasValidEmail) return;
+
+    if (!applicationIdRef.current) {
+      applicationIdRef.current = createAppId();
+    }
 
     const jobObj = jobs.find((j) => j._id === jobKey) || null;
     const posTitle = jobObj ? jobObj.title : 'General Application';
@@ -422,13 +429,15 @@ export default function HiringLandingClient({ initialJobs = [], preselectedRole 
       return;
     }
 
+    isSubmittingRef.current = true;
     setSubmitStatus('submitting');
 
     const form = e.currentTarget;
     const payload = new FormData(form);
-    if (applicationIdRef.current) {
-      payload.set('applicationId', applicationIdRef.current);
+    if (!applicationIdRef.current) {
+      applicationIdRef.current = createAppId();
     }
+    payload.set('applicationId', applicationIdRef.current);
     payload.set('jobId', selectedJobKey);
     payload.set('positionTitle', activePositionTitle);
     payload.set('positionSlug', activePositionSlug);
@@ -465,8 +474,10 @@ export default function HiringLandingClient({ initialJobs = [], preselectedRole 
 
       setSubmittedInfo(data);
       setSubmitStatus('success');
-      applicationIdRef.current = null;
+      isSubmittingRef.current = false;
+      applicationIdRef.current = createAppId();
     } catch (err) {
+      isSubmittingRef.current = false;
       setErrorMessage(err.message || 'Submission failed. Please check your connection and try again.');
       setSubmitStatus('error');
     }
@@ -509,6 +520,8 @@ export default function HiringLandingClient({ initialJobs = [], preselectedRole 
       coverNote: '',
     });
     leadCapturedRef.current = false;
+    isSubmittingRef.current = false;
+    applicationIdRef.current = createAppId();
     if (fileInputRef.current) fileInputRef.current.value = '';
   };
 
@@ -1626,7 +1639,10 @@ export default function HiringLandingClient({ initialJobs = [], preselectedRole 
                           placeholder="you@example.com"
                           value={formState.email}
                           onChange={handleFieldChange}
-                          onBlur={() => saveCareerDraft(formState, selectedJobKey)}
+                          onBlur={() => {
+                        if (debounceTimerRef.current) clearTimeout(debounceTimerRef.current);
+                        saveCareerDraft(formState, selectedJobKey);
+                      }}
                           className="hf-input"
                         />
                       </div>
@@ -1643,7 +1659,10 @@ export default function HiringLandingClient({ initialJobs = [], preselectedRole 
                           placeholder="+91 98XXXXXXXX"
                           value={formState.phone}
                           onChange={handleFieldChange}
-                          onBlur={() => saveCareerDraft(formState, selectedJobKey)}
+                          onBlur={() => {
+                        if (debounceTimerRef.current) clearTimeout(debounceTimerRef.current);
+                        saveCareerDraft(formState, selectedJobKey);
+                      }}
                           className="hf-input"
                         />
                       </div>

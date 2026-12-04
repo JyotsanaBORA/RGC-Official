@@ -10,6 +10,8 @@ import { toPositionSlug, getCvFolderPath } from '../../../../lib/cv-storage';
  * POST /api/careers/draft
  * Auto-captures partial candidate leads when phone or email is entered on /hiring,
  * preventing Meta Ads traffic loss before CV upload completion.
+ * Deduplicates by applicationId OR matching active draft email/phone so concurrent
+ * blur/debounce/beacon requests never create duplicate rows.
  */
 export async function POST(req) {
   try {
@@ -17,7 +19,7 @@ export async function POST(req) {
     const firstName = String(body.firstName || '').trim();
     const lastName = String(body.lastName || '').trim();
     const fullName = [firstName, lastName].filter(Boolean).join(' ').trim();
-    const email = String(body.email || '').trim();
+    const email = String(body.email || '').trim().toLowerCase();
     const phone = String(body.phone || '').trim();
 
     if (!phone && !email) {
@@ -80,27 +82,64 @@ export async function POST(req) {
       attribution: attributionData,
     };
 
-    const existingId = body.applicationId;
-    if (existingId) {
-      const existing = await JobApplication.findOne({ applicationId: existingId });
-      if (existing && existing.status === 'draft_abandoned') {
-        await JobApplication.updateOne({ _id: existing._id }, { $set: updatePayload });
+    const clientAppId = String(body.applicationId || '').trim();
+
+    // 1. Check if this applicationId already exists (either draft or already submitted)
+    if (clientAppId) {
+      const existingById = await JobApplication.findOne({ applicationId: clientAppId });
+      if (existingById) {
+        if (existingById.status === 'draft_abandoned') {
+          await JobApplication.updateOne({ _id: existingById._id }, { $set: updatePayload });
+        }
         return NextResponse.json({
           success: true,
-          applicationId: existing.applicationId,
+          applicationId: existingById.applicationId,
+          cvFolder,
+          message: existingById.status === 'draft_abandoned' ? 'Draft updated' : 'Already submitted',
+        });
+      }
+    }
+
+    // 2. Fallback deduplication: reuse any recent draft_abandoned for the same email or phone
+    const contactConditions = [];
+    if (email) contactConditions.push({ email });
+    if (phone && phone.replace(/\D/g, '').length >= 7) contactConditions.push({ phone });
+
+    if (contactConditions.length > 0) {
+      const existingContactDraft = await JobApplication.findOne({
+        status: 'draft_abandoned',
+        $or: contactConditions,
+      }).sort({ createdAt: -1 });
+
+      if (existingContactDraft) {
+        await JobApplication.updateOne({ _id: existingContactDraft._id }, { $set: updatePayload });
+        return NextResponse.json({
+          success: true,
+          applicationId: existingContactDraft.applicationId,
           cvFolder,
           message: 'Draft updated',
         });
       }
     }
 
-    const applicationId = `app_${Date.now()}_${Math.random().toString(36).substring(2, 8)}`;
-    await JobApplication.create({
-      ...updatePayload,
-      applicationId,
-      status: 'draft_abandoned',
-      createdAtIST: getISTTimestamp(new Date()),
-    });
+    // 3. Atomic upsert using clientAppId (prevents duplicate inserts on parallel requests)
+    const applicationId =
+      clientAppId && /^app_[a-zA-Z0-9_]+$/.test(clientAppId)
+        ? clientAppId
+        : `app_${Date.now()}_${Math.random().toString(36).substring(2, 8)}`;
+
+    await JobApplication.findOneAndUpdate(
+      { applicationId },
+      {
+        $set: updatePayload,
+        $setOnInsert: {
+          applicationId,
+          status: 'draft_abandoned',
+          createdAtIST: getISTTimestamp(new Date()),
+        },
+      },
+      { upsert: true, returnDocument: 'after' }
+    );
 
     return NextResponse.json({
       success: true,

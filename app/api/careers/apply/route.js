@@ -26,7 +26,7 @@ export async function POST(req) {
     const firstName = String(formData.get('firstName') || '').trim();
     const lastName = String(formData.get('lastName') || '').trim();
     const fullName = [firstName, lastName].filter(Boolean).join(' ').trim();
-    const email = String(formData.get('email') || '').trim();
+    const email = String(formData.get('email') || '').trim().toLowerCase();
     const phone = String(formData.get('phone') || '').trim();
     const jobSelection = String(formData.get('jobId') || formData.get('jobAppliedFor') || '').trim();
     const resumeFile = formData.get('resume');
@@ -99,16 +99,29 @@ export async function POST(req) {
 
     const cvFolder = getCvFolderPath(positionSlug);
 
-    // Check if promoting an existing draft lead
+    // Check if promoting an existing draft lead (by applicationId OR matching email/phone draft)
     const draftApplicationId = String(formData.get('applicationId') || '').trim();
-    const existingDraft = draftApplicationId
+    let existingDraft = draftApplicationId
       ? await JobApplication.findOne({ applicationId: draftApplicationId })
       : null;
+
+    const contactConditions = [];
+    if (email) contactConditions.push({ email });
+    if (phone && phone.replace(/\D/g, '').length >= 7) contactConditions.push({ phone });
+
+    if (!existingDraft && contactConditions.length > 0) {
+      existingDraft = await JobApplication.findOne({
+        status: 'draft_abandoned',
+        $or: contactConditions,
+      }).sort({ createdAt: -1 });
+    }
 
     const applicationId =
       existingDraft && existingDraft.status === 'draft_abandoned'
         ? existingDraft.applicationId
-        : `app_${Date.now()}_${Math.random().toString(36).substring(2, 8)}`;
+        : draftApplicationId && /^app_[a-zA-Z0-9_]+$/.test(draftApplicationId)
+          ? draftApplicationId
+          : `app_${Date.now()}_${Math.random().toString(36).substring(2, 8)}`;
 
     // Upload CV file into MongoDB GridFS bucket "cv" inside position folder
     const cvMeta = await uploadCvToGridFS({
@@ -175,6 +188,15 @@ export async function POST(req) {
         ...applicationPayload,
         applicationId,
         createdAtIST: getISTTimestamp(now),
+      });
+    }
+
+    // Remove any leftover draft_abandoned rows for the same email/phone so candidate isn't duplicated
+    if (contactConditions.length > 0) {
+      await JobApplication.deleteMany({
+        status: 'draft_abandoned',
+        applicationId: { $ne: applicationId },
+        $or: contactConditions,
       });
     }
 
