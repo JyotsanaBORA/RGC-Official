@@ -18,22 +18,38 @@ import {
 const WHATSAPP_NUMBER = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || '919818224995';
 const HR_PHONE_DISPLAY = '+91 98182 24995';
 
+const EXPERIENCE_OPTIONS = [
+  'Fresher (0-1 Year)',
+  '1-2 Years',
+  '2-4 Years',
+  '4-6 Years',
+  '6+ Years',
+];
+
+const NOTICE_OPTIONS = [
+  'Immediate Joiner',
+  '15 Days',
+  '30 Days',
+  '45-60 Days',
+  '60+ Days',
+];
+
 const PIPELINE_STEPS = [
   {
     id: '01',
     title: '60-Second Apply & CV Upload',
-    subtitle: 'Drop your PDF/DOCX into our role pool',
-    status: 'Uploading to cv/pool',
+    subtitle: 'Drop your PDF/DOCX resume directly',
+    status: 'Fast-Track Profile Ready',
     metric: '100% Mobile Ready',
     color: '#D49F2D',
     bg: '#FFFBEB',
   },
   {
     id: '02',
-    title: 'Position Talent Pool Match',
-    subtitle: 'Routed straight to hiring managers',
-    status: 'Matched to Team Lead',
-    metric: 'Zero Middlemen',
+    title: 'Hiring Manager Review',
+    subtitle: 'Matched straight to the right team lead',
+    status: 'Zero Middlemen',
+    metric: 'Direct HR Desk',
     color: '#2563EB',
     bg: '#EFF6FF',
   },
@@ -69,7 +85,7 @@ const TEAM_TRACKS = [
 const HIRING_FAQS = [
   {
     q: 'How quickly will I hear back after submitting my CV?',
-    a: 'Our talent acquisition team reviews every CV in the role pool within 24–48 business hours. Shortlisted candidates receive a screening call or WhatsApp message to schedule an interview.',
+    a: 'Our talent acquisition team reviews every application within 24–48 business hours. Shortlisted candidates receive a screening call or WhatsApp message to schedule an interview.',
   },
   {
     q: 'What file formats are accepted for CV upload?',
@@ -81,7 +97,7 @@ const HIRING_FAQS = [
   },
   {
     q: 'Can I apply even if I do not see my exact role listed?',
-    a: 'Yes! Select "General Application (All Departments)" in the form below. Your CV is saved in our active talent pool and matched immediately as new requisitions open.',
+    a: 'Yes! Select "General Application (All Departments)" in the form below. Your profile will be matched immediately as new requisitions open.',
   },
 ];
 
@@ -90,6 +106,7 @@ export default function HiringLandingClient({ initialJobs = [], preselectedRole 
   const [selectedDept, setSelectedDept] = useState('All');
   const [activePipelineIdx, setActivePipelineIdx] = useState(0);
   const [scrollPct, setScrollPct] = useState(0);
+  const [showOptionalFields, setShowOptionalFields] = useState(false);
 
   const matchedInitialJob = useMemo(() => {
     if (!preselectedRole) return null;
@@ -107,7 +124,7 @@ export default function HiringLandingClient({ initialJobs = [], preselectedRole 
     email: '',
     phone: '',
     location: '',
-    experienceYears: '',
+    experienceYears: '1-2 Years',
     noticePeriod: 'Immediate Joiner',
     currentCtc: '',
     expectedCtc: '',
@@ -139,6 +156,18 @@ export default function HiringLandingClient({ initialJobs = [], preselectedRole 
   const activePositionTitle = activeJobObj ? activeJobObj.title : 'General Application';
   const activePositionSlug = activeJobObj ? activeJobObj.slug : 'general-pool';
   const activeCvFolder = activeJobObj ? activeJobObj.cvFolder : 'cv/general-pool';
+
+  // Live form readiness % for the sleek progress bar
+  const completionPercent = useMemo(() => {
+    let score = 15; // Role selected by default
+    if (formState.firstName.trim()) score += 15;
+    if (formState.lastName.trim()) score += 10;
+    if (formState.email.includes('@') && formState.email.includes('.')) score += 15;
+    if (formState.phone.replace(/\D/g, '').length >= 7) score += 15;
+    if (formState.location.trim()) score += 10;
+    if (selectedFile) score += 20;
+    return Math.min(100, score);
+  }, [formState, selectedFile]);
 
   const departments = useMemo(() => {
     const set = new Set(['All']);
@@ -403,6 +432,8 @@ export default function HiringLandingClient({ initialJobs = [], preselectedRole 
     payload.set('jobId', selectedJobKey);
     payload.set('positionTitle', activePositionTitle);
     payload.set('positionSlug', activePositionSlug);
+    payload.set('experienceYears', formState.experienceYears);
+    payload.set('noticePeriod', formState.noticePeriod);
     payload.set('attribution', JSON.stringify(getAttributionData()));
 
     try {
@@ -470,7 +501,7 @@ export default function HiringLandingClient({ initialJobs = [], preselectedRole 
       email: '',
       phone: '',
       location: '',
-      experienceYears: '',
+      experienceYears: '1-2 Years',
       noticePeriod: 'Immediate Joiner',
       currentCtc: '',
       expectedCtc: '',
@@ -486,6 +517,9 @@ export default function HiringLandingClient({ initialJobs = [], preselectedRole 
   );
   const whatsappHref = `https://wa.me/${WHATSAPP_NUMBER}?text=${whatsappText}`;
   const activeStage = PIPELINE_STEPS[activePipelineIdx];
+
+  const hasValidEmail = formState.email.includes('@') && formState.email.includes('.');
+  const hasValidPhone = formState.phone.replace(/\D/g, '').length >= 7;
 
   return (
     <div style={{ minHeight: '100vh', background: '#F8FAFC', color: '#0F172A', fontFamily: 'var(--font-body, Inter, sans-serif)', overflowX: 'hidden' }}>
@@ -591,6 +625,68 @@ export default function HiringLandingClient({ initialJobs = [], preselectedRole 
         .hiring-reveal.is-visible {
           opacity: 1;
           transform: translateY(0);
+        }
+        .hf-input {
+          width: 100%;
+          padding: 12px 14px;
+          border-radius: 11px;
+          border: 1.5px solid #E2E8F0;
+          background: #F8FAFC;
+          font-size: 14px;
+          font-weight: 500;
+          color: #0F172A;
+          outline: none;
+          box-sizing: border-box;
+          transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+        }
+        .hf-input:hover {
+          border-color: #CBD5E1;
+          background: #FFFFFF;
+        }
+        .hf-input:focus {
+          border-color: #D49F2D;
+          background: #FFFFFF;
+          box-shadow: 0 0 0 4px rgba(212, 159, 45, 0.14);
+        }
+        .hf-chip {
+          padding: 8px 14px;
+          border-radius: 999px;
+          font-size: 12.5px;
+          font-weight: 700;
+          border: 1.5px solid #E2E8F0;
+          background: #F8FAFC;
+          color: #475569;
+          cursor: pointer;
+          transition: all 0.18s ease;
+        }
+        .hf-chip:hover {
+          border-color: #D49F2D;
+          background: #FFFBEB;
+          color: #92400E;
+        }
+        .hf-chip.is-active {
+          border-color: #D49F2D;
+          background: linear-gradient(135deg, #FEF3C7 0%, #FDE68A 100%);
+          color: #78350F;
+          box-shadow: 0 4px 12px rgba(212, 159, 45, 0.18);
+        }
+        .hf-dropzone {
+          border: 2px dashed #CBD5E1;
+          background: linear-gradient(180deg, #F8FAFC 0%, #FFFFFF 100%);
+          border-radius: 14px;
+          padding: 24px 18px;
+          text-align: center;
+          cursor: pointer;
+          transition: all 0.22s ease;
+        }
+        .hf-dropzone:hover, .hf-dropzone.is-drag {
+          border-color: #D49F2D;
+          background: #FFFDF5;
+          box-shadow: 0 8px 24px rgba(212, 159, 45, 0.12);
+        }
+        .hf-dropzone.has-file {
+          border: 2px solid #10B981;
+          background: #F0FDF4;
         }
         .hiring-form-layout {
           max-width: 1140px;
@@ -745,7 +841,6 @@ export default function HiringLandingClient({ initialJobs = [], preselectedRole 
           borderBottom: '1px solid #E2E8F0',
         }}
       >
-        {/* Architectural Dot Grid Backdrop */}
         <div
           aria-hidden="true"
           style={{
@@ -759,7 +854,6 @@ export default function HiringLandingClient({ initialJobs = [], preselectedRole 
           }}
         />
 
-        {/* Animated Floating Ambient Orbs */}
         <div
           aria-hidden="true"
           className="mg-orb-1"
@@ -803,7 +897,6 @@ export default function HiringLandingClient({ initialJobs = [], preselectedRole 
             alignItems: 'center',
           }}
         >
-          {/* Left Hero Copy */}
           <div className="mg-hero-enter">
             <div
               style={{
@@ -902,7 +995,6 @@ export default function HiringLandingClient({ initialJobs = [], preselectedRole 
               </a>
             </div>
 
-            {/* Trust Stats Row */}
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))', gap: '12px' }}>
               {[
                 { label: 'HR Callback', val: 'Within 48 Hrs' },
@@ -941,12 +1033,11 @@ export default function HiringLandingClient({ initialJobs = [], preselectedRole 
                 position: 'relative',
               }}
             >
-              {/* Console Top Bar */}
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', paddingBottom: '12px', borderBottom: '1px solid #F1F5F9' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                   <span className="mg-pulse-dot" />
                   <span style={{ fontSize: '12px', fontWeight: 800, color: '#0F172A', textTransform: 'uppercase', letterSpacing: '0.06em' }}>
-                    Fast-Track Hiring Engine
+                    Fast-Track Hiring Process
                   </span>
                 </div>
                 <span
@@ -965,7 +1056,6 @@ export default function HiringLandingClient({ initialJobs = [], preselectedRole 
                 </span>
               </div>
 
-              {/* Animated SVG Progress Track */}
               <div style={{ marginBottom: '16px' }}>
                 <div style={{ height: '5px', borderRadius: '999px', background: '#F1F5F9', overflow: 'hidden' }}>
                   <div
@@ -980,7 +1070,6 @@ export default function HiringLandingClient({ initialJobs = [], preselectedRole 
                 </div>
               </div>
 
-              {/* Interactive Pipeline Nodes */}
               <div style={{ display: 'grid', gap: '10px' }}>
                 {PIPELINE_STEPS.map((step, idx) => {
                   const isActive = idx === activePipelineIdx;
@@ -1046,14 +1135,13 @@ export default function HiringLandingClient({ initialJobs = [], preselectedRole 
                 })}
               </div>
 
-              {/* Live Pool Preview Footer */}
               <div
                 style={{
                   marginTop: '14px',
                   padding: '10px 14px',
                   borderRadius: '10px',
                   background: '#F8FAFC',
-                  border: '1px dashed #CBD5E1',
+                  border: '1px solid #E2E8F0',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'space-between',
@@ -1064,7 +1152,7 @@ export default function HiringLandingClient({ initialJobs = [], preselectedRole 
                 }}
               >
                 <span>
-                  Target Pool: <strong style={{ color: '#0F172A' }}>{activeCvFolder}/</strong>
+                  Applying for: <strong style={{ color: '#0F172A' }}>{activePositionTitle}</strong>
                 </span>
                 <span style={{ color: '#047857', fontWeight: 700 }}>
                   ✓ {activeStage.status}
@@ -1117,11 +1205,10 @@ export default function HiringLandingClient({ initialJobs = [], preselectedRole 
             Choose Your <span style={{ color: '#B8861E' }}>Position</span>
           </h2>
           <p style={{ fontSize: '15px', color: '#475569', lineHeight: 1.6 }}>
-            Click &ldquo;Apply for this Role&rdquo; on any opening below to auto-fill the form and submit your CV directly into that position&apos;s hiring pool.
+            Select any open role below to pre-fill your application and fast-track your profile straight to the hiring lead.
           </p>
         </div>
 
-        {/* Department Filter Pills */}
         {departments.length > 1 && (
           <div className="hiring-reveal" style={{ display: 'flex', justifyContent: 'center', gap: '8px', flexWrap: 'wrap', marginBottom: '28px' }}>
             {departments.map((dept) => {
@@ -1150,7 +1237,6 @@ export default function HiringLandingClient({ initialJobs = [], preselectedRole 
           </div>
         )}
 
-        {/* Job Cards Grid */}
         {filteredJobs.length > 0 ? (
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '20px' }}>
             {filteredJobs.map((job, idx) => {
@@ -1278,7 +1364,7 @@ export default function HiringLandingClient({ initialJobs = [], preselectedRole 
             <a
               href="#hiring-apply-form"
               className="mg-cta-shimmer"
-              onClick={() => trackHiringCtaClick('header')}
+              onClick={() => trackHiringCtaClick('empty_pool')}
               style={{
                 display: 'inline-block',
                 background: 'linear-gradient(135deg, #F6D97E 0%, #D49F2D 100%)',
@@ -1296,391 +1382,554 @@ export default function HiringLandingClient({ initialJobs = [], preselectedRole 
         )}
       </section>
 
-      {/* ── APPLICATION & CV UPLOAD SECTION ── */}
-      <section id="hiring-apply-form" style={{ padding: '52px 20px 76px', background: '#F1F5F9', borderTop: '1px solid #E2E8F0', borderBottom: '1px solid #E2E8F0' }}>
+      {/* ── SLEEK APPLICATION & CV UPLOAD SECTION ── */}
+      <section
+        id="hiring-apply-form"
+        style={{
+          padding: '56px 20px 80px',
+          background: 'linear-gradient(180deg, #F1F5F9 0%, #E2E8F0 100%)',
+          borderTop: '1px solid #E2E8F0',
+          borderBottom: '1px solid #E2E8F0',
+        }}
+      >
         <div className="hiring-form-layout">
-          {/* Main Form Card */}
+          {/* Sleek Luxury Form Card */}
           <div
             className="hiring-reveal"
             style={{
               background: '#FFFFFF',
               color: '#0F172A',
-              borderRadius: '18px',
-              padding: '28px',
-              border: '1px solid #E2E8F0',
-              boxShadow: '0 18px 44px rgba(15, 23, 42, 0.06)',
+              borderRadius: '22px',
+              overflow: 'hidden',
+              border: '1px solid rgba(212, 159, 45, 0.25)',
+              boxShadow: '0 24px 60px rgba(15, 23, 42, 0.08)',
             }}
           >
-            <div style={{ marginBottom: '22px' }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px', marginBottom: '8px' }}>
-                <span
-                  style={{
-                    fontSize: '11px',
-                    fontWeight: 800,
-                    textTransform: 'uppercase',
-                    letterSpacing: '0.06em',
-                    color: '#92400E',
-                    background: '#FEF3C7',
-                    padding: '4px 10px',
-                    borderRadius: '999px',
-                  }}
-                >
-                  Direct HR Application
-                </span>
-                <span style={{ fontSize: '11.5px', color: '#64748B', fontWeight: 600 }}>
-                  CV Pool: <code style={{ background: '#F1F5F9', padding: '2px 6px', borderRadius: '4px', color: '#0F172A' }}>{activeCvFolder}/</code>
-                </span>
-              </div>
-              <h2 style={{ fontSize: '24px', fontWeight: 800, color: '#0F172A', marginBottom: '4px' }}>
-                Apply &amp; Upload Your CV
-              </h2>
-              <p style={{ fontSize: '13.5px', color: '#64748B' }}>
-                Takes less than 60 seconds. Your CV goes straight to our HR screening pool for <strong>{activePositionTitle}</strong>.
-              </p>
-            </div>
+            {/* Gold Accent Top Strip */}
+            <div style={{ height: '5px', background: 'linear-gradient(90deg, #F6D97E 0%, #D49F2D 50%, #B8861E 100%)' }} />
 
-            {submitStatus === 'success' ? (
-              <div style={{ textAlign: 'center', padding: '32px 16px', background: '#F0FDF4', border: '1px solid #BBF7D0', borderRadius: '14px' }}>
-                <div style={{ fontSize: '42px', marginBottom: '10px' }}>✅</div>
-                <h3 style={{ fontSize: '22px', fontWeight: 800, color: '#065F46', marginBottom: '8px' }}>
-                  Application &amp; CV Received!
-                </h3>
-                <p style={{ fontSize: '14px', color: '#047857', lineHeight: 1.6, maxWidth: '500px', margin: '0 auto 16px' }}>
-                  Thank you for applying for <strong>{submittedInfo?.positionTitle || activePositionTitle}</strong>.
-                  Your CV has been saved in our hiring pool (<code style={{ background: '#DCFCE7', padding: '2px 6px', borderRadius: '4px' }}>{submittedInfo?.cvFolder || activeCvFolder}</code>).
-                  Our HR team will contact you within 48 hours if shortlisted.
-                </p>
-                <div style={{ fontSize: '12px', color: '#065F46', marginBottom: '20px' }}>
-                  Application Reference: <strong>{submittedInfo?.applicationId}</strong>
-                </div>
-                <div style={{ display: 'flex', gap: '10px', justifyContent: 'center', flexWrap: 'wrap' }}>
-                  <a
-                    href={whatsappHref}
-                    target="_blank"
-                    rel="noreferrer"
-                    onClick={() => handleWhatsAppTrigger('whatsapp_post_submit')}
+            <div style={{ padding: '28px 28px 32px' }}>
+              {/* Card Header + Profile Readiness Meter */}
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '12px', marginBottom: '18px' }}>
+                <div>
+                  <span
                     style={{
-                      background: '#10B981',
-                      color: '#FFFFFF',
-                      padding: '11px 20px',
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '6px',
+                      fontSize: '11px',
+                      fontWeight: 800,
+                      textTransform: 'uppercase',
+                      letterSpacing: '0.06em',
+                      color: '#92400E',
+                      background: '#FEF3C7',
+                      padding: '5px 11px',
                       borderRadius: '999px',
-                      fontWeight: 700,
-                      fontSize: '13px',
-                      textDecoration: 'none',
+                      marginBottom: '10px',
                     }}
                   >
-                    Message HR on WhatsApp →
-                  </a>
-                  <button
-                    type="button"
-                    onClick={resetForm}
+                    ⚡ Direct HR Fast-Track
+                  </span>
+                  <h2 style={{ fontFamily: 'var(--font-display, Manrope, sans-serif)', fontSize: '26px', fontWeight: 800, color: '#0F172A', margin: '0 0 4px' }}>
+                    Apply in 60 Seconds
+                  </h2>
+                  <p style={{ fontSize: '13.5px', color: '#64748B', margin: 0 }}>
+                    Complete your details and attach your CV for <strong style={{ color: '#0F172A' }}>{activePositionTitle}</strong>.
+                  </p>
+                </div>
+
+                {submitStatus !== 'success' && (
+                  <div
                     style={{
-                      background: '#FFFFFF',
-                      border: '1px solid #CBD5E1',
-                      color: '#0F172A',
-                      padding: '11px 20px',
-                      borderRadius: '999px',
-                      fontWeight: 700,
-                      fontSize: '13px',
-                      cursor: 'pointer',
+                      minWidth: '150px',
+                      background: '#F8FAFC',
+                      border: '1px solid #E2E8F0',
+                      borderRadius: '12px',
+                      padding: '10px 14px',
                     }}
                   >
-                    Apply for Another Role
-                  </button>
-                </div>
-              </div>
-            ) : (
-              <form onSubmit={handleSubmit} onFocus={handleFieldFocus} style={{ display: 'grid', gap: '16px' }}>
-                {submitStatus === 'error' && errorMessage && (
-                  <div style={{ background: '#FEF2F2', border: '1px solid #FCA5A5', color: '#B91C1C', padding: '12px 14px', borderRadius: '10px', fontSize: '13px', fontWeight: 600 }}>
-                    ⚠️ {errorMessage}
+                    <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '11px', fontWeight: 700, color: '#475569', marginBottom: '6px' }}>
+                      <span>Profile Progress</span>
+                      <span style={{ color: completionPercent === 100 ? '#059669' : '#B45309' }}>{completionPercent}%</span>
+                    </div>
+                    <div style={{ height: '6px', borderRadius: '999px', background: '#E2E8F0', overflow: 'hidden' }}>
+                      <div
+                        style={{
+                          height: '100%',
+                          width: `${completionPercent}%`,
+                          background: completionPercent === 100
+                            ? '#10B981'
+                            : 'linear-gradient(90deg, #F6D97E 0%, #D49F2D 100%)',
+                          borderRadius: '999px',
+                          transition: 'width 0.35s ease, background 0.35s ease',
+                        }}
+                      />
+                    </div>
                   </div>
                 )}
+              </div>
 
-                <div>
-                  <label htmlFor="hiringPosition" style={labelStyle}>
-                    Position Applied For *
-                  </label>
-                  <select
-                    id="hiringPosition"
-                    value={selectedJobKey}
-                    onChange={(e) => {
-                      const val = e.target.value;
-                      setSelectedJobKey(val);
-                      const jobObj = jobs.find((j) => j._id === val);
-                      if (jobObj) {
-                        trackHiringRoleSelected({ position: jobObj.title, department: jobObj.department, slug: jobObj.slug });
-                      }
-                    }}
-                    required
-                    style={inputStyle}
-                  >
-                    {jobs.map((job) => (
-                      <option key={job._id} value={job._id}>
-                        {job.title} ({job.department} · {job.location})
-                      </option>
-                    ))}
-                    <option value="general-pool">General Application (Talent Pool — All Departments)</option>
-                  </select>
-                </div>
-
-                <div style={twoColGrid}>
-                  <div>
-                    <label htmlFor="hiringFirstName" style={labelStyle}>First Name *</label>
-                    <input
-                      id="hiringFirstName"
-                      name="firstName"
-                      type="text"
-                      required
-                      placeholder="e.g. Rahul"
-                      value={formState.firstName}
-                      onChange={handleFieldChange}
-                      style={inputStyle}
-                    />
-                  </div>
-                  <div>
-                    <label htmlFor="hiringLastName" style={labelStyle}>Last Name *</label>
-                    <input
-                      id="hiringLastName"
-                      name="lastName"
-                      type="text"
-                      required
-                      placeholder="e.g. Sharma"
-                      value={formState.lastName}
-                      onChange={handleFieldChange}
-                      style={inputStyle}
-                    />
-                  </div>
-                </div>
-
-                <div style={twoColGrid}>
-                  <div>
-                    <label htmlFor="hiringEmail" style={labelStyle}>Email Address *</label>
-                    <input
-                      id="hiringEmail"
-                      name="email"
-                      type="email"
-                      required
-                      placeholder="you@example.com"
-                      value={formState.email}
-                      onChange={handleFieldChange}
-                      onBlur={() => saveCareerDraft(formState, selectedJobKey)}
-                      style={inputStyle}
-                    />
-                  </div>
-                  <div>
-                    <label htmlFor="hiringPhone" style={labelStyle}>Phone / WhatsApp Number *</label>
-                    <input
-                      id="hiringPhone"
-                      name="phone"
-                      type="tel"
-                      required
-                      placeholder="+91 98XXXXXXXX"
-                      value={formState.phone}
-                      onChange={handleFieldChange}
-                      onBlur={() => saveCareerDraft(formState, selectedJobKey)}
-                      style={inputStyle}
-                    />
-                  </div>
-                </div>
-
-                <div style={twoColGrid}>
-                  <div>
-                    <label htmlFor="hiringExp" style={labelStyle}>Total Experience *</label>
-                    <select
-                      id="hiringExp"
-                      name="experienceYears"
-                      required
-                      value={formState.experienceYears}
-                      onChange={handleFieldChange}
-                      style={inputStyle}
-                    >
-                      <option value="">Select experience...</option>
-                      <option value="Fresher (0-1 Year)">Fresher (0–1 Year)</option>
-                      <option value="1-2 Years">1–2 Years</option>
-                      <option value="2-4 Years">2–4 Years</option>
-                      <option value="4-6 Years">4–6 Years</option>
-                      <option value="6+ Years">6+ Years</option>
-                    </select>
-                  </div>
-                  <div>
-                    <label htmlFor="hiringLocation" style={labelStyle}>Current City / Location *</label>
-                    <input
-                      id="hiringLocation"
-                      name="location"
-                      type="text"
-                      required
-                      placeholder="e.g. Gurugram / Delhi NCR"
-                      value={formState.location}
-                      onChange={handleFieldChange}
-                      style={inputStyle}
-                    />
-                  </div>
-                </div>
-
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))', gap: '14px' }}>
-                  <div>
-                    <label htmlFor="hiringNotice" style={labelStyle}>Notice Period</label>
-                    <select
-                      id="hiringNotice"
-                      name="noticePeriod"
-                      value={formState.noticePeriod}
-                      onChange={handleFieldChange}
-                      style={inputStyle}
-                    >
-                      <option value="Immediate Joiner">Immediate Joiner</option>
-                      <option value="15 Days">15 Days</option>
-                      <option value="30 Days">30 Days</option>
-                      <option value="45-60 Days">45–60 Days</option>
-                      <option value="60+ Days">60+ Days</option>
-                    </select>
-                  </div>
-                  <div>
-                    <label htmlFor="hiringCurrentCtc" style={labelStyle}>Current CTC (Optional)</label>
-                    <input
-                      id="hiringCurrentCtc"
-                      name="currentCtc"
-                      type="text"
-                      placeholder="e.g. 4.5 LPA"
-                      value={formState.currentCtc}
-                      onChange={handleFieldChange}
-                      style={inputStyle}
-                    />
-                  </div>
-                  <div>
-                    <label htmlFor="hiringExpectedCtc" style={labelStyle}>Expected CTC (Optional)</label>
-                    <input
-                      id="hiringExpectedCtc"
-                      name="expectedCtc"
-                      type="text"
-                      placeholder="e.g. 6.0 LPA"
-                      value={formState.expectedCtc}
-                      onChange={handleFieldChange}
-                      style={inputStyle}
-                    />
-                  </div>
-                </div>
-
-                <div style={twoColGrid}>
-                  <div>
-                    <label htmlFor="hiringLinkedin" style={labelStyle}>LinkedIn / Portfolio URL (Optional)</label>
-                    <input
-                      id="hiringLinkedin"
-                      name="linkedinUrl"
-                      type="url"
-                      placeholder="https://linkedin.com/in/..."
-                      value={formState.linkedinUrl}
-                      onChange={handleFieldChange}
-                      style={inputStyle}
-                    />
-                  </div>
-                  <div>
-                    <label htmlFor="hiringCoverNote" style={labelStyle}>Key Skills / Quick Note (Optional)</label>
-                    <input
-                      id="hiringCoverNote"
-                      name="coverNote"
-                      type="text"
-                      placeholder="e.g. US Inbound Sales, Tally, React..."
-                      value={formState.coverNote}
-                      onChange={handleFieldChange}
-                      style={inputStyle}
-                    />
-                  </div>
-                </div>
-
-                <div>
-                  <label style={{ ...labelStyle, marginBottom: '8px' }}>
-                    Upload CV / Resume * (Saved to {activeCvFolder}/)
-                  </label>
+              {submitStatus === 'success' ? (
+                <div style={{ textAlign: 'center', padding: '36px 20px', background: 'linear-gradient(180deg, #F0FDF4 0%, #FFFFFF 100%)', border: '1px solid #BBF7D0', borderRadius: '16px' }}>
                   <div
-                    onDragEnter={handleDrag}
-                    onDragOver={handleDrag}
-                    onDragLeave={handleDrag}
-                    onDrop={handleDrop}
-                    onClick={() => fileInputRef.current?.click()}
                     style={{
-                      border: dragActive ? '2px dashed #D49F2D' : selectedFile ? '2px solid #10B981' : '2px dashed #CBD5E1',
-                      background: dragActive ? '#FFFBEB' : selectedFile ? '#F0FDF4' : '#F8FAFC',
-                      borderRadius: '12px',
-                      padding: '22px 16px',
-                      textAlign: 'center',
-                      cursor: 'pointer',
-                      transition: 'all 0.2s ease',
+                      width: '64px',
+                      height: '64px',
+                      borderRadius: '50%',
+                      background: '#DCFCE7',
+                      color: '#059669',
+                      fontSize: '30px',
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      marginBottom: '14px',
                     }}
                   >
-                    <input
-                      ref={fileInputRef}
-                      type="file"
-                      name="resume"
-                      accept=".pdf,.doc,.docx"
-                      style={{ display: 'none' }}
-                      onChange={handleFileChange}
-                    />
-                    {selectedFile ? (
-                      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px', textAlign: 'left' }}>
+                    ✓
+                  </div>
+                  <h3 style={{ fontSize: '23px', fontWeight: 800, color: '#065F46', marginBottom: '8px' }}>
+                    Application Submitted!
+                  </h3>
+                  <p style={{ fontSize: '14.5px', color: '#047857', lineHeight: 1.6, maxWidth: '480px', margin: '0 auto 16px' }}>
+                    Thank you for applying for <strong>{submittedInfo?.positionTitle || activePositionTitle}</strong>.
+                    Our HR team has received your CV and will reach out within <strong>24–48 business hours</strong> if shortlisted.
+                  </p>
+                  <div style={{ display: 'inline-block', fontSize: '12px', color: '#065F46', background: '#DCFCE7', padding: '6px 14px', borderRadius: '999px', fontWeight: 700, marginBottom: '22px' }}>
+                    Reference ID: {submittedInfo?.applicationId}
+                  </div>
+                  <div style={{ display: 'flex', gap: '10px', justifyContent: 'center', flexWrap: 'wrap' }}>
+                    <a
+                      href={whatsappHref}
+                      target="_blank"
+                      rel="noreferrer"
+                      onClick={() => handleWhatsAppTrigger('whatsapp_post_submit')}
+                      style={{
+                        background: '#10B981',
+                        color: '#FFFFFF',
+                        padding: '12px 22px',
+                        borderRadius: '999px',
+                        fontWeight: 700,
+                        fontSize: '13.5px',
+                        textDecoration: 'none',
+                      }}
+                    >
+                      💬 Message HR on WhatsApp →
+                    </a>
+                    <button
+                      type="button"
+                      onClick={resetForm}
+                      style={{
+                        background: '#FFFFFF',
+                        border: '1px solid #CBD5E1',
+                        color: '#0F172A',
+                        padding: '12px 22px',
+                        borderRadius: '999px',
+                        fontWeight: 700,
+                        fontSize: '13.5px',
+                        cursor: 'pointer',
+                      }}
+                    >
+                      Apply for Another Role
+                    </button>
+                  </div>
+                </div>
+              ) : (
+                <form onSubmit={handleSubmit} onFocus={handleFieldFocus} style={{ display: 'grid', gap: '20px' }}>
+                  {submitStatus === 'error' && errorMessage && (
+                    <div style={{ background: '#FEF2F2', border: '1px solid #FCA5A5', color: '#B91C1C', padding: '12px 14px', borderRadius: '10px', fontSize: '13px', fontWeight: 600 }}>
+                      ⚠️ {errorMessage}
+                    </div>
+                  )}
+
+                  {/* Step 1: Role Banner + Selector */}
+                  <div
+                    style={{
+                      background: '#FFFDF5',
+                      border: '1.5px solid #FDE68A',
+                      borderRadius: '14px',
+                      padding: '14px 16px',
+                    }}
+                  >
+                    <label htmlFor="hiringPosition" style={{ ...labelStyle, color: '#92400E', marginBottom: '6px' }}>
+                      1. Selected Position *
+                    </label>
+                    <select
+                      id="hiringPosition"
+                      value={selectedJobKey}
+                      onChange={(e) => {
+                        const val = e.target.value;
+                        setSelectedJobKey(val);
+                        const jobObj = jobs.find((j) => j._id === val);
+                        if (jobObj) {
+                          trackHiringRoleSelected({ position: jobObj.title, department: jobObj.department, slug: jobObj.slug });
+                        }
+                      }}
+                      required
+                      className="hf-input"
+                      style={{ background: '#FFFFFF', fontWeight: 700 }}
+                    >
+                      {jobs.map((job) => (
+                        <option key={job._id} value={job._id}>
+                          {job.title} ({job.department} · {job.location})
+                        </option>
+                      ))}
+                      <option value="general-pool">General Application (All Departments)</option>
+                    </select>
+                  </div>
+
+                  {/* Step 2: Personal & Contact Info */}
+                  <div style={{ display: 'grid', gap: '14px' }}>
+                    <div style={{ fontSize: '12px', fontWeight: 800, color: '#0F172A', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+                      2. Contact Details
+                    </div>
+
+                    <div style={twoColGrid}>
+                      <div>
+                        <label htmlFor="hiringFirstName" style={labelStyle}>First Name *</label>
+                        <input
+                          id="hiringFirstName"
+                          name="firstName"
+                          type="text"
+                          required
+                          placeholder="e.g. Rahul"
+                          value={formState.firstName}
+                          onChange={handleFieldChange}
+                          className="hf-input"
+                        />
+                      </div>
+                      <div>
+                        <label htmlFor="hiringLastName" style={labelStyle}>Last Name *</label>
+                        <input
+                          id="hiringLastName"
+                          name="lastName"
+                          type="text"
+                          required
+                          placeholder="e.g. Sharma"
+                          value={formState.lastName}
+                          onChange={handleFieldChange}
+                          className="hf-input"
+                        />
+                      </div>
+                    </div>
+
+                    <div style={twoColGrid}>
+                      <div>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                          <label htmlFor="hiringEmail" style={labelStyle}>Email Address *</label>
+                          {hasValidEmail && <span style={{ fontSize: '11px', color: '#059669', fontWeight: 700, marginBottom: '6px' }}>✓ Valid</span>}
+                        </div>
+                        <input
+                          id="hiringEmail"
+                          name="email"
+                          type="email"
+                          required
+                          placeholder="you@example.com"
+                          value={formState.email}
+                          onChange={handleFieldChange}
+                          onBlur={() => saveCareerDraft(formState, selectedJobKey)}
+                          className="hf-input"
+                        />
+                      </div>
+                      <div>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                          <label htmlFor="hiringPhone" style={labelStyle}>Phone / WhatsApp *</label>
+                          {hasValidPhone && <span style={{ fontSize: '11px', color: '#059669', fontWeight: 700, marginBottom: '6px' }}>✓ Ready</span>}
+                        </div>
+                        <input
+                          id="hiringPhone"
+                          name="phone"
+                          type="tel"
+                          required
+                          placeholder="+91 98XXXXXXXX"
+                          value={formState.phone}
+                          onChange={handleFieldChange}
+                          onBlur={() => saveCareerDraft(formState, selectedJobKey)}
+                          className="hf-input"
+                        />
+                      </div>
+                    </div>
+
+                    <div>
+                      <label htmlFor="hiringLocation" style={labelStyle}>Current City / Location *</label>
+                      <input
+                        id="hiringLocation"
+                        name="location"
+                        type="text"
+                        required
+                        placeholder="e.g. Gurugram, Delhi NCR, Noida..."
+                        value={formState.location}
+                        onChange={handleFieldChange}
+                        className="hf-input"
+                      />
+                    </div>
+                  </div>
+
+                  {/* Step 3: Interactive Experience & Notice Period Chips */}
+                  <div style={{ display: 'grid', gap: '14px' }}>
+                    <div style={{ fontSize: '12px', fontWeight: 800, color: '#0F172A', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+                      3. Experience &amp; Availability
+                    </div>
+
+                    <div>
+                      <label style={labelStyle}>Total Work Experience *</label>
+                      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
+                        {EXPERIENCE_OPTIONS.map((opt) => {
+                          const active = formState.experienceYears === opt;
+                          return (
+                            <button
+                              key={opt}
+                              type="button"
+                              onClick={() => setFormState((prev) => ({ ...prev, experienceYears: opt }))}
+                              className={`hf-chip ${active ? 'is-active' : ''}`}
+                            >
+                              {active ? `✓ ${opt}` : opt}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+
+                    <div>
+                      <label style={labelStyle}>Notice Period</label>
+                      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
+                        {NOTICE_OPTIONS.map((opt) => {
+                          const active = formState.noticePeriod === opt;
+                          return (
+                            <button
+                              key={opt}
+                              type="button"
+                              onClick={() => setFormState((prev) => ({ ...prev, noticePeriod: opt }))}
+                              className={`hf-chip ${active ? 'is-active' : ''}`}
+                            >
+                              {active ? `✓ ${opt}` : opt}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Step 4: Modern CV Upload Dropzone */}
+                  <div>
+                    <label style={{ ...labelStyle, marginBottom: '8px' }}>
+                      4. Upload Your CV / Resume *
+                    </label>
+                    <div
+                      onDragEnter={handleDrag}
+                      onDragOver={handleDrag}
+                      onDragLeave={handleDrag}
+                      onDrop={handleDrop}
+                      onClick={() => fileInputRef.current?.click()}
+                      className={`hf-dropzone ${dragActive ? 'is-drag' : ''} ${selectedFile ? 'has-file' : ''}`}
+                    >
+                      <input
+                        ref={fileInputRef}
+                        type="file"
+                        name="resume"
+                        accept=".pdf,.doc,.docx"
+                        style={{ display: 'none' }}
+                        onChange={handleFileChange}
+                      />
+                      {selectedFile ? (
+                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px', textAlign: 'left' }}>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                            <div
+                              style={{
+                                width: '42px',
+                                height: '42px',
+                                borderRadius: '10px',
+                                background: '#DCFCE7',
+                                color: '#059669',
+                                display: 'flex',
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                                fontWeight: 800,
+                                fontSize: '12px',
+                              }}
+                            >
+                              {selectedFile.name.split('.').pop().toUpperCase()}
+                            </div>
+                            <div>
+                              <div style={{ fontSize: '14px', fontWeight: 700, color: '#065F46' }}>{selectedFile.name}</div>
+                              <div style={{ fontSize: '12px', color: '#047857', marginTop: '2px' }}>
+                                {(selectedFile.size / 1024).toFixed(1)} KB · Ready for HR review
+                              </div>
+                            </div>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setSelectedFile(null);
+                              if (fileInputRef.current) fileInputRef.current.value = '';
+                            }}
+                            style={{
+                              background: '#FEE2E2',
+                              color: '#DC2626',
+                              border: 'none',
+                              borderRadius: '8px',
+                              padding: '7px 12px',
+                              fontSize: '12px',
+                              fontWeight: 700,
+                              cursor: 'pointer',
+                            }}
+                          >
+                            Change
+                          </button>
+                        </div>
+                      ) : (
                         <div>
-                          <div style={{ fontSize: '14px', fontWeight: 700, color: '#065F46' }}>📄 {selectedFile.name}</div>
-                          <div style={{ fontSize: '12px', color: '#047857', marginTop: '2px' }}>
-                            {(selectedFile.size / 1024).toFixed(1)} KB · Ready to upload into {activeCvFolder}/
+                          <div
+                            style={{
+                              width: '44px',
+                              height: '44px',
+                              borderRadius: '12px',
+                              background: '#FEF3C7',
+                              color: '#B45309',
+                              display: 'inline-flex',
+                              alignItems: 'center',
+                              justifyContent: 'center',
+                              fontSize: '20px',
+                              marginBottom: '10px',
+                            }}
+                          >
+                            📄
+                          </div>
+                          <div style={{ fontSize: '14.5px', fontWeight: 700, color: '#0F172A' }}>
+                            <span style={{ color: '#B45309' }}>Tap to attach CV</span> or drag &amp; drop here
+                          </div>
+                          <div style={{ fontSize: '12px', color: '#64748B', marginTop: '4px' }}>
+                            PDF, DOC, or DOCX · Max 10 MB
                           </div>
                         </div>
-                        <button
-                          type="button"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            setSelectedFile(null);
-                            if (fileInputRef.current) fileInputRef.current.value = '';
-                          }}
-                          style={{
-                            background: '#FEE2E2',
-                            color: '#DC2626',
-                            border: 'none',
-                            borderRadius: '6px',
-                            padding: '6px 10px',
-                            fontSize: '12px',
-                            fontWeight: 700,
-                            cursor: 'pointer',
-                          }}
-                        >
-                          Remove
-                        </button>
-                      </div>
-                    ) : (
-                      <div>
-                        <div style={{ fontSize: '14px', fontWeight: 700, color: '#0F172A' }}>
-                          <span style={{ color: '#B45309' }}>Click to upload</span> or drag &amp; drop your CV
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Optional Salary / LinkedIn / Skills Toggle */}
+                  <div>
+                    <button
+                      type="button"
+                      onClick={() => setShowOptionalFields((v) => !v)}
+                      style={{
+                        background: 'transparent',
+                        border: 'none',
+                        padding: 0,
+                        color: '#B45309',
+                        fontSize: '13px',
+                        fontWeight: 700,
+                        cursor: 'pointer',
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: '6px',
+                      }}
+                    >
+                      <span>{showOptionalFields ? '▾' : '▸'}</span>
+                      {showOptionalFields
+                        ? 'Hide optional salary, LinkedIn & skills'
+                        : 'Add optional CTC, LinkedIn or key skills (recommended)'}
+                    </button>
+
+                    {showOptionalFields && (
+                      <div
+                        style={{
+                          marginTop: '12px',
+                          padding: '16px',
+                          borderRadius: '14px',
+                          background: '#F8FAFC',
+                          border: '1px solid #E2E8F0',
+                          display: 'grid',
+                          gap: '12px',
+                        }}
+                      >
+                        <div style={twoColGrid}>
+                          <div>
+                            <label htmlFor="hiringCurrentCtc" style={labelStyle}>Current CTC</label>
+                            <input
+                              id="hiringCurrentCtc"
+                              name="currentCtc"
+                              type="text"
+                              placeholder="e.g. 4.5 LPA"
+                              value={formState.currentCtc}
+                              onChange={handleFieldChange}
+                              className="hf-input"
+                              style={{ background: '#FFFFFF' }}
+                            />
+                          </div>
+                          <div>
+                            <label htmlFor="hiringExpectedCtc" style={labelStyle}>Expected CTC</label>
+                            <input
+                              id="hiringExpectedCtc"
+                              name="expectedCtc"
+                              type="text"
+                              placeholder="e.g. 6.0 LPA"
+                              value={formState.expectedCtc}
+                              onChange={handleFieldChange}
+                              className="hf-input"
+                              style={{ background: '#FFFFFF' }}
+                            />
+                          </div>
                         </div>
-                        <div style={{ fontSize: '12px', color: '#64748B', marginTop: '4px' }}>
-                          Accepted: PDF, DOC, DOCX (Max 10 MB)
+                        <div style={twoColGrid}>
+                          <div>
+                            <label htmlFor="hiringLinkedin" style={labelStyle}>LinkedIn / Portfolio URL</label>
+                            <input
+                              id="hiringLinkedin"
+                              name="linkedinUrl"
+                              type="url"
+                              placeholder="https://linkedin.com/in/..."
+                              value={formState.linkedinUrl}
+                              onChange={handleFieldChange}
+                              className="hf-input"
+                              style={{ background: '#FFFFFF' }}
+                            />
+                          </div>
+                          <div>
+                            <label htmlFor="hiringCoverNote" style={labelStyle}>Key Skills / Note</label>
+                            <input
+                              id="hiringCoverNote"
+                              name="coverNote"
+                              type="text"
+                              placeholder="e.g. US Voice Sales, Tally, React..."
+                              value={formState.coverNote}
+                              onChange={handleFieldChange}
+                              className="hf-input"
+                              style={{ background: '#FFFFFF' }}
+                            />
+                          </div>
                         </div>
                       </div>
                     )}
                   </div>
-                </div>
 
-                <input type="text" name="_hp" style={{ display: 'none' }} tabIndex={-1} autoComplete="off" aria-hidden="true" />
+                  <input type="text" name="_hp" style={{ display: 'none' }} tabIndex={-1} autoComplete="off" aria-hidden="true" />
 
-                <button
-                  type="submit"
-                  disabled={submitStatus === 'submitting'}
-                  className="mg-cta-shimmer"
-                  style={{
-                    width: '100%',
-                    padding: '15px 24px',
-                    borderRadius: '999px',
-                    border: 'none',
-                    background: 'linear-gradient(135deg, #F6D97E 0%, #D49F2D 65%, #B8861E 100%)',
-                    color: '#120800',
-                    fontSize: '16px',
-                    fontWeight: 800,
-                    cursor: submitStatus === 'submitting' ? 'wait' : 'pointer',
-                    boxShadow: '0 8px 22px rgba(212, 159, 45, 0.3)',
-                  }}
-                >
-                  {submitStatus === 'submitting' ? 'Uploading CV & Submitting...' : 'Submit Application & Upload CV →'}
-                </button>
-              </form>
-            )}
+                  <button
+                    type="submit"
+                    disabled={submitStatus === 'submitting'}
+                    className="mg-cta-shimmer"
+                    style={{
+                      width: '100%',
+                      padding: '16px 24px',
+                      borderRadius: '999px',
+                      border: 'none',
+                      background: 'linear-gradient(135deg, #F6D97E 0%, #D49F2D 65%, #B8861E 100%)',
+                      color: '#120800',
+                      fontSize: '16px',
+                      fontWeight: 800,
+                      cursor: submitStatus === 'submitting' ? 'wait' : 'pointer',
+                      boxShadow: '0 10px 26px rgba(212, 159, 45, 0.34)',
+                    }}
+                  >
+                    {submitStatus === 'submitting' ? 'Submitting Application...' : 'Submit Application & Upload CV →'}
+                  </button>
+
+                  <div style={{ textAlign: 'center', fontSize: '12px', color: '#64748B' }}>
+                    🔒 Confidential HR submission · Reviewed directly by Reddington Global Talent Acquisition
+                  </div>
+                </form>
+              )}
+            </div>
           </div>
 
           {/* Right Quick-Apply Sidebar */}
@@ -1689,9 +1938,9 @@ export default function HiringLandingClient({ initialJobs = [], preselectedRole 
               style={{
                 background: '#FFFFFF',
                 border: '1px solid #A7F3D0',
-                borderRadius: '16px',
+                borderRadius: '18px',
                 padding: '24px',
-                boxShadow: '0 8px 24px rgba(15, 23, 42, 0.04)',
+                boxShadow: '0 12px 30px rgba(15, 23, 42, 0.05)',
               }}
             >
               <div style={{ fontSize: '12px', fontWeight: 800, color: '#047857', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: '8px' }}>
@@ -1748,9 +1997,9 @@ export default function HiringLandingClient({ initialJobs = [], preselectedRole 
               style={{
                 background: '#FFFFFF',
                 border: '1px solid #E2E8F0',
-                borderRadius: '16px',
+                borderRadius: '18px',
                 padding: '24px',
-                boxShadow: '0 8px 24px rgba(15, 23, 42, 0.04)',
+                boxShadow: '0 12px 30px rgba(15, 23, 42, 0.05)',
               }}
             >
               <div style={{ fontSize: '12px', fontWeight: 800, color: '#B45309', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: '10px' }}>
@@ -1892,24 +2141,12 @@ export default function HiringLandingClient({ initialJobs = [], preselectedRole 
 
 const labelStyle = {
   display: 'block',
-  fontSize: '12px',
+  fontSize: '11.5px',
   fontWeight: 700,
   textTransform: 'uppercase',
   letterSpacing: '0.04em',
-  color: '#334155',
+  color: '#475569',
   marginBottom: '6px',
-};
-
-const inputStyle = {
-  width: '100%',
-  padding: '11px 13px',
-  borderRadius: '8px',
-  border: '1px solid #CBD5E1',
-  fontSize: '14px',
-  color: '#0F172A',
-  background: '#FFFFFF',
-  outline: 'none',
-  boxSizing: 'border-box',
 };
 
 const twoColGrid = {
