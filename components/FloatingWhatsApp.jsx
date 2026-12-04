@@ -10,8 +10,8 @@ const PREFILLED_TEXT = encodeURIComponent('Hello Reddington Global, I would like
 export default function FloatingWhatsApp() {
   const pathname = usePathname();
 
-  // Hide WhatsApp button on invoice download pages and admin portal
-  if (pathname?.startsWith('/invoice') || pathname?.startsWith('/admin')) {
+  // Hide generic services WhatsApp button on invoice, admin, and dedicated /hiring page (which has HR WhatsApp triggers)
+  if (pathname?.startsWith('/invoice') || pathname?.startsWith('/admin') || pathname?.startsWith('/hiring')) {
     return null;
   }
 

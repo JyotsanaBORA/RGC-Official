@@ -3,8 +3,10 @@
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { PAYMENT_STATUS, CALL_STATUS, paymentStatusInfo, callStatusInfo } from '../../lib/lead-status';
+import AdminHiringTab from './AdminHiringTab';
 
 export default function AdminPage() {
+  const [workspace, setWorkspace] = useState('crm'); // 'crm' | 'hiring'
   const [loading, setLoading] = useState(true);
   const [authenticated, setAuthenticated] = useState(false);
   const [orders, setOrders] = useState([]);
@@ -410,6 +412,46 @@ export default function AdminPage() {
 
       {/* Main Container */}
       <main style={{ maxWidth: '1320px', margin: '28px auto', padding: '0 20px' }}>
+        {/* Top Workspace Switcher */}
+        <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', marginBottom: '22px', paddingBottom: '16px', borderBottom: '1px solid #E2E8F0' }}>
+          <button
+            type="button"
+            onClick={() => setWorkspace('crm')}
+            style={{
+              padding: '11px 20px',
+              borderRadius: '10px',
+              border: workspace === 'crm' ? '2px solid #D49F2D' : '1px solid #CBD5E1',
+              background: workspace === 'crm' ? '#0F172A' : '#FFFFFF',
+              color: workspace === 'crm' ? '#F6D97E' : '#334155',
+              fontSize: '14px',
+              fontWeight: '800',
+              cursor: 'pointer',
+            }}
+          >
+            💼 Client Leads &amp; Payments
+          </button>
+          <button
+            type="button"
+            onClick={() => setWorkspace('hiring')}
+            style={{
+              padding: '11px 20px',
+              borderRadius: '10px',
+              border: workspace === 'hiring' ? '2px solid #D49F2D' : '1px solid #CBD5E1',
+              background: workspace === 'hiring' ? '#0F172A' : '#FFFFFF',
+              color: workspace === 'hiring' ? '#F6D97E' : '#334155',
+              fontSize: '14px',
+              fontWeight: '800',
+              cursor: 'pointer',
+            }}
+          >
+            👥 Hiring, Job Postings &amp; CV Pool
+          </button>
+        </div>
+
+        {workspace === 'hiring' ? (
+          <AdminHiringTab />
+        ) : (
+          <>
         {reportNotice && (
           <div
             style={{
@@ -973,6 +1015,8 @@ export default function AdminPage() {
             </table>
           </div>
         </div>
+          </>
+        )}
       </main>
     </div>
   );

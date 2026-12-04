@@ -3,20 +3,12 @@ import crypto from 'crypto';
 import { connectDB } from '../../../lib/mongodb';
 import Order from '../../../models/Order';
 import { exportAllLeadsXlsx, exportAllLeadsCsv } from '../../../lib/reports/dailyLeadsReport';
-
-const ADMIN_USER = process.env.ADMIN_USER || 'admin';
-const ADMIN_PASS = process.env.ADMIN_PASS || 'admin@reddington2026';
-const SESSION_SECRET = process.env.ADMIN_SESSION_SECRET || 'rgc-admin-super-secret-key-2026';
-
-function computeAuthToken(username) {
-  return crypto.createHmac('sha256', SESSION_SECRET).update(`${username}-rgc-auth`).digest('hex');
-}
-
-function verifyAuth(req) {
-  const token = req.cookies.get('rgc_admin_token')?.value;
-  if (!token) return false;
-  return token === computeAuthToken(ADMIN_USER);
-}
+import {
+  ADMIN_USER,
+  ADMIN_PASS,
+  computeAdminAuthToken as computeAuthToken,
+  verifyAdminAuth as verifyAuth,
+} from '../../../lib/admin-auth';
 
 /**
  * GET /api/admin
