@@ -7,16 +7,16 @@ export default function GlobalDeliveryTree() {
   const verticals = [
     {
       id: 'bpo-operations',
-      title: 'BPO & IT OPERATIONS',
-      categoryName: 'BPO & Customer Operations',
+      title: 'BPO DUE DILIGENCE',
+      categoryName: 'Vendor & Client Vetting',
       accent: '#D49F2D',
-      href: '/services/bpo-customer-service',
+      href: '/vendor-client-vetting',
       capabilities: [
-        { name: 'Customer Service', href: '/services/bpo-customer-service' },
-        { name: 'Back Office', href: '/services/bpo-backoffice' },
-        { name: 'Sales Support', href: '/services/bpo-sales' },
-        { name: 'KYC / Operations', href: '/services/bpo-backoffice#capabilities' },
-        { name: '24/7 Support', href: '/services/bpo-customer-service#capabilities' },
+        { name: 'Vendor Due Diligence', href: '/services/bpo-vendor-due-diligence' },
+        { name: 'SLA & Compliance Audits', href: '/services/bpo-sla-compliance-audits' },
+        { name: 'Client & Buyer Vetting', href: '/services/bpo-client-vetting' },
+        { name: 'Floor & Workforce Checks', href: '/services/bpo-floor-workforce-verification' },
+        { name: 'Contract & Risk Safeguards', href: '/services/bpo-contract-risk-safeguards' },
       ],
     },
     {

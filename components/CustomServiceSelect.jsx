@@ -4,15 +4,14 @@ import React, { useState, useRef, useEffect } from 'react';
 
 export const SERVICE_CATEGORIES = [
   {
-    category: 'BPO and Customer Operations',
+    category: 'BPO Due Diligence',
     options: [
-      { value: 'Customer Services and Support', label: 'Customer Services and Support' },
-      { value: 'Back Office Operations', label: 'Back Office Operations' },
-      { value: 'Sales and Revenue Operations', label: 'Sales and Revenue Operations' },
-      { value: 'Performance Management Consultancy', label: 'Performance Management Consultancy' },
-      { value: 'Recruitment and Hiring Solutions', label: 'Recruitment and Hiring Solutions' },
-      { value: 'KYC / Operations', label: 'KYC / Operations' },
-      { value: '24/7 Floor Support', label: '24/7 Floor Support' },
+      { value: 'BPO Vendor Due Diligence', label: 'BPO Vendor Due Diligence' },
+      { value: 'BPO SLA and Compliance Audits', label: 'BPO SLA & Compliance Audits' },
+      { value: 'BPO Client and Buyer Vetting', label: 'BPO Client & Buyer Vetting' },
+      { value: 'Floor and Workforce Verification', label: 'Floor & Workforce Verification' },
+      { value: 'Contract and Risk Safeguards', label: 'Contract & Risk Safeguards' },
+      { value: 'Vendor and Client Vetting (Full Report)', label: 'Vendor & Client Vetting (Full Report)' },
     ],
   },
   {

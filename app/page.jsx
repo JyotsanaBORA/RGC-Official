@@ -56,7 +56,7 @@ export default function Home() {
           <div className="section__head reveal">
             <p className="eyebrow">Services & Solutions</p>
             <h2 className="section__title">What we <span className="gold-italic">offer.</span></h2>
-            <p className="lead">Enterprise-grade customer care, back-office operations, software engineering, and statutory compliance tailored to high-growth businesses.</p>
+            <p className="lead">Independent BPO due diligence, full-stack software engineering, and statutory compliance tailored to high-growth businesses.</p>
           </div>
           <MotionServices />
           <GlobalDeliveryTree />

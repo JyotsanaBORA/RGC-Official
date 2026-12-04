@@ -3,6 +3,96 @@
 import React from 'react';
 
 const SERVICE_CONFIGS = {
+  'bpo-vendor-due-diligence': {
+    badge: 'BPO Vendor Due Diligence',
+    systemId: 'SYS-VET-VENDOR',
+    accentColor: '#D49F2D',
+    accentGradient: 'linear-gradient(135deg, #D49F2D, #F59E0B)',
+    flowTitle: '360° BPO Vendor Verification Pipeline',
+    steps: [
+      { num: '01', title: 'Registry & Ownership', meta: 'Legal & Tax Filings', tag: 'Authenticated' },
+      { num: '02', title: 'Financial Stability', meta: 'Runway & Payroll Risk', tag: 'Health Scored' },
+      { num: '03', title: 'Reference Verification', meta: 'Independent Past Clients', tag: 'Unscripted' },
+      { num: '04', title: 'Scored Verdict Report', meta: 'Verified / Conditional / Stop', tag: '3–5 Days' },
+    ],
+    kpis: [
+      { value: '360°', label: 'Risk Scorecard' },
+      { value: '3–5d', label: 'Turnaround' },
+      { value: '100%', label: 'Independent' },
+    ],
+  },
+  'bpo-sla-compliance-audits': {
+    badge: 'BPO SLA & Compliance Audits',
+    systemId: 'SYS-VET-COMPLY',
+    accentColor: '#0EA5E9',
+    accentGradient: 'linear-gradient(135deg, #0EA5E9, #38BDF8)',
+    flowTitle: 'Zero-Trust BPO Compliance & Telemetry Audit',
+    steps: [
+      { num: '01', title: 'ISO / SOC 2 Check', meta: 'Scope & Registrar Proof', tag: 'Cert Verified' },
+      { num: '02', title: 'Clean-Desk Controls', meta: 'Endpoint & Floor Access', tag: 'Zero Leakage' },
+      { num: '03', title: 'Dialer & CRM Logs', meta: 'CDR vs. Billed SLA Match', tag: 'Reconciled' },
+      { num: '04', title: 'Remediation Sign-Off', meta: 'Actionable Control Fixes', tag: 'Audit Ready' },
+    ],
+    kpis: [
+      { value: '36-Pt', label: 'Security Audit' },
+      { value: '100%', label: 'Log Verified' },
+      { value: 'Zero', label: 'Blind Trust' },
+    ],
+  },
+  'bpo-client-vetting': {
+    badge: 'BPO Client & Buyer Vetting',
+    systemId: 'SYS-VET-BUYER',
+    accentColor: '#10B981',
+    accentGradient: 'linear-gradient(135deg, #10B981, #34D399)',
+    flowTitle: 'Two-Sided Buyer & Campaign Viability Check',
+    steps: [
+      { num: '01', title: 'Entity & Signatory', meta: 'US / UK / CA / UAE / IN', tag: 'Registry Proof' },
+      { num: '02', title: 'Funding & Credit', meta: 'Retainer Payment Safety', tag: 'Cashflow Safe' },
+      { num: '03', title: 'Campaign Realism', meta: 'Lead Supply & KPI Check', tag: 'Scope Locked' },
+      { num: '04', title: 'Deposit Safeguards', meta: 'Milestone Billing Terms', tag: 'Margin Safe' },
+    ],
+    kpis: [
+      { value: '48–72h', label: 'Express Check' },
+      { value: 'Zero', label: 'Broker Traps' },
+      { value: '4 Regions', label: 'Global Coverage' },
+    ],
+  },
+  'bpo-floor-workforce-verification': {
+    badge: 'Floor & Workforce Verification',
+    systemId: 'SYS-VET-FLOOR',
+    accentColor: '#8B5CF6',
+    accentGradient: 'linear-gradient(135deg, #8B5CF6, #A78BFA)',
+    flowTitle: 'Live Floor, Headcount & QA Inspection Architecture',
+    steps: [
+      { num: '01', title: 'Campus & Seats', meta: 'On-Site or Virtual Walk', tag: 'Capacity Real' },
+      { num: '02', title: 'Roster & Attendance', meta: 'No Double-Billed Agents', tag: 'Headcount Sync' },
+      { num: '03', title: 'Attrition & Leads', meta: 'Supervisor Span Check', tag: 'Bench Verified' },
+      { num: '04', title: 'Blind QA Sampling', meta: 'Live Call & Ticket Scoring', tag: 'Quality Proven' },
+    ],
+    kpis: [
+      { value: 'On-Site', label: 'Field Audits' },
+      { value: '15:1', label: 'Span Benchmark' },
+      { value: '48h', label: 'Site Report' },
+    ],
+  },
+  'bpo-contract-risk-safeguards': {
+    badge: 'Contract & Risk Safeguards',
+    systemId: 'SYS-VET-MSA',
+    accentColor: '#F59E0B',
+    accentGradient: 'linear-gradient(135deg, #F59E0B, #FBBF24)',
+    flowTitle: 'MSA Safeguards & Post-Launch Milestone Governance',
+    steps: [
+      { num: '01', title: 'Red-Flag MSA Scan', meta: 'Lock-In & Renewal Traps', tag: 'Risk Flagged' },
+      { num: '02', title: 'SLA Credit Matrix', meta: 'FCR, AHT & QA Remedies', tag: 'KPI Linked' },
+      { num: '03', title: 'Pilot Gate Clauses', meta: 'Prove Performance First', tag: 'Safe Ramp' },
+      { num: '04', title: '30/60/90d Check-Ins', meta: 'Post-Launch Assurance', tag: 'Clean Exit' },
+    ],
+    kpis: [
+      { value: '48h', label: 'Clause Brief' },
+      { value: '30/60/90d', label: 'Milestones' },
+      { value: '100%', label: 'IP Protection' },
+    ],
+  },
   'bpo-sales': {
     badge: 'Sales & Revenue Operations',
     systemId: 'SYS-REV-PIPELINE',
@@ -386,11 +476,11 @@ const SERVICE_CONFIGS = {
 };
 
 export default function ServiceVisualizer({ service }) {
-  const slug = service?.slug || 'bpo-sales';
+  const slug = service?.slug || 'bpo-vendor-due-diligence';
   const config =
     SERVICE_CONFIGS[slug] ||
     SERVICE_CONFIGS[service?.aliases?.[0]] ||
-    SERVICE_CONFIGS['bpo-sales'];
+    SERVICE_CONFIGS['bpo-vendor-due-diligence'];
 
   return (
     <div

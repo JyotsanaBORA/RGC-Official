@@ -354,49 +354,48 @@ export default function SiteNav() {
                   </div>
 
                   <div className="infosys-categories-grid">
-                    {/* Vertical 1: BPO & Customer Operations */}
+                    {/* Vertical 1: Vendor Vetting for BPO */}
                     <div className="infosys-cat-box infosys-cat-box--bpo">
                       <div className="infosys-cat-box__head">
                         <div className="infosys-cat-box__icon-badge infosys-cat-box__icon-badge--bpo" aria-hidden="true">
                           <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
-                            <path d="M3 18v-6a9 9 0 0 1 18 0v6" />
-                            <path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z" />
-                            <circle cx="12" cy="12" r="2" fill="currentColor" fillOpacity="0.2" />
+                            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                            <path d="m9 12 2 2 4-4" />
                           </svg>
                         </div>
                         <div className="infosys-cat-box__head-meta">
-                          <h3 className="infosys-cat-box__title">BPO & Customer Operations</h3>
-                          <p className="infosys-cat-box__sub">24/7 CX & Operations Floor</p>
+                          <h3 className="infosys-cat-box__title">BPO Due Diligence</h3>
+                          <p className="infosys-cat-box__sub">Two-Sided Vendor &amp; Client Vetting</p>
                         </div>
                       </div>
                       <ul className="infosys-cat-box__list">
                         <li>
-                          <Link href="/services/bpo-customer-service" onClick={() => setIsOpen(false)}>
-                            <span>Customer Service</span>
+                          <Link href="/services/bpo-vendor-due-diligence" onClick={() => setIsOpen(false)}>
+                            <span>BPO Vendor Due Diligence</span>
                             <svg className="infosys-cat-box__arrow" viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg>
                           </Link>
                         </li>
                         <li>
-                          <Link href="/services/bpo-backoffice" onClick={() => setIsOpen(false)}>
-                            <span>Back Office Operations</span>
+                          <Link href="/services/bpo-sla-compliance-audits" onClick={() => setIsOpen(false)}>
+                            <span>BPO SLA &amp; Compliance Audits</span>
                             <svg className="infosys-cat-box__arrow" viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg>
                           </Link>
                         </li>
                         <li>
-                          <Link href="/services/bpo-sales" onClick={() => setIsOpen(false)}>
-                            <span>Sales & Revenue Ops</span>
+                          <Link href="/services/bpo-client-vetting" onClick={() => setIsOpen(false)}>
+                            <span>BPO Client &amp; Buyer Vetting</span>
                             <svg className="infosys-cat-box__arrow" viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg>
                           </Link>
                         </li>
                         <li>
-                          <Link href="/services/performance-management-consultancy" onClick={() => setIsOpen(false)}>
-                            <span>Performance Management</span>
+                          <Link href="/services/bpo-floor-workforce-verification" onClick={() => setIsOpen(false)}>
+                            <span>Floor &amp; Workforce Verification</span>
                             <svg className="infosys-cat-box__arrow" viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg>
                           </Link>
                         </li>
                         <li>
-                          <Link href="/services/recruitment-hiring" onClick={() => setIsOpen(false)}>
-                            <span>Recruitment & Staffing</span>
+                          <Link href="/services/bpo-contract-risk-safeguards" onClick={() => setIsOpen(false)}>
+                            <span>Contract &amp; Risk Safeguards</span>
                             <svg className="infosys-cat-box__arrow" viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg>
                           </Link>
                         </li>

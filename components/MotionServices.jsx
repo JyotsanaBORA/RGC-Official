@@ -6,26 +6,26 @@ import Link from 'next/link';
 export default function MotionServices() {
   const categories = [
     {
-      id: 'bpo-operations',
+      id: 'bpo-vendor-vetting',
       index: '01',
-      title: 'BPO & Customer Operations',
-      boardTitle: 'BPO & IT OPERATIONS',
-      domain: 'Omnichannel CX & Back-Office Scaling',
-      tagline: '24/7 Floor Telemetry, Omnichannel CX & Back-Office',
-      href: '/services/bpo-customer-service',
-      capabilitiesHeader: 'CORE PRACTICE CAPABILITIES:',
+      title: 'BPO Due Diligence',
+      boardTitle: 'BPO DUE DILIGENCE',
+      domain: 'Two-Sided BPO Vendor & Buyer Vetting',
+      tagline: 'Evidence-Based BPO Vetting, Floor Checks & Risk Scoring',
+      href: '/vendor-client-vetting',
+      capabilitiesHeader: 'CORE VETTING SERVICES:',
       services: [
-        'Customer Service',
-        'Back Office',
-        'Sales Support',
-        'KYC / Operations',
-        '24/7 Support',
+        'BPO Vendor Due Diligence',
+        'SLA & Compliance Audits',
+        'Client & Buyer Vetting',
+        'Floor & Workforce Checks',
+        'Contract & Risk Safeguards',
       ],
-      badge: 'DUAL-SHORE OUTSOURCING · 24/7 SLA',
+      badge: 'INDIA · US · CANADA · UAE · EVIDENCE-BASED',
       icon: (
         <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-          <path d="M3 18v-6a9 9 0 0 1 18 0v6" />
-          <path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z" />
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+          <path d="m9 12 2 2 4-4" />
         </svg>
       ),
     },
@@ -152,7 +152,7 @@ export default function MotionServices() {
         <div>
           <h4 className="svc-advisory-bar__title">Need a custom multi-service operating model?</h4>
           <p className="svc-advisory-bar__desc">
-            We engineer tailored hybrid frameworks combining dedicated BPO delivery, full-stack digital pipelines, and statutory compliance.
+            We engineer tailored frameworks combining independent BPO vendor vetting, full-stack digital pipelines, and statutory compliance.
           </p>
         </div>
         <a href="#contact" className="btn btn--gold btn--sm">
