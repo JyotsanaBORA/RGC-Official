@@ -1,6 +1,5 @@
 import { Suspense } from 'react';
-import { connectDB } from '../../lib/mongodb';
-import JobPosting from '../../models/JobPosting';
+import { getActiveJobs } from '../../lib/jobs';
 import HiringLandingClient from './HiringLandingClient';
 
 export const dynamic = 'force-dynamic';
@@ -22,27 +21,7 @@ export default async function HiringLandingPage({ searchParams }) {
   let jobs = [];
 
   try {
-    const db = await connectDB();
-    if (db) {
-      const docs = await JobPosting.find({ isActive: true })
-        .sort({ sortOrder: 1, createdAt: -1 })
-        .lean();
-
-      jobs = docs.map((j) => ({
-        _id: j._id.toString(),
-        title: j.title,
-        slug: j.slug,
-        department: j.department,
-        location: j.location,
-        employmentType: j.employmentType,
-        experience: j.experience,
-        salaryRange: j.salaryRange,
-        openings: j.openings,
-        description: j.description,
-        highlights: j.highlights || [],
-        cvFolder: j.cvFolder,
-      }));
-    }
+    jobs = await getActiveJobs();
   } catch (err) {
     console.error('[Hiring Page] Failed to load jobs:', err);
     jobs = [];

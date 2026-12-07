@@ -79,14 +79,15 @@ export default function CareerForm({ jobs = [] }) {
     }
 
     try {
-      const res = await fetch('https://rgstaffhub.reddingtonglobal.com/api/recruitment/public/apply', {
+      // Same pipeline as /hiring, so applications and CVs appear in the Admin Portal's Hiring tab
+      const res = await fetch('/api/careers/apply', {
         method: 'POST',
         body: formData,
       });
 
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
-        throw new Error(data.message || 'Failed to submit your application. Please try again.');
+        throw new Error(data.error || data.message || 'Failed to submit your application. Please try again.');
       }
       trackCareerSubmission(selectedJob);
       setStatus('success');

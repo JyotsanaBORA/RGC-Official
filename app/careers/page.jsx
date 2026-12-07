@@ -2,6 +2,10 @@ import SiteNav from '../../components/SiteNav';
 import SiteFooter from '../../components/SiteFooter';
 import ClientScripts from '../../components/ClientScripts';
 import CareerForm from './CareerForm';
+import { getActiveJobs } from '../../lib/jobs';
+
+// Positions are managed in the Admin Portal, so pause/publish changes show immediately
+export const dynamic = 'force-dynamic';
 
 export const metadata = {
   title: 'Careers',
@@ -19,13 +23,7 @@ export default async function CareerPage() {
   let jobs = [];
 
   try {
-    const res = await fetch('https://rgstaffhub.reddingtonglobal.com/api/recruitment/public/jobs', {
-      next: { revalidate: 60 },
-    });
-    if (res.ok) {
-      const json = await res.json().catch(() => ({}));
-      jobs = Array.isArray(json.data) ? json.data : [];
-    }
+    jobs = await getActiveJobs();
   } catch (err) {
     console.error('Error fetching jobs list:', err);
     jobs = [];
@@ -155,6 +153,9 @@ export default async function CareerPage() {
               <p className="lead">
                 Find the opportunity where your skills and passion create meaningful impact.
               </p>
+              <a href="/hiring" className="btn btn--gold btn--sm" style={{ marginTop: '14px' }}>
+                Apply in 60 Seconds on Our Hiring Page →
+              </a>
             </div>
 
             {jobs.length > 0 ? (
@@ -168,14 +169,17 @@ export default async function CareerPage() {
                           <path d="M12 21C12 21 5 14.5 5 9a7 7 0 0 1 14 0c0 5.5-7 12-7 12z" />
                           <circle cx="12" cy="9" r="2.5" />
                         </svg>
-                        Gurugram / On-Site
+                        {job.location || 'Gurugram / On-Site'}
                       </span>
                     </div>
                     <h3 className="career-job-card__title">{job.title}</h3>
-                    <p className="career-job-card__desc">
-                      Join our {job.department || 'operations'} team to drive high-standard execution and client success.
+                    <p className="career-job-card__loc" style={{ margin: '4px 0 8px' }}>
+                      {[job.employmentType, job.experience].filter(Boolean).join(' · ')}
                     </p>
-                    <a href="#apply-portal" className="career-job-card__action">
+                    <p className="career-job-card__desc">
+                      {job.description || `Join our ${job.department || 'operations'} team to drive high-standard execution and client success.`}
+                    </p>
+                    <a href={`/hiring?role=${encodeURIComponent(job.slug)}`} className="career-job-card__action">
                       Apply for this role <span>→</span>
                     </a>
                   </div>
@@ -191,7 +195,7 @@ export default async function CareerPage() {
                 </div>
                 <h3>Ongoing Recruitment & General Applications</h3>
                 <p>
-                  While specific role requisitions are being updated in our staffing hub, we are actively hiring for talent in <strong>BPO Operations</strong>, <strong>Talent Acquisition</strong>, <strong>Financial Analysis</strong>, and <strong>Client Services</strong>.
+                  There are no open positions listed right now, but we are always looking for talent in <strong>BPO Operations</strong>, <strong>Talent Acquisition</strong>, <strong>Financial Analysis</strong>, and <strong>Client Services</strong>.
                 </p>
                 <p className="career-empty-card__sub">
                   Submit your application below and select <strong>General Application</strong> to be considered for our active candidate talent pool.

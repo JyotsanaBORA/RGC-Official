@@ -100,7 +100,7 @@ export default function AdminHiringTab() {
 
       setShowJobForm(false);
       setJobForm(EMPTY_JOB_FORM);
-      setNotice({ type: 'success', text: jobForm.jobId ? 'Job posting updated.' : 'New job posting published to /hiring!' });
+      setNotice({ type: 'success', text: jobForm.jobId ? 'Job posting updated.' : 'New job posting published to /careers and /hiring!' });
       await loadHiringData();
     } catch (err) {
       setNotice({ type: 'error', text: err.message });
@@ -491,7 +491,7 @@ export default function AdminHiringTab() {
                     checked={jobForm.isActive}
                     onChange={(e) => setJobForm({ ...jobForm, isActive: e.target.checked })}
                   />
-                  Show this role live on /hiring landing page
+                  Show this role live on /careers and /hiring
                 </label>
 
                 <button
@@ -567,7 +567,7 @@ export default function AdminHiringTab() {
                               color: job.isActive ? '#047857' : '#64748B',
                             }}
                           >
-                            {job.isActive ? '● Live on /hiring' : '⏸ Paused'}
+                            {job.isActive ? '● Live on /careers & /hiring' : '⏸ Paused (hidden)'}
                           </button>
                         </td>
                         <td style={{ padding: '14px 18px', textAlign: 'right', whiteSpace: 'nowrap' }}>
@@ -582,6 +582,14 @@ export default function AdminHiringTab() {
                             </button>
                             <button type="button" onClick={() => handleEditJob(job)} style={btnSmall}>
                               ✏️ Edit
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleToggleJob(job)}
+                              style={btnSmall}
+                              title={job.isActive ? 'Hide this role from /careers and /hiring; applications and CVs are kept' : 'Show this role again on /careers and /hiring'}
+                            >
+                              {job.isActive ? '⏸ Pause' : '▶ Resume'}
                             </button>
                             <button
                               type="button"
