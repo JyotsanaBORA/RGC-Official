@@ -238,7 +238,7 @@ export default function AdminPage() {
         <div style={{ width: '100%', maxWidth: '420px', background: '#FFFFFF', borderRadius: '16px', padding: '36px', boxShadow: '0 20px 40px rgba(0,0,0,0.3)', border: '1px solid #E2E8F0' }}>
           <div style={{ textAlign: 'center', marginBottom: '28px' }}>
             <img
-              src="https://www.reddingtonglobal.com/assets/img/rgc-logo.webp"
+              src="/assets/img/trial-logo-opt.png"
               alt="Reddington Global"
               style={{ maxHeight: '48px', margin: '0 auto 14px', display: 'block' }}
             />
@@ -324,7 +324,7 @@ export default function AdminPage() {
       <header style={{ background: '#FFFFFF', borderBottom: '1px solid #E2E8F0', padding: '16px 28px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '16px', position: 'sticky', top: 0, zIndex: 50 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
           <img
-            src="https://www.reddingtonglobal.com/assets/img/rgc-logo.webp"
+            src="/assets/img/trial-logo-opt.png"
             alt="Reddington Global"
             style={{ maxHeight: '36px', width: 'auto' }}
           />

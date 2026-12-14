@@ -37,7 +37,7 @@ export async function generateMetadata({ params }) {
       url: canonicalUrl,
       images: [
         {
-          url: svc.image || '/assets/img/rgc-logo-opt.png',
+          url: svc.image || '/assets/img/trial-logo-opt.png',
           alt: svc.title,
         },
       ],

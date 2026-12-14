@@ -13,7 +13,7 @@ export const metadata = {
     description:
       'Apply in 60 seconds and upload your CV for immediate & upcoming opportunities at Reddington Global.',
     type: 'website',
-    images: [{ url: '/assets/img/rgc-logo-opt.png', width: 800, height: 456, alt: 'Reddington Global' }],
+    images: [{ url: '/assets/img/trial-logo-opt.png', width: 800, height: 485, alt: 'Reddington Global' }],
   },
 };
 

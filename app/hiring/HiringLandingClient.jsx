@@ -767,7 +767,7 @@ export default function HiringLandingClient({ initialJobs = [], preselectedRole 
         >
           <Link href="/" style={{ display: 'inline-flex', alignItems: 'center', gap: '12px', textDecoration: 'none' }}>
             <img
-              src="/assets/img/rgc-logo-opt.png"
+              src="/assets/img/trial-logo-opt.png"
               alt="Reddington Global"
               style={{ height: '38px', width: 'auto', display: 'block' }}
             />

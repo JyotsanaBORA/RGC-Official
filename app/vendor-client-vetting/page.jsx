@@ -15,7 +15,7 @@ export const metadata = {
     description:
       'Good partnerships start with proof, not promises. We vet both sides of every deal so you start work with confidence.',
     type: 'website',
-    images: [{ url: '/assets/img/rgc-logo-opt.png', width: 800, height: 456, alt: 'Reddington Global' }],
+    images: [{ url: '/assets/img/trial-logo-opt.png', width: 800, height: 485, alt: 'Reddington Global' }],
   },
 };
 

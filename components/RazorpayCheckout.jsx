@@ -84,7 +84,7 @@ export default function RazorpayCheckout({
         currency: orderData.currency,
         name: 'Reddington Global',
         description: serviceName,
-        image: '/assets/img/rgc-logo-opt.png',
+        image: '/assets/img/trial-logo-opt.png',
         order_id: orderData.order_id,
         prefill: {
           name: customerDetails.name || '',

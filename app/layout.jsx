@@ -40,9 +40,9 @@ export const metadata = {
     type: 'website',
     images: [
       {
-        url: '/assets/img/rgc-logo-opt.png',
+        url: '/assets/img/trial-logo-opt.png',
         width: 800,
-        height: 456,
+        height: 485,
         alt: 'Reddington Global Consultancy',
       },
     ],
@@ -51,7 +51,7 @@ export const metadata = {
     card: 'summary_large_image',
     title: 'Reddington Global Consultancy',
     description: 'Enterprise BPO Services, Strategic Consultancy & Digital Marketing — India & USA',
-    images: ['/assets/img/rgc-logo-opt.png'],
+    images: ['/assets/img/trial-logo-opt.png'],
   },
   robots: {
     index: true,
@@ -78,7 +78,7 @@ const jsonLd = {
   name: 'Reddington Global',
   alternateName: ['RG Consultancy', 'Reddington Global BPO'],
   url: 'https://www.reddingtonglobal.com',
-  logo: 'https://www.reddingtonglobal.com/assets/img/rgc-logo-opt.png',
+  logo: 'https://www.reddingtonglobal.com/assets/img/trial-logo-opt.png',
   description:
     'Reddington Global delivers enterprise BPO services (Sales, Back Office, Customer Care), strategic consultancy (SaaS, Bookkeeping & Accountancy, IT Services), and performance Digital Marketing for businesses worldwide.',
   telephone: '+919818224995',

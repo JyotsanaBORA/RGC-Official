@@ -91,7 +91,7 @@ export default async function InvoicePage({ params }) {
         <div style={{ background: '#FFFFFF', color: '#0F172A', padding: '32px 36px', borderBottom: '2px solid #E2E8F0', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '20px' }}>
           <div>
             <img
-              src="https://www.reddingtonglobal.com/assets/img/rgc-logo.webp"
+              src="/assets/img/trial-logo-opt.png"
               alt="Reddington Global Consultancy"
               style={{ maxHeight: '46px', width: 'auto', display: 'block', marginBottom: '14px' }}
             />
