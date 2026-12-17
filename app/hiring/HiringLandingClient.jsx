@@ -139,6 +139,9 @@ export default function HiringLandingClient({ initialJobs = [], preselectedRole 
   const [submittedInfo, setSubmittedInfo] = useState(null);
   const [showStickyBar, setShowStickyBar] = useState(false);
   const [openFaq, setOpenFaq] = useState(0);
+  const [detailJob, setDetailJob] = useState(null);
+  const [overflowJdIds, setOverflowJdIds] = useState({});
+  const jdTextRefs = useRef({});
 
   const fileInputRef = useRef(null);
   const createAppId = () => `app_${Date.now()}_${Math.random().toString(36).substring(2, 8)}`;
@@ -183,6 +186,42 @@ export default function HiringLandingClient({ initialJobs = [], preselectedRole 
     if (selectedDept === 'All') return jobs;
     return jobs.filter((j) => j.department === selectedDept);
   }, [jobs, selectedDept]);
+
+  // Measure which job descriptions overflow the 3-line card clamp
+  useEffect(() => {
+    const measureOverflow = () => {
+      const next = {};
+      filteredJobs.forEach((job) => {
+        const el = jdTextRefs.current[job._id];
+        if (el && el.scrollHeight > el.clientHeight + 2) {
+          next[job._id] = true;
+        }
+      });
+      setOverflowJdIds(next);
+    };
+
+    const rafId = typeof requestAnimationFrame !== 'undefined' ? requestAnimationFrame(measureOverflow) : setTimeout(measureOverflow, 0);
+    window.addEventListener('resize', measureOverflow);
+    return () => {
+      if (typeof cancelAnimationFrame !== 'undefined') cancelAnimationFrame(rafId);
+      window.removeEventListener('resize', measureOverflow);
+    };
+  }, [filteredJobs]);
+
+  // Close JD modal on Escape and lock background scroll while open
+  useEffect(() => {
+    if (!detailJob) return undefined;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') setDetailJob(null);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [detailJob]);
 
   // 1. Cycle Hero Motion-Graphic Pipeline Stage
   useEffect(() => {
@@ -614,7 +653,41 @@ export default function HiringLandingClient({ initialJobs = [], preselectedRole 
           animation: mgShimmer 3.8s ease-in-out infinite;
         }
         .mg-job-card {
+          height: 100%;
           transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease, border-color 0.25s ease;
+        }
+        .mg-jobs-grid {
+          display: grid;
+          grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr));
+          grid-auto-rows: 1fr;
+          gap: 20px;
+          align-items: stretch;
+        }
+        .mg-job-desc-clamp {
+          display: -webkit-box;
+          -webkit-line-clamp: 3;
+          -webkit-box-orient: vertical;
+          overflow: hidden;
+          font-size: 13.5px;
+          color: #475569;
+          line-height: 1.55;
+          margin: 0;
+        }
+        .mg-job-show-more {
+          background: transparent;
+          border: none;
+          padding: 4px 0 0;
+          color: #B45309;
+          font-size: 12.5px;
+          font-weight: 700;
+          cursor: pointer;
+          display: inline-flex;
+          align-items: center;
+          gap: 4px;
+        }
+        .mg-job-show-more:hover {
+          color: #92400E;
+          text-decoration: underline;
         }
         .mg-job-card:hover {
           transform: translateY(-5px);
@@ -1251,9 +1324,18 @@ export default function HiringLandingClient({ initialJobs = [], preselectedRole 
         )}
 
         {filteredJobs.length > 0 ? (
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '20px' }}>
+          <div className="mg-jobs-grid">
             {filteredJobs.map((job, idx) => {
               const isSelected = selectedJobKey === job._id;
+              const highlights = Array.isArray(job.highlights) ? job.highlights : [];
+              const descText = (job.description || '').trim();
+              const hasLongJd = Boolean(
+                overflowJdIds[job._id] ||
+                descText.length > 140 ||
+                descText.includes('\n') ||
+                highlights.length > 3
+              );
+
               return (
                 <div
                   key={job._id}
@@ -1271,7 +1353,7 @@ export default function HiringLandingClient({ initialJobs = [], preselectedRole 
                     boxShadow: isSelected ? '0 12px 30px rgba(212, 159, 45, 0.16)' : '0 4px 16px rgba(15, 23, 42, 0.04)',
                   }}
                 >
-                  <div>
+                  <div style={{ display: 'flex', flexDirection: 'column', flex: 1 }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', flexWrap: 'wrap', marginBottom: '12px' }}>
                       <span
                         style={{
@@ -1313,20 +1395,41 @@ export default function HiringLandingClient({ initialJobs = [], preselectedRole 
                       )}
                     </div>
 
-                    {job.description && (
-                      <p style={{ fontSize: '13.5px', color: '#475569', lineHeight: 1.55, marginBottom: '12px' }}>
-                        {job.description}
-                      </p>
+                    {descText && (
+                      <div style={{ marginBottom: '12px' }}>
+                        <p
+                          ref={(el) => {
+                            if (el) jdTextRefs.current[job._id] = el;
+                            else delete jdTextRefs.current[job._id];
+                          }}
+                          className="mg-job-desc-clamp"
+                        >
+                          {descText}
+                        </p>
+                      </div>
                     )}
 
-                    {Array.isArray(job.highlights) && job.highlights.length > 0 && (
+                    {highlights.length > 0 && (
                       <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'grid', gap: '6px' }}>
-                        {job.highlights.slice(0, 4).map((hl, hIdx) => (
-                          <li key={hIdx} style={{ fontSize: '12.5px', color: '#334155', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                            <span style={{ color: '#B45309', fontWeight: 800 }}>✓</span> {hl}
+                        {highlights.slice(0, 3).map((hl, hIdx) => (
+                          <li key={hIdx} style={{ fontSize: '12.5px', color: '#334155', display: 'flex', alignItems: 'flex-start', gap: '6px' }}>
+                            <span style={{ color: '#B45309', fontWeight: 800 }}>✓</span>
+                            <span>{hl}</span>
                           </li>
                         ))}
                       </ul>
+                    )}
+
+                    {hasLongJd && (
+                      <div style={{ marginTop: '8px' }}>
+                        <button
+                          type="button"
+                          className="mg-job-show-more"
+                          onClick={() => setDetailJob(job)}
+                        >
+                          Show more →
+                        </button>
+                      </div>
                     )}
                   </div>
 
@@ -2096,6 +2199,167 @@ export default function HiringLandingClient({ initialJobs = [], preselectedRole 
           <Link href="/privacy-policy" style={{ color: '#334155', fontWeight: 600, textDecoration: 'none' }}>Privacy Policy</Link>
         </div>
       </footer>
+
+      {/* ── FULL JOB DESCRIPTION MODAL ── */}
+      {detailJob && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="jd-modal-title"
+          onClick={() => setDetailJob(null)}
+          style={{
+            position: 'fixed',
+            inset: 0,
+            zIndex: 100,
+            background: 'rgba(15, 23, 42, 0.58)',
+            backdropFilter: 'blur(4px)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            padding: '20px',
+          }}
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            style={{
+              width: '100%',
+              maxWidth: '640px',
+              maxHeight: '85vh',
+              background: '#FFFFFF',
+              borderRadius: '20px',
+              border: '1px solid rgba(212, 159, 45, 0.35)',
+              boxShadow: '0 25px 60px rgba(15, 23, 42, 0.25)',
+              display: 'flex',
+              flexDirection: 'column',
+              overflow: 'hidden',
+            }}
+          >
+            <div style={{ height: '4px', background: 'linear-gradient(90deg, #F6D97E 0%, #D49F2D 50%, #B8861E 100%)' }} />
+
+            <div style={{ padding: '20px 24px 16px', borderBottom: '1px solid #E2E8F0', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '12px' }}>
+              <div>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap', marginBottom: '8px' }}>
+                  <span style={{ fontSize: '11px', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.05em', color: '#92400E', background: '#FEF3C7', padding: '4px 10px', borderRadius: '999px' }}>
+                    {detailJob.department || 'Operations'}
+                  </span>
+                  <span style={{ fontSize: '12px', color: '#64748B', fontWeight: 600 }}>
+                    {detailJob.openings > 1 ? `${detailJob.openings} Openings` : 'Active Opening'}
+                  </span>
+                </div>
+                <h3 id="jd-modal-title" style={{ fontSize: '22px', fontWeight: 800, color: '#0F172A', margin: 0 }}>
+                  {detailJob.title}
+                </h3>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setDetailJob(null)}
+                aria-label="Close job description"
+                style={{
+                  width: '34px',
+                  height: '34px',
+                  borderRadius: '50%',
+                  border: '1px solid #E2E8F0',
+                  background: '#F8FAFC',
+                  color: '#475569',
+                  fontSize: '16px',
+                  fontWeight: 700,
+                  cursor: 'pointer',
+                  flexShrink: 0,
+                }}
+              >
+                ✕
+              </button>
+            </div>
+
+            <div style={{ padding: '20px 24px', overflowY: 'auto', display: 'grid', gap: '16px' }}>
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', fontSize: '12px', color: '#334155' }}>
+                <span style={{ background: '#F1F5F9', padding: '4px 10px', borderRadius: '6px' }}>
+                  📍 {detailJob.location}
+                </span>
+                <span style={{ background: '#F1F5F9', padding: '4px 10px', borderRadius: '6px' }}>
+                  💼 {detailJob.experience}
+                </span>
+                <span style={{ background: '#F1F5F9', padding: '4px 10px', borderRadius: '6px' }}>
+                  ⏱️ {detailJob.employmentType}
+                </span>
+                {detailJob.salaryRange && (
+                  <span style={{ background: '#ECFDF5', color: '#047857', padding: '4px 10px', borderRadius: '6px', fontWeight: 700 }}>
+                    💰 {detailJob.salaryRange}
+                  </span>
+                )}
+              </div>
+
+              {detailJob.description && (
+                <div>
+                  <div style={{ fontSize: '11.5px', fontWeight: 800, color: '#0F172A', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '6px' }}>
+                    Job Description
+                  </div>
+                  <p style={{ fontSize: '14px', color: '#334155', lineHeight: 1.65, whiteSpace: 'pre-line', margin: 0 }}>
+                    {detailJob.description}
+                  </p>
+                </div>
+              )}
+
+              {Array.isArray(detailJob.highlights) && detailJob.highlights.length > 0 && (
+                <div>
+                  <div style={{ fontSize: '11.5px', fontWeight: 800, color: '#0F172A', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '8px' }}>
+                    Key Highlights
+                  </div>
+                  <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'grid', gap: '8px' }}>
+                    {detailJob.highlights.map((hl, hIdx) => (
+                      <li key={hIdx} style={{ fontSize: '13.5px', color: '#334155', display: 'flex', alignItems: 'flex-start', gap: '8px' }}>
+                        <span style={{ color: '#B45309', fontWeight: 800 }}>✓</span>
+                        <span>{hl}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+            </div>
+
+            <div style={{ padding: '14px 24px', borderTop: '1px solid #E2E8F0', background: '#F8FAFC', display: 'flex', justifyContent: 'flex-end', gap: '10px', flexWrap: 'wrap' }}>
+              <button
+                type="button"
+                onClick={() => setDetailJob(null)}
+                style={{
+                  padding: '10px 18px',
+                  borderRadius: '999px',
+                  border: '1px solid #CBD5E1',
+                  background: '#FFFFFF',
+                  color: '#334155',
+                  fontSize: '13.5px',
+                  fontWeight: 700,
+                  cursor: 'pointer',
+                }}
+              >
+                Close
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  const chosen = detailJob;
+                  setDetailJob(null);
+                  handleSelectRoleFromCard(chosen);
+                }}
+                style={{
+                  padding: '10px 22px',
+                  borderRadius: '999px',
+                  border: 'none',
+                  background: 'linear-gradient(135deg, #F6D97E 0%, #D49F2D 100%)',
+                  color: '#120800',
+                  fontSize: '13.5px',
+                  fontWeight: 800,
+                  cursor: 'pointer',
+                  boxShadow: '0 4px 12px rgba(212, 159, 45, 0.28)',
+                }}
+              >
+                Apply for this Role →
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* ── STICKY MOBILE CONVERSION BAR ── */}
       {showStickyBar && submitStatus !== 'success' && (
