@@ -93,7 +93,7 @@ const HIRING_FAQS = [
   },
   {
     q: 'Where is the office located and what are the shift timings?',
-    a: 'Our primary delivery campus is at Suncity Success Tower, Sector 65, Gurugram, Haryana. Shift timings depend on the role (Indian day shifts, UK shifts, or US shifts for international processes).',
+    a: 'We operate on multiple locations in Gurugram, Noida and overall Delhi NCR. Shift timings depend on the role (Indian day shifts, UK shifts, or US shifts for international processes).',
   },
   {
     q: 'Can I apply even if I do not see my exact role listed?',
