@@ -2662,7 +2662,7 @@ export default function BookkeepingMetaClient({ service }) {
 
   return (
     <div className="ad-lp" data-platform={platform}>
-      <style>{AD_LANDING_STYLES}</style>
+      <style dangerouslySetInnerHTML={{ __html: AD_LANDING_STYLES }} />
 
       {/* Subtle Ambient Accounting Glyphs */}
       <div className="ad-bg-glyphs" aria-hidden="true">

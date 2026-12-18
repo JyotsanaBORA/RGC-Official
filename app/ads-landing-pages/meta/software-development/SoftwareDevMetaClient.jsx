@@ -2572,7 +2572,7 @@ export default function SoftwareDevMetaClient({ service }) {
 
   return (
     <div className="ad-lp" data-platform={platform}>
-      <style>{AD_LANDING_STYLES}</style>
+      <style dangerouslySetInnerHTML={{ __html: AD_LANDING_STYLES }} />
 
       {/* ── Dynamic Scroll-Linked Engineering Milestone Rail (Desktop, Aligned 0%..100%) ── */}
       <aside className="ad-scroll-rail" aria-label="Scroll progress through software engineering overview">
