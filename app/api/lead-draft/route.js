@@ -88,10 +88,11 @@ export async function POST(req) {
         gst_number: customerGst,
         selected_package: selectedPackage,
         interested_plan: interestedPlan,
-        lead_stage: 'abandoned_in_form',
+        lead_stage: body.notes?.lead_stage || 'abandoned_in_form',
       },
       attribution: attributionData,
-      failureReason: 'Left in form before initiating payment',
+      status: 'abandoned',
+      failureReason: body.failureReason || 'Left in form before initiating payment',
     };
 
     const rawLeadId = String(body.leadId || '').trim();
