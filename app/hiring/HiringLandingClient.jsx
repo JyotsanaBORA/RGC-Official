@@ -445,13 +445,17 @@ export default function HiringLandingClient({ initialJobs = [], preselectedRole 
     }
   };
 
-  const handleSelectRoleFromCard = (job) => {
+  const selectRole = (job) => {
     setSelectedJobKey(job._id);
     trackHiringRoleSelected({
       position: job.title,
       department: job.department,
       slug: job.slug,
     });
+  };
+
+  const handleSelectRoleFromCard = (job) => {
+    selectRole(job);
     const el = document.getElementById('hiring-apply-form');
     if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
@@ -703,7 +707,15 @@ export default function HiringLandingClient({ initialJobs = [], preselectedRole 
         }
         .mg-job-card {
           height: 100%;
-          transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease, border-color 0.25s ease;
+          cursor: pointer;
+          transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease, border-color 0.25s ease, background 0.25s ease;
+        }
+        .mg-job-card.is-selected,
+        .mg-job-card.is-selected:hover {
+          background: linear-gradient(180deg, #FFFBEB 0%, #FEF3C7 100%) !important;
+          border: 2px solid #D97706 !important;
+          box-shadow: 0 0 0 4px rgba(217, 119, 6, 0.22), 0 16px 36px rgba(180, 83, 9, 0.16) !important;
+          transform: translateY(-3px);
         }
         .mg-jobs-grid {
           display: grid;
@@ -1388,18 +1400,30 @@ export default function HiringLandingClient({ initialJobs = [], preselectedRole 
               return (
                 <div
                   key={job._id}
-                  className="mg-job-card hiring-reveal"
+                  role="button"
+                  tabIndex={0}
+                  aria-pressed={isSelected}
+                  onClick={() => selectRole(job)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      selectRole(job);
+                    }
+                  }}
+                  className={`mg-job-card hiring-reveal ${isSelected ? 'is-selected' : ''}`}
                   style={{
                     '--reveal-delay': `${Math.min(idx * 70, 350)}ms`,
-                    background: isSelected ? '#FFFDF5' : '#FFFFFF',
-                    border: isSelected ? '2px solid #D49F2D' : '1px solid #E2E8F0',
+                    background: isSelected ? '#FFFBEB' : '#FFFFFF',
+                    border: isSelected ? '2px solid #D97706' : '1px solid #E2E8F0',
                     borderRadius: '16px',
                     padding: '24px',
                     display: 'flex',
                     flexDirection: 'column',
                     justifyContent: 'space-between',
                     gap: '16px',
-                    boxShadow: isSelected ? '0 12px 30px rgba(212, 159, 45, 0.16)' : '0 4px 16px rgba(15, 23, 42, 0.04)',
+                    boxShadow: isSelected
+                      ? '0 0 0 4px rgba(217, 119, 6, 0.22), 0 16px 36px rgba(180, 83, 9, 0.16)'
+                      : '0 4px 16px rgba(15, 23, 42, 0.04)',
                   }}
                 >
                   <div style={{ display: 'flex', flexDirection: 'column', flex: 1 }}>
@@ -1410,16 +1434,16 @@ export default function HiringLandingClient({ initialJobs = [], preselectedRole 
                           fontWeight: 800,
                           textTransform: 'uppercase',
                           letterSpacing: '0.05em',
-                          color: '#92400E',
-                          background: '#FEF3C7',
+                          color: isSelected ? '#FFFFFF' : '#92400E',
+                          background: isSelected ? '#D97706' : '#FEF3C7',
                           padding: '4px 10px',
                           borderRadius: '999px',
                         }}
                       >
                         {job.department || 'Operations'}
                       </span>
-                      <span style={{ fontSize: '12px', color: '#64748B', fontWeight: 600 }}>
-                        {job.openings > 1 ? `${job.openings} Openings` : 'Active Opening'}
+                      <span style={{ fontSize: '12px', color: isSelected ? '#92400E' : '#64748B', fontWeight: isSelected ? 800 : 600 }}>
+                        {isSelected ? '✓ Selected Role' : job.openings > 1 ? `${job.openings} Openings` : 'Active Opening'}
                       </span>
                     </div>
 
@@ -1474,7 +1498,10 @@ export default function HiringLandingClient({ initialJobs = [], preselectedRole 
                         <button
                           type="button"
                           className="mg-job-show-more"
-                          onClick={() => setDetailJob(job)}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setDetailJob(job);
+                          }}
                         >
                           Show more →
                         </button>
@@ -1484,7 +1511,10 @@ export default function HiringLandingClient({ initialJobs = [], preselectedRole 
 
                   <button
                     type="button"
-                    onClick={() => handleSelectRoleFromCard(job)}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      handleSelectRoleFromCard(job);
+                    }}
                     style={{
                       width: '100%',
                       padding: '12px 16px',
