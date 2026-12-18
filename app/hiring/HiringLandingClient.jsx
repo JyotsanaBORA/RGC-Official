@@ -899,7 +899,7 @@ export default function HiringLandingClient({ initialJobs = [], preselectedRole 
             flexWrap: 'wrap',
           }}
         >
-          <Link href="/" style={{ display: 'inline-flex', alignItems: 'center', gap: '12px', textDecoration: 'none' }}>
+          <div style={{ display: 'inline-flex', alignItems: 'center', gap: '12px', textDecoration: 'none' }}>
             <img
               src="/assets/img/trial-logo-opt.png"
               alt="Reddington Global"
@@ -924,7 +924,7 @@ export default function HiringLandingClient({ initialJobs = [], preselectedRole 
               <span className="mg-pulse-dot" style={{ width: '7px', height: '7px' }} />
               Hiring Now · Gurugram
             </span>
-          </Link>
+          </div>
 
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
             <a
@@ -2270,7 +2270,6 @@ export default function HiringLandingClient({ initialJobs = [], preselectedRole 
       <footer style={{ background: '#FFFFFF', borderTop: '1px solid #E2E8F0', padding: '28px 20px 90px', textAlign: 'center', fontSize: '13px', color: '#64748B' }}>
         <div>Reddington Global Consultancy Pvt Ltd &middot; Suncity Success Tower, Sector 65, Gurugram, Haryana</div>
         <div style={{ marginTop: '8px', display: 'flex', justifyContent: 'center', gap: '16px', flexWrap: 'wrap' }}>
-          <Link href="/" style={{ color: '#334155', fontWeight: 600, textDecoration: 'none' }}>Main Website</Link>
           <Link href="/careers" style={{ color: '#334155', fontWeight: 600, textDecoration: 'none' }}>Careers Overview</Link>
           <Link href="/privacy-policy" style={{ color: '#334155', fontWeight: 600, textDecoration: 'none' }}>Privacy Policy</Link>
         </div>
