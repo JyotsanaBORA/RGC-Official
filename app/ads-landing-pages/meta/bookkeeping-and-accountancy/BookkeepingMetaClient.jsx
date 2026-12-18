@@ -3,7 +3,7 @@
 import { useEffect, useState, useRef } from 'react';
 import Link from 'next/link';
 import { initAttribution, getAttributionData } from '../../../../lib/analytics/attribution';
-import { trackContactClick, trackEvent } from '../../../../lib/analytics/events';
+import { trackContactClick, trackEvent, trackMetaEvent, trackMetaCustom } from '../../../../lib/analytics/events';
 import {
   hasDraftContact,
   getOrCreateSessionId,
@@ -17,6 +17,9 @@ const AD_BOOKKEEPING_STORAGE_KEY = 'rg_ad_meta_bookkeeping_lead_id';
 const WHATSAPP_NUMBER = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || '919818224995';
 const PHONE_DISPLAY = '+91 98182 24995';
 const WORK_TOGETHER_VIDEO = '/assets/LandingPageContent/work-together.mp4';
+const FINANCE_PILLARS_IMAGE = '/assets/LandingPageContent/finance.gif';
+const FINANCE_PROCESS_GIF = '/assets/LandingPageContent/finance.gif';
+const FINANCE_COMPLIANCE_GIF = '/assets/LandingPageContent/finance1.gif';
 
 /* ── Crisp Vector Icons ── */
 function PhoneIcon({ size = 15, color = 'currentColor' }) {
@@ -84,13 +87,19 @@ function trackAdPlatformEvent(platform, eventName, params = {}) {
     ...params,
   });
 
-  if (typeof window.fbq === 'function') {
-    const standardMetaEvents = new Set(['ViewContent', 'Lead', 'InitiateCheckout', 'Purchase', 'Contact', 'Schedule']);
-    if (standardMetaEvents.has(eventName)) {
-      window.fbq('track', eventName, { ...params, ad_platform: platform });
-    } else {
-      window.fbq('trackCustom', eventName, { ...params, ad_platform: platform });
-    }
+  const standardMetaEvents = new Set([
+    'ViewContent',
+    'Lead',
+    'InitiateCheckout',
+    'Purchase',
+    'Contact',
+    'Schedule',
+    'CompleteRegistration',
+  ]);
+  if (standardMetaEvents.has(eventName)) {
+    trackMetaEvent(eventName, { ...params, ad_platform: platform });
+  } else {
+    trackMetaCustom(eventName, { ...params, ad_platform: platform });
   }
 
   if (platform === 'tiktok' && typeof window.ttq?.track === 'function') {
@@ -233,7 +242,6 @@ const AD_LANDING_STYLES = `
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
   overflow-x: hidden;
-  padding-bottom: 76px;
 }
 
 @media (min-width: 960px) {
@@ -1094,6 +1102,60 @@ const AD_LANDING_STYLES = `
   object-position: center 50%;
 }
 
+.ad-pillars-banner {
+  max-width: 960px;
+  margin: 0 auto 24px;
+  padding: 0;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+}
+
+.ad-pillars-banner img {
+  display: block;
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+  mix-blend-mode: multiply;
+}
+
+.ad-trust-media {
+  max-width: 820px;
+  width: 100%;
+  margin: 0 auto;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+}
+
+.ad-trust-media img {
+  display: block;
+  width: 100%;
+  max-height: 240px;
+  object-fit: contain;
+  border-radius: 16px;
+  margin-top: -20px;
+  margin-bottom: 16px;
+}
+
+.ad-closer-media {
+  width: 100%;
+  max-width: 360px;
+  border-radius: 16px;
+  overflow: hidden;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  flex-shrink: 0;
+}
+
+.ad-closer-media img {
+  display: block;
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+}
+
 .ad-sec-kicker {
   display: block;
   font-family: var(--ad-font-display);
@@ -1383,11 +1445,11 @@ const AD_LANDING_STYLES = `
   position: relative;
   overflow: hidden;
   border-radius: 24px;
-  padding: 36px 26px;
+  padding: 32px 22px;
   background: linear-gradient(135deg, #0f2544 0%, #163a66 100%);
   color: #ffffff;
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: 1fr;
   gap: 24px;
   box-shadow: 0 24px 54px -20px rgba(15, 37, 68, 0.35);
 }
@@ -1412,10 +1474,24 @@ const AD_LANDING_STYLES = `
 
 @media (min-width: 840px) {
   .ad-closer-card {
-    flex-direction: row;
+    grid-template-columns: 1.15fr 0.85fr;
     align-items: center;
-    justify-content: space-between;
+    gap: 36px;
     padding: 44px 48px;
+  }
+}
+
+.ad-closer-right {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+}
+
+@media (min-width: 840px) {
+  .ad-closer-right {
+    align-items: flex-end;
   }
 }
 
@@ -1447,21 +1523,27 @@ const AD_LANDING_STYLES = `
 
 .ad-closer-actions {
   display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-  flex-shrink: 0;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  max-width: 360px;
 }
 
 .ad-closer-btn {
+  flex: 1 1 0;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  padding: 13px 22px;
+  gap: 7px;
+  padding: 12px 14px;
   border-radius: 12px;
   font-family: var(--ad-font-display);
-  font-size: 13.5px;
+  font-size: 13px;
   font-weight: 800;
+  white-space: nowrap;
   text-decoration: none;
   transition: transform 180ms var(--ad-spring);
 }
@@ -1776,6 +1858,7 @@ function AdLeadForm({
   const debounceTimerRef = useRef(null);
   const lastSavedSnapshotRef = useRef('');
   const formStartedRef = useRef(false);
+  const draftTrackedRef = useRef(false);
   const latestStateRef = useRef({ formData, status, selectedServices });
 
   useEffect(() => {
@@ -1816,6 +1899,7 @@ function AdLeadForm({
       ? `Callback requested via ${platform.toUpperCase()} Ad Landing Page`
       : 'Left in form before submitting callback',
     notes: {
+      lead_source: 'landing_page',
       ad_platform: platform,
       service_slug: serviceSlug,
       need_scope: dataToSave.needScope,
@@ -1860,6 +1944,19 @@ function AdLeadForm({
         leadIdRef.current = json.leadId;
         setSessionId(AD_BOOKKEEPING_STORAGE_KEY, json.leadId);
       }
+      if (!isFinalSubmit && !draftTrackedRef.current) {
+        draftTrackedRef.current = true;
+        trackEvent('ad_draft_lead_captured', {
+          form_name: `ad_${platform}_${serviceSlug}_callback`,
+          service_interest: serviceTitle,
+          need_scope: dataToSave.needScope,
+        });
+        trackAdPlatformEvent(platform, 'DraftLeadCaptured', {
+          content_name: serviceTitle,
+          content_category: serviceSlug,
+          need_scope: dataToSave.needScope,
+        });
+      }
       return { ok: true, leadId: json.leadId };
     }
     lastSavedSnapshotRef.current = '';
@@ -1899,7 +1996,7 @@ function AdLeadForm({
     const nextData = { ...formData, [name]: value };
     setFormData(nextData);
 
-    if (name === 'name' || name === 'phone' || name === 'email') {
+    if (name === 'name' || name === 'phone' || name === 'email' || name === 'needScope') {
       if (debounceTimerRef.current) clearTimeout(debounceTimerRef.current);
       debounceTimerRef.current = setTimeout(() => {
         persistLead(nextData, selectedServices, { isFinalSubmit: false }).catch(() => {});
@@ -1963,6 +2060,13 @@ function AdLeadForm({
       });
 
       trackAdPlatformEvent(platform, 'Lead', {
+        content_name: serviceTitle,
+        content_category: serviceSlug,
+        need_scope: formData.needScope,
+        selected_services: selectedServices.join(', '),
+      });
+
+      trackAdPlatformEvent(platform, 'Schedule', {
         content_name: serviceTitle,
         content_category: serviceSlug,
         need_scope: formData.needScope,
@@ -2250,6 +2354,8 @@ export default function BookkeepingMetaClient({ service }) {
   const [selectedServices, setSelectedServices] = useState([]);
   const [openFaq, setOpenFaq] = useState(-1);
 
+  const scrollDepthFiredRef = useRef({ 50: false, 90: false });
+
   useScrollReveal();
 
   useEffect(() => {
@@ -2262,6 +2368,27 @@ export default function BookkeepingMetaClient({ service }) {
         content_type: 'service',
       });
     }
+  }, [service]);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return undefined;
+    const onScroll = () => {
+      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+      if (docHeight <= 0) return;
+      const pct = Math.round((window.scrollY / docHeight) * 100);
+      [50, 90].forEach((milestone) => {
+        if (pct >= milestone && !scrollDepthFiredRef.current[milestone]) {
+          scrollDepthFiredRef.current[milestone] = true;
+          trackAdPlatformEvent(platform, 'LandingScrollDepth', {
+            content_name: service?.title || 'Bookkeeping & Accountancy',
+            content_category: service?.slug || 'bookkeeping-accountancy',
+            percent_scrolled: milestone,
+          });
+        }
+      });
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
   }, [service]);
 
   const toggleServiceInterest = (tag) => {
@@ -2277,6 +2404,10 @@ export default function BookkeepingMetaClient({ service }) {
 
   const scrollToForm = (e) => {
     e.preventDefault();
+    trackAdPlatformEvent(platform, 'LandingCTAClick', {
+      content_name: service?.title || 'Bookkeeping & Accountancy',
+      content_category: service?.slug || 'bookkeeping-accountancy',
+    });
     const formEl = document.getElementById('callback-form');
     if (!formEl) return;
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -2419,7 +2550,13 @@ export default function BookkeepingMetaClient({ service }) {
               Tap any card below to tag it directly on your callback request above:
             </p>
           </div>
-
+          <div className="ad-trust-media">
+            <img
+              src={FINANCE_PROCESS_GIF}
+              alt="Live bookkeeping workflow and 48-hour onboarding process"
+              loading="lazy"
+            />
+          </div>
           <div className="ad-pillars-stack">
             {SERVICE_PILLARS.map((item) => {
               const isPicked = selectedServices.includes(item.tag);
@@ -2494,7 +2631,7 @@ export default function BookkeepingMetaClient({ service }) {
 
         {/* ── 4. Calm Dark Navy Closer ── */}
         <section className="ad-closer-card ad-reveal" id="backlog-check" aria-label="Free bookkeeping backlog review">
-          <div>
+          <div className="ad-closer-copy">
             <span className="ad-closer-kicker">Free Compliance Check</span>
             <h2>Pending Months or Unmatched GSTR-2B Credits?</h2>
             <p>
@@ -2502,24 +2639,34 @@ export default function BookkeepingMetaClient({ service }) {
             </p>
           </div>
 
-          <div className="ad-closer-actions" id="closing-cta">
-            <a
-              href="#callback-form"
-              className="ad-closer-btn ad-closer-btn--primary"
-              onClick={scrollToForm}
-            >
-              <span>Request Free Scope &uarr;</span>
-            </a>
-            <a
-              href={backlogWaHref}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="ad-closer-btn ad-closer-btn--wa"
-              onClick={() => trackContactClick('whatsapp', `+${WHATSAPP_NUMBER}`)}
-            >
-              <WhatsAppIcon size={16} color="#FFFFFF" />
-              <span>WhatsApp Desk</span>
-            </a>
+          <div className="ad-closer-right">
+            <div className="ad-closer-media">
+              <img
+                src={FINANCE_COMPLIANCE_GIF}
+                alt="GSTR-2B reconciliation and bookkeeping backlog cleanup preview"
+                loading="lazy"
+              />
+            </div>
+
+            <div className="ad-closer-actions" id="closing-cta">
+              <a
+                href="#callback-form"
+                className="ad-closer-btn ad-closer-btn--primary"
+                onClick={scrollToForm}
+              >
+                <span>Request Free Scope &uarr;</span>
+              </a>
+              <a
+                href={backlogWaHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="ad-closer-btn ad-closer-btn--wa"
+                onClick={() => trackContactClick('whatsapp', `+${WHATSAPP_NUMBER}`)}
+              >
+                <WhatsAppIcon size={16} color="#FFFFFF" />
+                <span>WhatsApp Desk</span>
+              </a>
+            </div>
           </div>
         </section>
 

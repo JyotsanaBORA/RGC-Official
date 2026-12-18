@@ -49,7 +49,7 @@ export async function GET(req) {
     const parsedLimit = limitParam === 'all' ? 0 : Math.min(Math.max(parseInt(limitParam || '100', 10) || 100, 1), 2000);
 
     const ORDER_PROJECTION =
-      'orderId paymentId status failureReason amount amountInRupees currency service email customerName customerEmail customerPhone customerCompany customerGst gstNumber selectedPackage interestedPlan customer notes attribution callStatus callNotes calledAt reminderSentAt createdAt paidAt failedAt createdAtIST paidAtIST failedAtIST';
+      'orderId paymentId status failureReason amount amountInRupees currency service email customerName customerEmail customerPhone customerCompany customerGst gstNumber selectedPackage packageId interestedPlan customer notes attribution callStatus callNotes calledAt reminderSentAt createdAt paidAt failedAt createdAtIST paidAtIST failedAtIST';
 
     let ordersQuery = Order.find({}).sort({ createdAt: -1 }).select(ORDER_PROJECTION);
     if (parsedLimit > 0) {
