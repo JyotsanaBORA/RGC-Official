@@ -256,8 +256,8 @@ export default function FloatingChatbot() {
     }
   }, [messages, isOpen]);
 
-  // Hide on invoice download pages and admin portal
-  if (pathname?.startsWith('/invoice') || pathname?.startsWith('/admin')) {
+  // Hide on invoice download pages, admin portal, and dedicated ad landing pages
+  if (pathname?.startsWith('/invoice') || pathname?.startsWith('/admin') || pathname?.startsWith('/ads-landing-pages')) {
     return null;
   }
 
