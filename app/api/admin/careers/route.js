@@ -83,16 +83,12 @@ export async function GET(req) {
     const exportFormat = req.nextUrl.searchParams.get('export');
     const folderFilter = req.nextUrl.searchParams.get('folder');
 
-    const [jobs, applications] = await Promise.all([
-      JobPosting.find({}).sort({ sortOrder: 1, createdAt: -1 }).lean(),
-      JobApplication.find({}).sort({ createdAt: -1 }).lean(),
-    ]);
-
     if (exportFormat === 'csv') {
-      const targetApps =
+      const filter =
         folderFilter && folderFilter !== 'all'
-          ? applications.filter((a) => a.positionSlug === folderFilter || a.cvFolder === folderFilter)
-          : applications;
+          ? { $or: [{ positionSlug: folderFilter }, { cvFolder: folderFilter }] }
+          : {};
+      const targetApps = await JobApplication.find(filter).sort({ createdAt: -1 }).lean();
       const csv = buildApplicationsCsv(targetApps);
       const slugLabel = folderFilter && folderFilter !== 'all' ? folderFilter : 'all-positions';
       const dateStr = new Date().toISOString().split('T')[0];
@@ -104,6 +100,36 @@ export async function GET(req) {
         },
       });
     }
+
+    const limitParam = req.nextUrl.searchParams.get('limit');
+    const parsedLimit = limitParam === 'all' ? 0 : Math.min(Math.max(parseInt(limitParam || '150', 10) || 150, 1), 2000);
+
+    let appsQuery = JobApplication.find({}).sort({ createdAt: -1 });
+    if (parsedLimit > 0) {
+      appsQuery = appsQuery.limit(parsedLimit);
+    }
+
+    const [jobs, applications, folderStats] = await Promise.all([
+      JobPosting.find({}).sort({ sortOrder: 1, createdAt: -1 }).lean(),
+      appsQuery.lean(),
+      JobApplication.aggregate([
+        {
+          $group: {
+            _id: { $ifNull: ['$positionSlug', 'general-pool'] },
+            positionTitle: { $first: '$positionTitle' },
+            cvFolder: { $first: '$cvFolder' },
+            total: { $sum: 1 },
+            withCv: { $sum: { $cond: [{ $ne: ['$cvFileId', null] }, 1, 0] } },
+            submitted: { $sum: { $cond: [{ $eq: ['$status', 'submitted'] }, 1, 0] } },
+            shortlisted: { $sum: { $cond: [{ $eq: ['$status', 'shortlisted'] }, 1, 0] } },
+            interview: { $sum: { $cond: [{ $eq: ['$status', 'interview'] }, 1, 0] } },
+            hired: { $sum: { $cond: [{ $eq: ['$status', 'hired'] }, 1, 0] } },
+            rejected: { $sum: { $cond: [{ $eq: ['$status', 'rejected'] }, 1, 0] } },
+            dropped: { $sum: { $cond: [{ $eq: ['$status', 'draft_abandoned'] }, 1, 0] } },
+          },
+        },
+      ]),
+    ]);
 
     // Build CV folder summary grouped by positionSlug
     const folderMap = new Map();
@@ -127,13 +153,23 @@ export async function GET(req) {
       });
     });
 
-    applications.forEach((app) => {
-      const slug = app.positionSlug || 'general-pool';
+    let totalApplications = 0;
+    let totalCvs = 0;
+    let droppedCount = 0;
+    let shortlistedCount = 0;
+
+    folderStats.forEach((stat) => {
+      const slug = stat._id || 'general-pool';
+      totalApplications += stat.total || 0;
+      totalCvs += stat.withCv || 0;
+      droppedCount += stat.dropped || 0;
+      shortlistedCount += (stat.shortlisted || 0) + (stat.interview || 0);
+
       if (!folderMap.has(slug)) {
         folderMap.set(slug, {
           positionSlug: slug,
-          positionTitle: app.positionTitle || (slug === 'general-pool' ? 'General Application' : slug),
-          cvFolder: app.cvFolder || getCvFolderPath(slug),
+          positionTitle: stat.positionTitle || (slug === 'general-pool' ? 'General Application' : slug),
+          cvFolder: stat.cvFolder || getCvFolderPath(slug),
           department: slug === 'general-pool' ? 'General Pool' : 'Archived Role',
           isActive: false,
           total: 0,
@@ -148,14 +184,14 @@ export async function GET(req) {
       }
 
       const bucket = folderMap.get(slug);
-      bucket.total += 1;
-      if (app.cvFileId) bucket.withCv += 1;
-      if (app.status === 'draft_abandoned') bucket.dropped += 1;
-      else if (app.status === 'submitted') bucket.submitted += 1;
-      else if (app.status === 'shortlisted') bucket.shortlisted += 1;
-      else if (app.status === 'interview') bucket.interview += 1;
-      else if (app.status === 'hired') bucket.hired += 1;
-      else if (app.status === 'rejected') bucket.rejected += 1;
+      bucket.total += stat.total || 0;
+      bucket.withCv += stat.withCv || 0;
+      bucket.submitted += stat.submitted || 0;
+      bucket.shortlisted += stat.shortlisted || 0;
+      bucket.interview += stat.interview || 0;
+      bucket.hired += stat.hired || 0;
+      bucket.rejected += stat.rejected || 0;
+      bucket.dropped += stat.dropped || 0;
     });
 
     const formattedJobs = jobs.map((j) => ({
@@ -175,6 +211,14 @@ export async function GET(req) {
       jobs: formattedJobs,
       applications: formattedApps,
       folders: Array.from(folderMap.values()),
+      totalApplications,
+      hasMore: totalApplications > formattedApps.length,
+      metrics: {
+        totalApplications,
+        totalCvs,
+        droppedCount,
+        shortlistedCount,
+      },
     });
   } catch (error) {
     console.error('[Admin Careers API] GET error:', error);

@@ -5,6 +5,13 @@ import { trackLeadSubmission } from '../lib/analytics/events';
 import { startConsultationPayment } from '../lib/payment';
 import { CONSULTATION, getPackageCharge, getServicePlans, getPlanPriceLabel } from '../lib/packages-data';
 import { getAttributionData } from '../lib/analytics/attribution';
+import {
+  hasDraftContact,
+  getOrCreateSessionId,
+  setSessionId,
+  clearSessionId,
+  sendDraftBeacon,
+} from '../lib/draft-client';
 
 // Every service books the same prepaid ₹99 consultation; plans are only an indication of interest
 const charge = getPackageCharge(CONSULTATION);
@@ -45,8 +52,19 @@ export default function ServiceLeadForm({ serviceTitle, serviceSlug }) {
     paymentId: '',
   });
 
+  const storageKey = `rg_service_lead_${serviceSlug || 'consult'}`;
   const leadIdRef = useRef(null);
   const debounceTimerRef = useRef(null);
+  const lastSavedSnapshotRef = useRef('');
+  const latestStateRef = useRef({ formData, status });
+
+  useEffect(() => {
+    latestStateRef.current = { formData, status };
+  }, [formData, status]);
+
+  useEffect(() => {
+    leadIdRef.current = getOrCreateSessionId(storageKey, 'lead');
+  }, [storageKey]);
 
   // Plan cards elsewhere on the page dispatch `rg:select-plan` with a plan id
   useEffect(() => {
@@ -69,48 +87,99 @@ export default function ServiceLeadForm({ serviceTitle, serviceSlug }) {
     ? `${activeService} — ${interestedPlan.name} (${interestedPlan.startingAt ? `Starting @ ${getPlanPriceLabel(interestedPlan)}` : 'Custom quote'})`
     : '';
 
+  const getDraftSnapshot = (d) =>
+    JSON.stringify([
+      (d.name || '').trim(),
+      (d.email || '').trim().toLowerCase(),
+      (d.phone || '').trim(),
+      (d.company || '').trim(),
+      d.businessType || '',
+      (d.gstNumber || '').trim(),
+      d.planId || '',
+      (d.requirement || '').trim(),
+    ]);
+
+  const buildDraftPayload = (dataToSave) => {
+    const draftPlan = plans.find((p) => p.id === dataToSave.planId);
+    return {
+      leadId: leadIdRef.current || getOrCreateSessionId(storageKey, 'lead'),
+      name: dataToSave.name,
+      email: dataToSave.email,
+      phone: dataToSave.phone,
+      company: dataToSave.company || dataToSave.businessType,
+      gstNumber: dataToSave.gstNumber,
+      service: activeService,
+      selectedPackage: CONSULTATION.name,
+      packageId: CONSULTATION.id,
+      packagePrice: CONSULTATION.price,
+      amount: Math.round(charge.total * 100),
+      interestedPlan: draftPlan ? `${activeService} — ${draftPlan.name}` : '',
+      attribution: getAttributionData(),
+      notes: {
+        requirement: dataToSave.requirement,
+        business_type: dataToSave.businessType,
+      },
+    };
+  };
+
   // Background auto-save for abandoned form leads
-  const saveLeadDraft = async (dataToSave = formData) => {
-    const cleanPhone = (dataToSave.phone || '').trim();
-    const cleanEmail = (dataToSave.email || '').trim();
-    if (cleanPhone.length < 7 && (!cleanEmail.includes('@') || !cleanEmail.includes('.'))) {
+  const saveLeadDraft = async (dataToSave = formData, { beacon = false } = {}) => {
+    if (!hasDraftContact(dataToSave.phone, dataToSave.email)) return;
+
+    const snapshot = getDraftSnapshot(dataToSave);
+    if (snapshot === lastSavedSnapshotRef.current) return;
+
+    if (!leadIdRef.current) {
+      leadIdRef.current = getOrCreateSessionId(storageKey, 'lead');
+    }
+
+    lastSavedSnapshotRef.current = snapshot;
+    const payload = buildDraftPayload(dataToSave);
+
+    if (beacon) {
+      if (!sendDraftBeacon('/api/lead-draft', payload)) {
+        lastSavedSnapshotRef.current = '';
+      }
       return;
     }
 
     try {
-      const draftPlan = plans.find((p) => p.id === dataToSave.planId);
       const res = await fetch('/api/lead-draft', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          leadId: leadIdRef.current,
-          name: dataToSave.name,
-          email: dataToSave.email,
-          phone: dataToSave.phone,
-          company: dataToSave.company || dataToSave.businessType,
-          gstNumber: dataToSave.gstNumber,
-          service: activeService,
-          selectedPackage: CONSULTATION.name,
-          packageId: CONSULTATION.id,
-          packagePrice: CONSULTATION.price,
-          amount: Math.round(charge.total * 100),
-          interestedPlan: draftPlan ? `${activeService} — ${draftPlan.name}` : '',
-          attribution: getAttributionData(),
-          notes: {
-            requirement: dataToSave.requirement,
-            business_type: dataToSave.businessType,
-          },
-        }),
+        body: JSON.stringify(payload),
       });
 
       if (res.ok) {
         const json = await res.json();
         if (json.leadId) {
           leadIdRef.current = json.leadId;
+          setSessionId(storageKey, json.leadId);
         }
+      } else {
+        lastSavedSnapshotRef.current = '';
       }
-    } catch (_) {}
+    } catch (_) {
+      lastSavedSnapshotRef.current = '';
+    }
   };
+
+  useEffect(() => {
+    const flushOnExit = () => {
+      const { formData: fd, status: st } = latestStateRef.current;
+      if (st.loading || st.success) return;
+      saveLeadDraft(fd, { beacon: true });
+    };
+    const onVisibility = () => {
+      if (document.visibilityState === 'hidden') flushOnExit();
+    };
+    window.addEventListener('pagehide', flushOnExit);
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => {
+      window.removeEventListener('pagehide', flushOnExit);
+      document.removeEventListener('visibilitychange', onVisibility);
+    };
+  }, [storageKey]);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -127,7 +196,7 @@ export default function ServiceLeadForm({ serviceTitle, serviceSlug }) {
       if (debounceTimerRef.current) clearTimeout(debounceTimerRef.current);
       debounceTimerRef.current = setTimeout(() => {
         saveLeadDraft(nextData);
-      }, 1200);
+      }, 1800);
     }
   };
 
@@ -166,6 +235,7 @@ export default function ServiceLeadForm({ serviceTitle, serviceSlug }) {
         serviceName: `${activeService} — 1-on-1 Consultation`,
         amount: charge.total,
         onSuccess: (data) => {
+          clearSessionId(storageKey);
           setStatus({
             loading: false,
             success: true,

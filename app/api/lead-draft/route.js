@@ -12,11 +12,11 @@ import { getISTTimestamp } from '../../../lib/date';
 export async function POST(req) {
   try {
     const body = await req.json().catch(() => ({}));
-    const customerPhone = (body.phone || body.customerPhone || '').trim();
-    const customerEmail = (body.email || body.customerEmail || '').trim();
-    const customerName = (body.name || body.customerName || '').trim();
-    const customerCompany = (body.company || body.customerCompany || '').trim();
-    const customerGst = (body.gstNumber || body.customerGst || '').toUpperCase().trim();
+    const customerPhone = String(body.phone || body.customerPhone || '').trim();
+    const customerEmail = String(body.email || body.customerEmail || '').trim().toLowerCase();
+    const customerName = String(body.name || body.customerName || '').trim();
+    const customerCompany = String(body.company || body.customerCompany || '').trim();
+    const customerGst = String(body.gstNumber || body.customerGst || '').toUpperCase().trim();
     const service = body.service || 'Strategic Business Consultancy';
     const selectedPackage = body.selectedPackage || body.package || 'Consultation';
     const packageId = body.packageId || '';
@@ -25,8 +25,11 @@ export async function POST(req) {
     const amountInPaise = Number(body.amount || packagePrice * 100);
     const amountInRupees = Math.round(amountInPaise / 100);
 
+    const hasValidPhone = customerPhone.replace(/\D/g, '').length >= 7;
+    const hasValidEmail = customerEmail.includes('@') && customerEmail.includes('.');
+
     // Require at least a valid contact identifier (phone or email)
-    if (!customerPhone && !customerEmail) {
+    if (!hasValidPhone && !hasValidEmail) {
       return NextResponse.json(
         { error: 'Contact phone or email is required to capture lead draft.' },
         { status: 400 }
@@ -51,13 +54,6 @@ export async function POST(req) {
       landingPage: attr.landingPage || body.notes?.landing_page || '/',
       referrer: attr.referrer || '',
     };
-
-    let leadId = body.leadId;
-    let existingLead = null;
-
-    if (leadId) {
-      existingLead = await Order.findOne({ orderId: leadId });
-    }
 
     const now = new Date();
     const updatePayload = {
@@ -95,27 +91,68 @@ export async function POST(req) {
         lead_stage: 'abandoned_in_form',
       },
       attribution: attributionData,
-      status: 'abandoned',
       failureReason: 'Left in form before initiating payment',
     };
 
-    if (existingLead && existingLead.status === 'abandoned') {
-      await Order.updateOne({ _id: existingLead._id }, { $set: updatePayload });
-      return NextResponse.json({
-        success: true,
-        leadId: existingLead.orderId,
-        message: 'Draft lead updated',
-      });
+    const rawLeadId = String(body.leadId || '').trim();
+
+    // 1. Check existing record by client leadId (never downgrade an active/paid order)
+    if (rawLeadId) {
+      const existingById = await Order.findOne({ orderId: rawLeadId }).select('_id orderId status').lean();
+      if (existingById) {
+        if (existingById.status === 'abandoned') {
+          await Order.updateOne({ _id: existingById._id, status: 'abandoned' }, { $set: updatePayload });
+        }
+        return NextResponse.json({
+          success: true,
+          leadId: existingById.orderId,
+          message: existingById.status === 'abandoned' ? 'Draft lead updated' : 'Already processed',
+        });
+      }
     }
 
-    // Generate unique ID for this abandoned lead session
-    leadId = leadId || `lead_${Date.now()}_${Math.random().toString(36).substring(2, 8)}`;
+    // 2. Fallback deduplication: reuse recent abandoned draft matching email or phone
+    const contactConditions = [];
+    if (hasValidEmail) contactConditions.push({ customerEmail });
+    if (hasValidPhone) contactConditions.push({ customerPhone });
 
-    await Order.create({
-      ...updatePayload,
-      orderId: leadId,
-      createdAtIST: getISTTimestamp(now),
-    });
+    if (contactConditions.length > 0) {
+      const existingContactDraft = await Order.findOne({
+        status: 'abandoned',
+        $or: contactConditions,
+      })
+        .sort({ createdAt: -1 })
+        .select('_id orderId')
+        .lean();
+
+      if (existingContactDraft) {
+        await Order.updateOne({ _id: existingContactDraft._id, status: 'abandoned' }, { $set: updatePayload });
+        return NextResponse.json({
+          success: true,
+          leadId: existingContactDraft.orderId,
+          message: 'Draft lead updated',
+        });
+      }
+    }
+
+    // 3. Atomic upsert for new abandoned lead session
+    const leadId =
+      rawLeadId && /^lead_[a-zA-Z0-9_]+$/.test(rawLeadId)
+        ? rawLeadId
+        : `lead_${Date.now()}_${Math.random().toString(36).substring(2, 8)}`;
+
+    await Order.findOneAndUpdate(
+      { orderId: leadId },
+      {
+        $set: updatePayload,
+        $setOnInsert: {
+          orderId: leadId,
+          status: 'abandoned',
+          createdAtIST: getISTTimestamp(now),
+        },
+      },
+      { upsert: true, returnDocument: 'after' }
+    );
 
     return NextResponse.json({
       success: true,

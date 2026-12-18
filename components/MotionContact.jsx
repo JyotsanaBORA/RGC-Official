@@ -1,9 +1,18 @@
 'use client';
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { trackLeadSubmission, trackContactClick } from '../lib/analytics/events';
 import { startConsultationPayment } from '../lib/payment';
 import { getAttributionData } from '../lib/analytics/attribution';
 import { CONSULTATION, getPackageCharge } from '../lib/packages-data';
+import {
+  hasDraftContact,
+  getOrCreateSessionId,
+  setSessionId,
+  clearSessionId,
+  sendDraftBeacon,
+} from '../lib/draft-client';
+
+const CONTACT_DRAFT_STORAGE_KEY = 'rg_contact_lead_id';
 
 // The server charges the consultation incl. GST; show the same payable amount here
 const consultCharge = getPackageCharge(CONSULTATION);
@@ -80,46 +89,102 @@ export default function MotionContact() {
 
   const leadIdRef = useRef(null);
   const debounceTimerRef = useRef(null);
+  const lastSavedSnapshotRef = useRef('');
+  const latestStateRef = useRef({ formData, loading, paymentSuccess });
 
-  const saveLeadDraft = async (dataToSave = formData) => {
-    const cleanPhone = (dataToSave.phone || '').trim();
-    const cleanEmail = (dataToSave.email || '').trim();
-    if (cleanPhone.length < 7 && (!cleanEmail.includes('@') || !cleanEmail.includes('.'))) {
+  useEffect(() => {
+    latestStateRef.current = { formData, loading, paymentSuccess };
+  }, [formData, loading, paymentSuccess]);
+
+  useEffect(() => {
+    leadIdRef.current = getOrCreateSessionId(CONTACT_DRAFT_STORAGE_KEY, 'lead');
+  }, []);
+
+  const buildDraftPayload = (dataToSave) => ({
+    leadId: leadIdRef.current || getOrCreateSessionId(CONTACT_DRAFT_STORAGE_KEY, 'lead'),
+    name: dataToSave.name,
+    email: dataToSave.email,
+    phone: dataToSave.phone,
+    company: dataToSave.company,
+    service: dataToSave.service || 'Strategic Business Consultancy',
+    selectedPackage: CONSULTATION.name,
+    packageId: CONSULTATION.id,
+    packagePrice: CONSULTATION.price,
+    amount: Math.round(consultCharge.total * 100),
+    attribution: getAttributionData(),
+    notes: {
+      message: dataToSave.message,
+      form_source: 'contact_page',
+    },
+  });
+
+  const getSnapshot = (d) =>
+    JSON.stringify([
+      (d.name || '').trim(),
+      (d.email || '').trim().toLowerCase(),
+      (d.phone || '').trim(),
+      (d.company || '').trim(),
+      d.service || '',
+      (d.message || '').trim(),
+    ]);
+
+  const saveLeadDraft = async (dataToSave = formData, { beacon = false } = {}) => {
+    if (!hasDraftContact(dataToSave.phone, dataToSave.email)) return;
+
+    const snapshot = getSnapshot(dataToSave);
+    if (snapshot === lastSavedSnapshotRef.current) return;
+
+    if (!leadIdRef.current) {
+      leadIdRef.current = getOrCreateSessionId(CONTACT_DRAFT_STORAGE_KEY, 'lead');
+    }
+
+    lastSavedSnapshotRef.current = snapshot;
+    const payload = buildDraftPayload(dataToSave);
+
+    if (beacon) {
+      if (!sendDraftBeacon('/api/lead-draft', payload)) {
+        lastSavedSnapshotRef.current = '';
+      }
       return;
     }
 
     try {
-      const attribution = getAttributionData();
       const res = await fetch('/api/lead-draft', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          leadId: leadIdRef.current,
-          name: dataToSave.name,
-          email: dataToSave.email,
-          phone: dataToSave.phone,
-          company: dataToSave.company,
-          service: dataToSave.service || 'Strategic Business Consultancy',
-          selectedPackage: CONSULTATION.name,
-          packageId: CONSULTATION.id,
-          packagePrice: CONSULTATION.price,
-          amount: Math.round(consultCharge.total * 100),
-          attribution,
-          notes: {
-            message: dataToSave.message,
-            form_source: 'contact_page',
-          },
-        }),
+        body: JSON.stringify(payload),
       });
 
       if (res.ok) {
         const json = await res.json();
         if (json.leadId) {
           leadIdRef.current = json.leadId;
+          setSessionId(CONTACT_DRAFT_STORAGE_KEY, json.leadId);
         }
+      } else {
+        lastSavedSnapshotRef.current = '';
       }
-    } catch (_) {}
+    } catch (_) {
+      lastSavedSnapshotRef.current = '';
+    }
   };
+
+  useEffect(() => {
+    const flushOnExit = () => {
+      const { formData: fd, loading: isLoading, paymentSuccess: done } = latestStateRef.current;
+      if (isLoading || done) return;
+      saveLeadDraft(fd, { beacon: true });
+    };
+    const onVisibility = () => {
+      if (document.visibilityState === 'hidden') flushOnExit();
+    };
+    window.addEventListener('pagehide', flushOnExit);
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => {
+      window.removeEventListener('pagehide', flushOnExit);
+      document.removeEventListener('visibilitychange', onVisibility);
+    };
+  }, []);
 
   const handleInputChange = (e) => {
     const { name, value } = e.target;
@@ -130,7 +195,7 @@ export default function MotionContact() {
       if (debounceTimerRef.current) clearTimeout(debounceTimerRef.current);
       debounceTimerRef.current = setTimeout(() => {
         saveLeadDraft(nextData);
-      }, 1200);
+      }, 1800);
     }
   };
 
@@ -163,6 +228,7 @@ export default function MotionContact() {
         serviceName: formData.service || 'Strategic Business Consultancy',
         amount: consultCharge.total,
         onSuccess: (data) => {
+          clearSessionId(CONTACT_DRAFT_STORAGE_KEY);
           setLoading(false);
           setPaymentSuccess({
             name: formData.name,

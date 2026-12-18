@@ -14,6 +14,15 @@ import {
   trackHiringCtaClick,
   trackContactClick,
 } from '../../lib/analytics/events';
+import {
+  hasDraftContact,
+  getOrCreateSessionId,
+  setSessionId,
+  clearSessionId,
+  sendDraftBeacon,
+} from '../../lib/draft-client';
+
+const HIRING_DRAFT_STORAGE_KEY = 'rg_hiring_draft_id';
 
 const WHATSAPP_NUMBER = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || '919818224995';
 const HR_PHONE_DISPLAY = '+91 98182 24995';
@@ -145,9 +154,10 @@ export default function HiringLandingClient({ initialJobs = [], preselectedRole 
 
   const fileInputRef = useRef(null);
   const createAppId = () => `app_${Date.now()}_${Math.random().toString(36).substring(2, 8)}`;
-  const applicationIdRef = useRef(createAppId());
+  const applicationIdRef = useRef(null);
   const isSubmittingRef = useRef(false);
   const debounceTimerRef = useRef(null);
+  const lastSavedSnapshotRef = useRef('');
   const formStartedRef = useRef(false);
   const leadCapturedRef = useRef(false);
   const scroll50Ref = useRef(false);
@@ -282,17 +292,36 @@ export default function HiringLandingClient({ initialJobs = [], preselectedRole 
     };
   }, [jobs.length, matchedInitialJob]);
 
+  useEffect(() => {
+    applicationIdRef.current = getOrCreateSessionId(HIRING_DRAFT_STORAGE_KEY, 'app');
+  }, []);
+
+  const getCareerDraftSnapshot = (fs, jobKey) =>
+    JSON.stringify([
+      jobKey || '',
+      (fs.firstName || '').trim(),
+      (fs.lastName || '').trim(),
+      (fs.email || '').trim().toLowerCase(),
+      (fs.phone || '').trim(),
+      (fs.location || '').trim(),
+      fs.experienceYears || '',
+      fs.noticePeriod || '',
+      (fs.currentCtc || '').trim(),
+      (fs.expectedCtc || '').trim(),
+      (fs.linkedinUrl || '').trim(),
+      (fs.coverNote || '').trim(),
+    ]);
+
   // 3. Background Draft Auto-Capture
   const saveCareerDraft = async (nextForm = formState, jobKey = selectedJobKey) => {
     if (isSubmittingRef.current) return;
-    const cleanPhone = (nextForm.phone || '').trim();
-    const cleanEmail = (nextForm.email || '').trim();
-    const hasValidPhone = cleanPhone.replace(/\D/g, '').length >= 7;
-    const hasValidEmail = cleanEmail.includes('@') && cleanEmail.includes('.');
-    if (!hasValidPhone && !hasValidEmail) return;
+    if (!hasDraftContact(nextForm.phone, nextForm.email)) return;
+
+    const snapshot = getCareerDraftSnapshot(nextForm, jobKey);
+    if (snapshot === lastSavedSnapshotRef.current) return;
 
     if (!applicationIdRef.current) {
-      applicationIdRef.current = createAppId();
+      applicationIdRef.current = getOrCreateSessionId(HIRING_DRAFT_STORAGE_KEY, 'app');
     }
 
     const jobObj = jobs.find((j) => j._id === jobKey) || null;
@@ -307,6 +336,8 @@ export default function HiringLandingClient({ initialJobs = [], preselectedRole 
         triggerSource: 'form_auto_draft',
       });
     }
+
+    lastSavedSnapshotRef.current = snapshot;
 
     try {
       const res = await fetch('/api/careers/draft', {
@@ -335,9 +366,13 @@ export default function HiringLandingClient({ initialJobs = [], preselectedRole 
         const json = await res.json();
         if (json.applicationId) {
           applicationIdRef.current = json.applicationId;
+          setSessionId(HIRING_DRAFT_STORAGE_KEY, json.applicationId);
         }
+      } else {
+        lastSavedSnapshotRef.current = '';
       }
     } catch {
+      lastSavedSnapshotRef.current = '';
       // Non-blocking background capture
     }
   };
@@ -352,22 +387,26 @@ export default function HiringLandingClient({ initialJobs = [], preselectedRole 
     const flushDraftBeacon = () => {
       const { formState: fs, selectedJobKey: jk, submitStatus: st } = latestDraftRef.current;
       if (st === 'success' || st === 'submitting') return;
-      const cleanPhone = (fs.phone || '').trim();
-      const cleanEmail = (fs.email || '').trim();
-      if (cleanPhone.replace(/\D/g, '').length < 7 && (!cleanEmail.includes('@') || !cleanEmail.includes('.'))) {
-        return;
+      if (!hasDraftContact(fs.phone, fs.email)) return;
+
+      const snapshot = getCareerDraftSnapshot(fs, jk);
+      if (snapshot === lastSavedSnapshotRef.current) return;
+
+      if (!applicationIdRef.current) {
+        applicationIdRef.current = getOrCreateSessionId(HIRING_DRAFT_STORAGE_KEY, 'app');
       }
+
       const jobObj = jobs.find((j) => j._id === jk) || null;
-      const payload = JSON.stringify({
+      const payload = {
         applicationId: applicationIdRef.current,
         jobId: jobObj ? jobObj._id : null,
         positionTitle: jobObj ? jobObj.title : 'General Application',
         positionSlug: jobObj ? jobObj.slug : 'general-pool',
         ...fs,
         attribution: getAttributionData(),
-      });
-      if (navigator.sendBeacon) {
-        navigator.sendBeacon('/api/careers/draft', new Blob([payload], { type: 'application/json' }));
+      };
+      if (sendDraftBeacon('/api/careers/draft', payload)) {
+        lastSavedSnapshotRef.current = snapshot;
       }
     };
     const onVisibility = () => {
@@ -388,6 +427,11 @@ export default function HiringLandingClient({ initialJobs = [], preselectedRole 
     }
   };
 
+  const handleFieldBlur = () => {
+    if (debounceTimerRef.current) clearTimeout(debounceTimerRef.current);
+    saveCareerDraft(formState, selectedJobKey);
+  };
+
   const handleFieldChange = (e) => {
     const { name, value } = e.target;
     const next = { ...formState, [name]: value };
@@ -397,7 +441,7 @@ export default function HiringLandingClient({ initialJobs = [], preselectedRole 
       if (debounceTimerRef.current) clearTimeout(debounceTimerRef.current);
       debounceTimerRef.current = setTimeout(() => {
         saveCareerDraft(next, selectedJobKey);
-      }, 1000);
+      }, 1800);
     }
   };
 
@@ -514,6 +558,8 @@ export default function HiringLandingClient({ initialJobs = [], preselectedRole 
       setSubmittedInfo(data);
       setSubmitStatus('success');
       isSubmittingRef.current = false;
+      clearSessionId(HIRING_DRAFT_STORAGE_KEY);
+      lastSavedSnapshotRef.current = '';
       applicationIdRef.current = createAppId();
     } catch (err) {
       isSubmittingRef.current = false;
@@ -541,6 +587,9 @@ export default function HiringLandingClient({ initialJobs = [], preselectedRole 
   };
 
   const resetForm = () => {
+    clearSessionId(HIRING_DRAFT_STORAGE_KEY);
+    lastSavedSnapshotRef.current = '';
+    applicationIdRef.current = getOrCreateSessionId(HIRING_DRAFT_STORAGE_KEY, 'app');
     setSubmitStatus('idle');
     setErrorMessage('');
     setSubmittedInfo(null);
@@ -1710,6 +1759,7 @@ export default function HiringLandingClient({ initialJobs = [], preselectedRole 
                           placeholder="e.g. Rahul"
                           value={formState.firstName}
                           onChange={handleFieldChange}
+                          onBlur={handleFieldBlur}
                           className="hf-input"
                         />
                       </div>
@@ -1723,6 +1773,7 @@ export default function HiringLandingClient({ initialJobs = [], preselectedRole 
                           placeholder="e.g. Sharma"
                           value={formState.lastName}
                           onChange={handleFieldChange}
+                          onBlur={handleFieldBlur}
                           className="hf-input"
                         />
                       </div>
@@ -1742,10 +1793,7 @@ export default function HiringLandingClient({ initialJobs = [], preselectedRole 
                           placeholder="you@example.com"
                           value={formState.email}
                           onChange={handleFieldChange}
-                          onBlur={() => {
-                        if (debounceTimerRef.current) clearTimeout(debounceTimerRef.current);
-                        saveCareerDraft(formState, selectedJobKey);
-                      }}
+                          onBlur={handleFieldBlur}
                           className="hf-input"
                         />
                       </div>
@@ -1762,10 +1810,7 @@ export default function HiringLandingClient({ initialJobs = [], preselectedRole 
                           placeholder="+91 98XXXXXXXX"
                           value={formState.phone}
                           onChange={handleFieldChange}
-                          onBlur={() => {
-                        if (debounceTimerRef.current) clearTimeout(debounceTimerRef.current);
-                        saveCareerDraft(formState, selectedJobKey);
-                      }}
+                          onBlur={handleFieldBlur}
                           className="hf-input"
                         />
                       </div>
@@ -1781,6 +1826,7 @@ export default function HiringLandingClient({ initialJobs = [], preselectedRole 
                         placeholder="e.g. Gurugram, Delhi NCR, Noida..."
                         value={formState.location}
                         onChange={handleFieldChange}
+                        onBlur={handleFieldBlur}
                         className="hf-input"
                       />
                     </div>

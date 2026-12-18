@@ -44,33 +44,82 @@ export async function GET(req) {
     }
 
     await connectDB();
-    const orders = await Order.find({}).sort({ createdAt: -1 }).lean();
 
-    // Compute live metrics
-    let totalPaid = 0;
-    let totalRevenue = 0;
-    let pendingCalls = 0;
-    let completedCalls = 0;
-    let totalFailed = 0;
-    let totalAbandoned = 0;
+    const limitParam = req.nextUrl.searchParams.get('limit');
+    const parsedLimit = limitParam === 'all' ? 0 : Math.min(Math.max(parseInt(limitParam || '100', 10) || 100, 1), 2000);
+
+    const ORDER_PROJECTION =
+      'orderId paymentId status failureReason amount amountInRupees currency service email customerName customerEmail customerPhone customerCompany customerGst gstNumber selectedPackage interestedPlan customer notes attribution callStatus callNotes calledAt reminderSentAt createdAt paidAt failedAt createdAtIST paidAtIST failedAtIST';
+
+    let ordersQuery = Order.find({}).sort({ createdAt: -1 }).select(ORDER_PROJECTION);
+    if (parsedLimit > 0) {
+      ordersQuery = ordersQuery.limit(parsedLimit);
+    }
+
+    const [orders, aggStats] = await Promise.all([
+      ordersQuery.lean(),
+      Order.aggregate([
+        {
+          $group: {
+            _id: null,
+            totalBookings: { $sum: 1 },
+            totalPaid: { $sum: { $cond: [{ $eq: ['$status', 'paid'] }, 1, 0] } },
+            totalRevenue: {
+              $sum: {
+                $cond: [
+                  { $eq: ['$status', 'paid'] },
+                  { $ifNull: ['$amountInRupees', { $round: [{ $divide: [{ $ifNull: ['$amount', 0] }, 100] }, 0] }] },
+                  0,
+                ],
+              },
+            },
+            pendingCalls: {
+              $sum: {
+                $cond: [
+                  {
+                    $and: [
+                      { $eq: ['$status', 'paid'] },
+                      { $eq: [{ $ifNull: ['$callStatus', 'pending'] }, 'pending'] },
+                    ],
+                  },
+                  1,
+                  0,
+                ],
+              },
+            },
+            completedCalls: {
+              $sum: {
+                $cond: [
+                  {
+                    $and: [
+                      { $eq: ['$status', 'paid'] },
+                      { $ne: [{ $ifNull: ['$callStatus', 'pending'] }, 'pending'] },
+                    ],
+                  },
+                  1,
+                  0,
+                ],
+              },
+            },
+            totalFailed: { $sum: { $cond: [{ $eq: ['$status', 'failed'] }, 1, 0] } },
+            totalAbandoned: { $sum: { $cond: [{ $eq: ['$status', 'abandoned'] }, 1, 0] } },
+          },
+        },
+      ]),
+    ]);
+
+    const stats = aggStats[0] || {
+      totalBookings: 0,
+      totalPaid: 0,
+      totalRevenue: 0,
+      pendingCalls: 0,
+      completedCalls: 0,
+      totalFailed: 0,
+      totalAbandoned: 0,
+    };
 
     const normalizedOrders = orders.map((order) => {
-      const isPaid = order.status === 'paid';
       const callStatus = order.callStatus || 'pending';
-
-      if (isPaid) {
-        totalPaid += 1;
-        totalRevenue += order.amountInRupees || Math.round((order.amount || 0) / 100);
-        if (callStatus === 'pending') {
-          pendingCalls += 1;
-        } else {
-          completedCalls += 1;
-        }
-      } else if (order.status === 'failed') {
-        totalFailed += 1;
-      } else if (order.status === 'abandoned') {
-        totalAbandoned += 1;
-      }
 
       return {
         _id: order._id?.toString(),
@@ -111,14 +160,15 @@ export async function GET(req) {
     return NextResponse.json({
       authenticated: true,
       metrics: {
-        totalBookings: normalizedOrders.length,
-        totalPaid,
-        totalRevenue,
-        pendingCalls,
-        completedCalls,
-        totalFailed,
-        totalAbandoned,
+        totalBookings: stats.totalBookings,
+        totalPaid: stats.totalPaid,
+        totalRevenue: stats.totalRevenue,
+        pendingCalls: stats.pendingCalls,
+        completedCalls: stats.completedCalls,
+        totalFailed: stats.totalFailed,
+        totalAbandoned: stats.totalAbandoned,
       },
+      hasMore: stats.totalBookings > normalizedOrders.length,
       orders: normalizedOrders,
     });
   } catch (error) {

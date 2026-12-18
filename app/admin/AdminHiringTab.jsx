@@ -32,6 +32,9 @@ export default function AdminHiringTab() {
   const [jobs, setJobs] = useState([]);
   const [applications, setApplications] = useState([]);
   const [folders, setFolders] = useState([]);
+  const [appLimit, setAppLimit] = useState('150');
+  const [hasMoreApps, setHasMoreApps] = useState(false);
+  const [serverMetrics, setServerMetrics] = useState(null);
 
   // CV Pool filters
   const [selectedFolder, setSelectedFolder] = useState('all');
@@ -45,26 +48,47 @@ export default function AdminHiringTab() {
   const [notice, setNotice] = useState(null);
   const [copiedSlug, setCopiedSlug] = useState('');
 
-  const loadHiringData = async () => {
-    setLoading(true);
+  const loadHiringData = async ({ silent = false, limit = appLimit } = {}) => {
+    if (!silent) setLoading(true);
     try {
-      const res = await fetch('/api/admin/careers', { cache: 'no-store' });
+      const res = await fetch(`/api/admin/careers?limit=${encodeURIComponent(limit)}`, { cache: 'no-store' });
       if (res.ok) {
         const data = await res.json();
         setJobs(data.jobs || []);
         setApplications(data.applications || []);
         setFolders(data.folders || []);
+        setHasMoreApps(Boolean(data.hasMore));
+        setServerMetrics(data.metrics || null);
       }
     } catch (err) {
       console.error('Failed to load hiring data:', err);
     } finally {
-      setLoading(false);
+      if (!silent) setLoading(false);
     }
   };
 
   useEffect(() => {
     loadHiringData();
   }, []);
+
+  // Visibility-aware smart refresh for hiring/dropped leads
+  useEffect(() => {
+    const onVisibility = () => {
+      if (document.visibilityState === 'visible') {
+        loadHiringData({ silent: true });
+      }
+    };
+    const timer = setInterval(() => {
+      if (document.visibilityState === 'visible') {
+        loadHiringData({ silent: true });
+      }
+    }, 30000);
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => {
+      clearInterval(timer);
+      document.removeEventListener('visibilitychange', onVisibility);
+    };
+  }, [appLimit]);
 
   const filteredApps = useMemo(() => {
     return applications.filter((app) => {
@@ -212,9 +236,10 @@ export default function AdminHiringTab() {
     window.location.href = `/api/admin/careers?export=csv&folder=${encodeURIComponent(selectedFolder)}`;
   };
 
-  const totalCvs = applications.filter((a) => Boolean(a.cvFileId)).length;
-  const droppedCount = applications.filter((a) => a.status === 'draft_abandoned').length;
-  const shortlistedCount = applications.filter((a) => a.status === 'shortlisted' || a.status === 'interview').length;
+  const totalCvs = serverMetrics?.totalCvs ?? applications.filter((a) => Boolean(a.cvFileId)).length;
+  const droppedCount = serverMetrics?.droppedCount ?? applications.filter((a) => a.status === 'draft_abandoned').length;
+  const shortlistedCount =
+    serverMetrics?.shortlistedCount ?? applications.filter((a) => a.status === 'shortlisted' || a.status === 'interview').length;
 
   return (
     <div>
@@ -606,6 +631,32 @@ export default function AdminHiringTab() {
                 </tbody>
               </table>
             </div>
+            {hasMoreApps && (
+              <div style={{ padding: '14px 18px', borderTop: '1px solid #E2E8F0', background: '#F8FAFC', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px', fontSize: '12.5px', color: '#475569' }}>
+                <span>
+                  Showing latest <strong>{applications.length}</strong> of <strong>{serverMetrics?.totalApplications ?? applications.length}</strong> applications
+                </span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setAppLimit('all');
+                    loadHiringData({ silent: true, limit: 'all' });
+                  }}
+                  style={{
+                    background: '#0F172A',
+                    color: '#F6D97E',
+                    border: 'none',
+                    padding: '7px 14px',
+                    borderRadius: '8px',
+                    fontSize: '12px',
+                    fontWeight: '700',
+                    cursor: 'pointer',
+                  }}
+                >
+                  Load All Applications
+                </button>
+              </div>
+            )}
           </div>
         </div>
       ) : (
@@ -914,6 +965,32 @@ export default function AdminHiringTab() {
                 </tbody>
               </table>
             </div>
+            {hasMoreApps && (
+              <div style={{ padding: '14px 18px', borderTop: '1px solid #E2E8F0', background: '#F8FAFC', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px', fontSize: '12.5px', color: '#475569' }}>
+                <span>
+                  Showing latest <strong>{applications.length}</strong> of <strong>{serverMetrics?.totalApplications ?? applications.length}</strong> applications
+                </span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setAppLimit('all');
+                    loadHiringData({ silent: true, limit: 'all' });
+                  }}
+                  style={{
+                    background: '#0F172A',
+                    color: '#F6D97E',
+                    border: 'none',
+                    padding: '7px 14px',
+                    borderRadius: '8px',
+                    fontSize: '12px',
+                    fontWeight: '700',
+                    cursor: 'pointer',
+                  }}
+                >
+                  Load All Applications
+                </button>
+              </div>
+            )}
           </div>
         </div>
       )}

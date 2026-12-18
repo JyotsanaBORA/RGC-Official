@@ -30,6 +30,8 @@ export default function AdminPage() {
   const [activeTab, setActiveTab] = useState('all'); // 'all' | 'needs_call' | 'paid' | 'failed' | 'abandoned'
   const [searchQuery, setSearchQuery] = useState('');
   const [updatingOrderId, setUpdatingOrderId] = useState(null);
+  const [orderLimit, setOrderLimit] = useState('100');
+  const [hasMoreOrders, setHasMoreOrders] = useState(false);
 
   // Daily leads report trigger state
   const [reportSending, setReportSending] = useState(false);
@@ -68,15 +70,16 @@ export default function AdminPage() {
   };
 
   // Fetch admin data
-  const fetchAdminData = async () => {
+  const fetchAdminData = async ({ limit = orderLimit } = {}) => {
     try {
-      const res = await fetch('/api/admin', { cache: 'no-store' });
+      const res = await fetch(`/api/admin?limit=${encodeURIComponent(limit)}`, { cache: 'no-store' });
       if (res.ok) {
         const data = await res.json();
         if (data.authenticated) {
           setAuthenticated(true);
           setOrders(data.orders || []);
           setMetrics(data.metrics || {});
+          setHasMoreOrders(Boolean(data.hasMore));
         } else {
           setAuthenticated(false);
         }
@@ -94,6 +97,26 @@ export default function AdminPage() {
   useEffect(() => {
     fetchAdminData();
   }, []);
+
+  // Visibility-aware smart refresh: updates only when tab is active
+  useEffect(() => {
+    if (!authenticated || workspace !== 'crm') return undefined;
+    const onVisibility = () => {
+      if (document.visibilityState === 'visible') {
+        fetchAdminData();
+      }
+    };
+    const timer = setInterval(() => {
+      if (document.visibilityState === 'visible') {
+        fetchAdminData();
+      }
+    }, 30000);
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => {
+      clearInterval(timer);
+      document.removeEventListener('visibilitychange', onVisibility);
+    };
+  }, [authenticated, workspace, orderLimit]);
 
   // Handle Login
   const handleLogin = async (e) => {
@@ -582,7 +605,7 @@ export default function AdminPage() {
                 color: activeTab === 'all' ? '#FFFFFF' : '#475569',
               }}
             >
-              All Records ({orders.length})
+              All Records ({metrics.totalBookings ?? orders.length})
             </button>
             <button
               onClick={() => setActiveTab('needs_call')}
@@ -597,7 +620,7 @@ export default function AdminPage() {
                 color: activeTab === 'needs_call' ? '#FFFFFF' : '#92400E',
               }}
             >
-              📞 Needs Call ({orders.filter(o => o.status === 'paid' && o.callStatus === 'pending').length})
+              📞 Needs Call ({metrics.pendingCalls ?? orders.filter(o => o.status === 'paid' && o.callStatus === 'pending').length})
             </button>
             <button
               onClick={() => setActiveTab('paid')}
@@ -612,7 +635,7 @@ export default function AdminPage() {
                 color: activeTab === 'paid' ? '#FFFFFF' : '#047857',
               }}
             >
-              ✅ Paid Only ({orders.filter(o => o.status === 'paid').length})
+              ✅ Paid Only ({metrics.totalPaid ?? orders.filter(o => o.status === 'paid').length})
             </button>
             <button
               onClick={() => setActiveTab('failed')}
@@ -627,7 +650,7 @@ export default function AdminPage() {
                 color: activeTab === 'failed' ? '#FFFFFF' : '#B91C1C',
               }}
             >
-              ❌ Failed Payments ({orders.filter(o => o.status === 'failed').length})
+              ❌ Failed Payments ({metrics.totalFailed ?? orders.filter(o => o.status === 'failed').length})
             </button>
             <button
               onClick={() => setActiveTab('abandoned')}
@@ -642,7 +665,7 @@ export default function AdminPage() {
                 color: activeTab === 'abandoned' ? '#FFFFFF' : '#92400E',
               }}
             >
-              📝 Left in Form ({orders.filter(o => o.status === 'abandoned').length})
+              📝 Left in Form ({metrics.totalAbandoned ?? orders.filter(o => o.status === 'abandoned').length})
             </button>
           </div>
 
@@ -1014,6 +1037,32 @@ export default function AdminPage() {
               </tbody>
             </table>
           </div>
+          {hasMoreOrders && (
+            <div style={{ padding: '14px 20px', borderTop: '1px solid #E2E8F0', background: '#F8FAFC', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px', fontSize: '12.5px', color: '#475569' }}>
+              <span>
+                Showing latest <strong>{orders.length}</strong> of <strong>{metrics.totalBookings ?? orders.length}</strong> records
+              </span>
+              <button
+                type="button"
+                onClick={() => {
+                  setOrderLimit('all');
+                  fetchAdminData({ limit: 'all' });
+                }}
+                style={{
+                  background: '#0F172A',
+                  color: '#F6D97E',
+                  border: 'none',
+                  padding: '7px 14px',
+                  borderRadius: '8px',
+                  fontSize: '12px',
+                  fontWeight: '700',
+                  cursor: 'pointer',
+                }}
+              >
+                Load All Records
+              </button>
+            </div>
+          )}
         </div>
           </>
         )}
