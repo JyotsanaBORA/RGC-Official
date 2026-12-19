@@ -2,11 +2,12 @@
 
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { PAYMENT_STATUS, CALL_STATUS, paymentStatusInfo, callStatusInfo } from '../../lib/lead-status';
+import { PAYMENT_STATUS, CALL_STATUS, paymentStatusInfo, callStatusInfo, isCallbackRequest, leadStatusKey } from '../../lib/lead-status';
 import AdminHiringTab from './AdminHiringTab';
+import AdminLandingLeadsTab, { isLandingPageLead } from './AdminLandingLeadsTab';
 
 export default function AdminPage() {
-  const [workspace, setWorkspace] = useState('crm'); // 'crm' | 'hiring'
+  const [workspace, setWorkspace] = useState('crm'); // 'crm' | 'landing_pages' | 'hiring'
   const [loading, setLoading] = useState(true);
   const [authenticated, setAuthenticated] = useState(false);
   const [orders, setOrders] = useState([]);
@@ -100,7 +101,7 @@ export default function AdminPage() {
 
   // Visibility-aware smart refresh: updates only when tab is active
   useEffect(() => {
-    if (!authenticated || workspace !== 'crm') return undefined;
+    if (!authenticated || (workspace !== 'crm' && workspace !== 'landing_pages')) return undefined;
     const onVisibility = () => {
       if (document.visibilityState === 'visible') {
         fetchAdminData();
@@ -455,6 +456,22 @@ export default function AdminPage() {
           </button>
           <button
             type="button"
+            onClick={() => setWorkspace('landing_pages')}
+            style={{
+              padding: '11px 20px',
+              borderRadius: '10px',
+              border: workspace === 'landing_pages' ? '2px solid #D49F2D' : '1px solid #CBD5E1',
+              background: workspace === 'landing_pages' ? '#0F172A' : '#FFFFFF',
+              color: workspace === 'landing_pages' ? '#F6D97E' : '#334155',
+              fontSize: '14px',
+              fontWeight: '800',
+              cursor: 'pointer',
+            }}
+          >
+            📣 Landing Pages Leads ({orders.filter(isLandingPageLead).length})
+          </button>
+          <button
+            type="button"
             onClick={() => setWorkspace('hiring')}
             style={{
               padding: '11px 20px',
@@ -473,6 +490,14 @@ export default function AdminPage() {
 
         {workspace === 'hiring' ? (
           <AdminHiringTab />
+        ) : workspace === 'landing_pages' ? (
+          <AdminLandingLeadsTab
+            orders={orders}
+            updatingOrderId={updatingOrderId}
+            onStatusChange={handleStatusChange}
+            onNotesBlur={handleNotesBlur}
+            onDeleteOrder={handleDeleteOrder}
+          />
         ) : (
           <>
         {reportNotice && (
@@ -835,7 +860,7 @@ export default function AdminPage() {
                         {/* Payment Status */}
                         <td
                           style={{ padding: '16px 18px', verticalAlign: 'top', maxWidth: '240px' }}
-                          title={`${paymentStatusInfo(order.status).meaning} ${paymentStatusInfo(order.status).action}`}
+                          title={`${paymentStatusInfo(leadStatusKey(order)).meaning} ${paymentStatusInfo(leadStatusKey(order)).action}`}
                         >
                           {isPaid ? (
                             <span
@@ -873,6 +898,26 @@ export default function AdminPage() {
                                   ⚠️ {order.failureReason}
                                 </div>
                               )}
+                            </div>
+                          ) : isCallbackRequest(order) ? (
+                            <div>
+                              <span
+                                style={{
+                                  display: 'inline-block',
+                                  padding: '4px 10px',
+                                  borderRadius: '999px',
+                                  fontSize: '11px',
+                                  fontWeight: '700',
+                                  textTransform: 'uppercase',
+                                  background: '#EFF6FF',
+                                  color: '#1D4ED8',
+                                }}
+                              >
+                                📞 Callback Requested
+                              </span>
+                              <div style={{ fontSize: '11px', color: '#1E40AF', marginTop: '4px', lineHeight: '1.35' }}>
+                                Ad landing page, no payment
+                              </div>
                             </div>
                           ) : order.status === 'abandoned' ? (
                             <div>

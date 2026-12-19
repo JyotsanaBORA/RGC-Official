@@ -20,9 +20,11 @@ export async function POST(req) {
     const service = body.service || 'Strategic Business Consultancy';
     const selectedPackage = body.selectedPackage || body.package || 'Consultation';
     const packageId = body.packageId || '';
-    const packagePrice = Number(body.packagePrice || 99);
+    // 0 is a real price (free ad callbacks), so only fall back to ₹99 when no price was sent
+    const hasValue = (v) => v !== undefined && v !== null && v !== '' && !Number.isNaN(Number(v));
+    const packagePrice = hasValue(body.packagePrice) ? Number(body.packagePrice) : 99;
     const interestedPlan = String(body.interestedPlan || body.notes?.interested_plan || '').slice(0, 120);
-    const amountInPaise = Number(body.amount || packagePrice * 100);
+    const amountInPaise = hasValue(body.amount) ? Number(body.amount) : packagePrice * 100;
     const amountInRupees = Math.round(amountInPaise / 100);
 
     const hasValidPhone = customerPhone.replace(/\D/g, '').length >= 7;
@@ -97,31 +99,56 @@ export async function POST(req) {
 
     const rawLeadId = String(body.leadId || '').trim();
 
-    // 1. Check existing record by client leadId (never downgrade an active/paid order)
+    // 1. Check existing record by client leadId (never downgrade an active/paid order or overwrite a submitted callback)
     if (rawLeadId) {
-      const existingById = await Order.findOne({ orderId: rawLeadId }).select('_id orderId status').lean();
+      const existingById = await Order.findOne({ orderId: rawLeadId }).select('_id orderId status notes.lead_stage').lean();
       if (existingById) {
-        if (existingById.status === 'abandoned') {
+        const isAlreadySubmitted = existingById.notes?.lead_stage === 'ad_callback_submitted';
+        if (existingById.status === 'abandoned' && !isAlreadySubmitted) {
           await Order.updateOne({ _id: existingById._id, status: 'abandoned' }, { $set: updatePayload });
+          return NextResponse.json({
+            success: true,
+            leadId: existingById.orderId,
+            message: 'Draft lead updated',
+          });
         }
-        return NextResponse.json({
-          success: true,
-          leadId: existingById.orderId,
-          message: existingById.status === 'abandoned' ? 'Draft lead updated' : 'Already processed',
-        });
+        // Same visitor submitting the callback form again (double-click, re-submit): refresh their details, no duplicate lead
+        if (isAlreadySubmitted && body.notes?.lead_stage === 'ad_callback_submitted') {
+          await Order.updateOne({ _id: existingById._id, status: 'abandoned' }, { $set: updatePayload });
+          return NextResponse.json({
+            success: true,
+            leadId: existingById.orderId,
+            message: 'Callback request updated',
+          });
+        }
+        if (!isAlreadySubmitted || body.notes?.lead_stage !== 'ad_callback_submitted') {
+          return NextResponse.json({
+            success: true,
+            leadId: existingById.orderId,
+            message: 'Already processed',
+          });
+        }
       }
     }
 
-    // 2. Fallback deduplication: reuse recent abandoned draft matching email or phone
+    // 2. Fallback deduplication: reuse recent in-progress draft matching email/phone for the SAME service
+    // Never overwrite already-submitted callbacks or leads from a different landing page/service.
     const contactConditions = [];
     if (hasValidEmail) contactConditions.push({ customerEmail });
     if (hasValidPhone) contactConditions.push({ customerPhone });
 
     if (contactConditions.length > 0) {
-      const existingContactDraft = await Order.findOne({
+      const draftScopeFilter = {
         status: 'abandoned',
+        service,
+        'notes.lead_stage': { $ne: 'ad_callback_submitted' },
         $or: contactConditions,
-      })
+      };
+      if (body.notes?.service_slug) {
+        draftScopeFilter['notes.service_slug'] = body.notes.service_slug;
+      }
+
+      const existingContactDraft = await Order.findOne(draftScopeFilter)
         .sort({ createdAt: -1 })
         .select('_id orderId')
         .lean();
@@ -137,10 +164,14 @@ export async function POST(req) {
     }
 
     // 3. Atomic upsert for new abandoned lead session
-    const leadId =
-      rawLeadId && /^lead_[a-zA-Z0-9_]+$/.test(rawLeadId)
-        ? rawLeadId
-        : `lead_${Date.now()}_${Math.random().toString(36).substring(2, 8)}`;
+    const shouldMintFreshId =
+      !rawLeadId ||
+      !/^lead_[a-zA-Z0-9_]+$/.test(rawLeadId) ||
+      Boolean(await Order.exists({ orderId: rawLeadId }));
+
+    const leadId = shouldMintFreshId
+      ? `lead_${Date.now()}_${Math.random().toString(36).substring(2, 8)}`
+      : rawLeadId;
 
     await Order.findOneAndUpdate(
       { orderId: leadId },
@@ -148,7 +179,6 @@ export async function POST(req) {
         $set: updatePayload,
         $setOnInsert: {
           orderId: leadId,
-          status: 'abandoned',
           createdAtIST: getISTTimestamp(now),
         },
       },

@@ -3,7 +3,21 @@
 import { useEffect, useState, useRef } from 'react';
 import Link from 'next/link';
 import { initAttribution, getAttributionData } from '../../../../lib/analytics/attribution';
-import { trackContactClick, trackServiceView, trackLeadSubmission } from '../../../../lib/analytics/events';
+import {
+  trackContactClick,
+  trackEvent,
+  trackMetaEvent,
+  trackMetaCustom,
+} from '../../../../lib/analytics/events';
+import {
+  hasDraftContact,
+  getOrCreateSessionId,
+  setSessionId,
+  clearSessionId,
+  sendDraftBeacon,
+} from '../../../../lib/draft-client';
+
+const AD_SAAS_STORAGE_KEY = 'rg_ad_meta_saas_lead_id';
 
 const WHATSAPP_NUMBER = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || '919818224995';
 const PHONE_DISPLAY = '+91 98182 24995';
@@ -18,7 +32,7 @@ const ENABLE_HERO_BG = true;
  */
 const TEMP_MEDIA = {
   heroBg: '/assets/img/ads/software-hero-backdrop-temp.jpg',
-  deskHero: '/assets/img/ads/software-dev-visual-temp.jpg',
+  deskHero: '/assets/LandingPageContent/meta_landing_page_software_saas_hero.webp',
   holidayBg: '/assets/img/ads/holiday-offer-bg-temp.jpg',
 };
 
@@ -121,13 +135,11 @@ function trackAdPlatformEvent(platform, eventName, params = {}) {
     ...params,
   });
 
-  if (typeof window.fbq === 'function') {
-    const standardMetaEvents = new Set(['ViewContent', 'Lead', 'InitiateCheckout', 'Purchase', 'Contact', 'Schedule']);
-    if (standardMetaEvents.has(eventName)) {
-      window.fbq('track', eventName, { ...params, ad_platform: platform });
-    } else {
-      window.fbq('trackCustom', eventName, { ...params, ad_platform: platform });
-    }
+  const standardMetaEvents = new Set(['ViewContent', 'Lead', 'InitiateCheckout', 'Purchase', 'Contact', 'Schedule']);
+  if (standardMetaEvents.has(eventName)) {
+    trackMetaEvent(eventName, { ...params, ad_platform: platform });
+  } else {
+    trackMetaCustom(eventName, { ...params, ad_platform: platform });
   }
 
   if (platform === 'tiktok' && typeof window.ttq?.track === 'function') {
@@ -839,20 +851,20 @@ const AD_LANDING_STYLES = `
   50% { transform: translateY(3px); }
 }
 
-/* Organic Morphing Desk Photo + Orbiting Chips + Rotating Stamp */
+/* SaaS Showcase Frame + Orbiting Chips + Rotating Stamp */
 .ad-blob-stage {
   position: relative;
-  max-width: 440px;
+  max-width: 520px;
   margin: 0 auto;
-  padding: 14px 10px 26px;
+  padding: 18px 12px 28px;
 }
 
 .ad-blob-backdrop {
   position: absolute;
-  inset: 8px 6px 20px 18px;
-  border-radius: 56% 44% 38% 62% / 44% 58% 42% 56%;
-  background: linear-gradient(135deg, rgba(79, 70, 229, 0.18), rgba(8, 145, 178, 0.18));
-  animation: adBlobMorph 9s ease-in-out infinite reverse;
+  inset: 10px 4px 18px 20px;
+  border-radius: 28px;
+  background: linear-gradient(135deg, rgba(79, 70, 229, 0.14), rgba(8, 145, 178, 0.14));
+  border: 1px solid rgba(79, 70, 229, 0.12);
   z-index: 0;
 }
 
@@ -861,27 +873,26 @@ const AD_LANDING_STYLES = `
   z-index: 1;
   overflow: hidden;
   aspect-ratio: 4 / 3;
-  border-radius: 44% 56% 60% 40% / 50% 38% 62% 50%;
-  border: 4px solid #ffffff;
-  box-shadow: 0 22px 46px -14px rgba(11, 23, 42, 0.25);
-  animation: adBlobMorph 9s ease-in-out infinite;
-}
-
-@keyframes adBlobMorph {
-  0%, 100% { border-radius: 44% 56% 60% 40% / 50% 38% 62% 50%; }
-  50% { border-radius: 56% 44% 42% 58% / 40% 56% 44% 60%; }
+  border-radius: 22px;
+  background: #ffffff;
+  border: 1px solid rgba(11, 23, 42, 0.1);
+  box-shadow:
+    0 24px 50px -16px rgba(11, 23, 42, 0.22),
+    0 0 0 4px rgba(255, 255, 255, 0.92);
 }
 
 .ad-blob-photo {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  object-position: 90% 50%;
   display: block;
   transition: transform 600ms var(--ad-ease);
 }
 
 .ad-blob-stage:hover .ad-blob-photo {
-  transform: scale(1.04);
+  transform: scale(1.02);
+  transform-origin: 65% 50%;
 }
 
 .ad-orbit-chip {
@@ -1081,8 +1092,8 @@ const AD_LANDING_STYLES = `
 
 @media (min-width: 920px) {
   .ad-flow-grid {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    gap: 44px;
+    grid-template-columns: minmax(0, 1.06fr) minmax(0, 0.94fr);
+    gap: 40px;
   }
 }
 
@@ -1113,8 +1124,15 @@ const AD_LANDING_STYLES = `
   font-weight: 900;
   line-height: 1.15;
   color: var(--ad-navy);
-  margin: 0 0 14px;
+  margin: 0 0 8px;
   text-shadow: 0 2px 14px rgba(246, 249, 254, 0.96);
+}
+
+.ad-services-sub {
+  margin: 0 0 14px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--ad-ink-secondary);
 }
 
 .ad-filter-pills {
@@ -1152,23 +1170,41 @@ const AD_LANDING_STYLES = `
 }
 
 .ad-pill-cloud {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 9px;
 }
 
+@media (min-width: 540px) {
+  .ad-pill-cloud {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+}
+
 .ad-service-capsule {
-  display: inline-flex;
+  width: 100%;
+  min-width: 0;
+  display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 7px 13px 7px 7px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.95);
-  border: 1px solid rgba(11, 23, 42, 0.1);
+  gap: 9px;
+  padding: 8px 11px 8px 8px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.96);
+  border: 1.5px solid rgba(11, 23, 42, 0.11);
   box-shadow: 0 8px 18px -12px rgba(11, 23, 42, 0.18);
-  transition: transform 240ms var(--ad-spring), background-color 200ms ease, border-color 200ms ease;
+  text-align: left;
+  font-family: inherit;
+  cursor: pointer;
+  transition: transform 220ms var(--ad-spring), background-color 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
   animation: adCapsuleIn 340ms var(--ad-spring) backwards;
   animation-delay: calc(var(--si, 0) * 32ms);
+}
+
+@media (min-width: 540px) {
+  .ad-service-capsule.is-span-full {
+    grid-column: 1 / -1;
+  }
 }
 
 @keyframes adCapsuleIn {
@@ -1177,9 +1213,16 @@ const AD_LANDING_STYLES = `
 }
 
 .ad-service-capsule:hover {
-  transform: translateY(-3px) scale(1.03);
+  transform: translateY(-2px);
   background: #ffffff;
   border-color: var(--ad-indigo);
+  box-shadow: 0 12px 22px -12px rgba(79, 70, 229, 0.25);
+}
+
+.ad-service-capsule.is-selected {
+  background: #eef2ff;
+  border-color: var(--ad-indigo);
+  box-shadow: 0 0 0 2.5px rgba(79, 70, 229, 0.14), 0 10px 20px -12px rgba(79, 70, 229, 0.28);
 }
 
 .ad-service-capsule__icon {
@@ -1195,15 +1238,47 @@ const AD_LANDING_STYLES = `
   transition: background-color 200ms ease, transform 240ms var(--ad-spring);
 }
 
-.ad-service-capsule:hover .ad-service-capsule__icon {
+.ad-service-capsule:hover .ad-service-capsule__icon,
+.ad-service-capsule.is-selected .ad-service-capsule__icon {
   background: var(--ad-indigo);
-  transform: rotate(-10deg) scale(1.08);
+  transform: scale(1.06);
 }
 
 .ad-service-capsule__text {
-  font-size: 13px;
+  flex: 1;
+  min-width: 0;
+  font-size: 12.5px;
+  line-height: 1.28;
   font-weight: 700;
   color: var(--ad-ink);
+}
+
+.ad-service-capsule.is-selected .ad-service-capsule__text {
+  color: var(--ad-indigo-deep);
+}
+
+.ad-service-capsule__check {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1;
+  border: 1.5px solid rgba(11, 23, 42, 0.16);
+  background: #f8fafc;
+  color: var(--ad-ink-muted);
+  transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease, transform 200ms var(--ad-spring);
+}
+
+.ad-service-capsule.is-selected .ad-service-capsule__check {
+  background: var(--ad-indigo);
+  border-color: var(--ad-indigo);
+  color: #ffffff;
+  transform: scale(1.06);
 }
 
 @media (max-width: 767px) {
@@ -1211,7 +1286,7 @@ const AD_LANDING_STYLES = `
     display: none;
   }
   .ad-pill-cloud.is-expanded .ad-service-capsule.is-mobile-extra {
-    display: inline-flex;
+    display: flex;
   }
 }
 
@@ -1239,17 +1314,47 @@ const AD_LANDING_STYLES = `
 
 /* ── Modern Standard Meta Landing Form ── */
 .ad-meta-form-card {
+  position: relative;
+  overflow: hidden;
   background: #ffffff;
   border: 1px solid #d5e0ee;
   border-radius: 18px;
-  padding: 22px 20px;
+  padding: 24px 20px 22px;
   box-shadow: 0 20px 44px -16px rgba(11, 23, 42, 0.16), 0 2px 6px rgba(11, 23, 42, 0.04);
 }
 
 @media (min-width: 640px) {
   .ad-meta-form-card {
-    padding: 26px 26px 24px;
+    padding: 28px 26px 24px;
   }
+}
+
+.ad-form-progress-track {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: #eef2ff;
+  overflow: hidden;
+}
+
+.ad-form-progress-fill {
+  height: 100%;
+  border-radius: 0 999px 999px 0;
+  background: linear-gradient(90deg, var(--ad-indigo), var(--ad-cyan));
+  transition: width 360ms var(--ad-spring);
+}
+
+.ad-form-progress-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--ad-cyan);
+  margin-bottom: 10px;
+  letter-spacing: 0.02em;
 }
 
 .ad-meta-form__head {
@@ -1309,6 +1414,46 @@ const AD_LANDING_STYLES = `
   gap: 13px;
 }
 
+.ad-selected-tags {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: #eef2ff;
+  border: 1px solid #c7d2fe;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ad-indigo-deep);
+}
+
+.ad-selected-tags__label {
+  margin-right: 2px;
+}
+
+.ad-selected-tag-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: #ffffff;
+  border: 1px solid rgba(79, 70, 229, 0.28);
+  color: var(--ad-navy);
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 150ms ease, border-color 150ms ease;
+}
+
+.ad-selected-tag-chip:hover {
+  background: #fef2f2;
+  border-color: #fca5a5;
+  color: #b91c1c;
+}
+
 .ad-input-group {
   display: flex;
   flex-direction: column;
@@ -1335,7 +1480,8 @@ const AD_LANDING_STYLES = `
   display: inline-flex;
 }
 
-.ad-meta-input {
+.ad-meta-input,
+.ad-meta-select {
   width: 100%;
   height: 46px;
   padding: 0 14px 0 40px;
@@ -1349,11 +1495,27 @@ const AD_LANDING_STYLES = `
   transition: border-color 180ms ease, box-shadow 180ms ease, background-color 180ms ease;
 }
 
+.ad-meta-select {
+  appearance: none;
+  -webkit-appearance: none;
+  padding-right: 36px;
+  cursor: pointer;
+}
+
+.ad-select-chevron {
+  position: absolute;
+  right: 13px;
+  color: #6b7f99;
+  pointer-events: none;
+  display: inline-flex;
+}
+
 .ad-meta-input::placeholder {
   color: #8f9fb5;
 }
 
-.ad-meta-input:focus {
+.ad-meta-input:focus,
+.ad-meta-select:focus {
   outline: none;
   background: #ffffff;
   border-color: var(--ad-indigo);
@@ -1973,8 +2135,6 @@ const AD_LANDING_STYLES = `
     animation: none !important;
     transition: none !important;
   }
-  .ad-blob-frame,
-  .ad-blob-backdrop,
   .ad-orbit-chip--top,
   .ad-orbit-chip--bottom,
   .ad-stamp-badge__ring,
@@ -2180,15 +2340,26 @@ const SCROLL_MILESTONES = [
   },
 ];
 
+const LEAD_SCOPE_OPTIONS = [
+  'Custom SaaS / MVP Build',
+  'AI Agents & Automation',
+  'AI Chatbots & Voice Agents',
+  'Full-Stack Web App & APIs',
+  'Cloud Scaling & Tech Audit',
+];
+
 function AdLeadForm({
   platform = 'meta',
   serviceTitle = 'AI, SaaS & Digital Solutions',
   serviceSlug = 'saas-digital-solutions',
+  selectedServices = [],
+  onToggleService,
 }) {
   const [formData, setFormData] = useState({
     name: '',
     phone: '',
     email: '',
+    needScope: LEAD_SCOPE_OPTIONS[0],
   });
 
   const [status, setStatus] = useState({
@@ -2198,70 +2369,194 @@ function AdLeadForm({
   });
 
   const leadIdRef = useRef(null);
+  const debounceTimerRef = useRef(null);
+  const lastSavedSnapshotRef = useRef('');
+  const formStartedRef = useRef(false);
+  const draftTrackedRef = useRef(false);
+  const latestStateRef = useRef({ formData, status, selectedServices });
 
-  const persistLead = async (dataToSave, { isFinalSubmit = false } = {}) => {
-    const cleanName = (dataToSave.name || '').trim();
-    const cleanPhone = (dataToSave.phone || '').trim();
-    const cleanEmail = (dataToSave.email || '').trim();
+  useEffect(() => {
+    latestStateRef.current = { formData, status, selectedServices };
+  }, [formData, status, selectedServices]);
 
-    if (!isFinalSubmit) {
-      if (cleanPhone.length < 7 && (!cleanEmail.includes('@') || !cleanEmail.includes('.'))) {
-        return { ok: false };
-      }
+  useEffect(() => {
+    leadIdRef.current = getOrCreateSessionId(AD_SAAS_STORAGE_KEY, 'lead');
+  }, []);
+
+  const buildInterestedPlan = (scope, pickedServices) => {
+    const parts = [scope, ...(Array.isArray(pickedServices) ? pickedServices : [])].filter(Boolean);
+    return parts.join(' | ').slice(0, 120);
+  };
+
+  const getDraftSnapshot = (data, pickedServices) =>
+    JSON.stringify([
+      (data.name || '').trim(),
+      (data.phone || '').trim(),
+      (data.email || '').trim().toLowerCase(),
+      data.needScope || '',
+      pickedServices || [],
+    ]);
+
+  const buildDraftPayload = (dataToSave, pickedServices, { isFinalSubmit = false } = {}) => ({
+    leadId: leadIdRef.current || getOrCreateSessionId(AD_SAAS_STORAGE_KEY, 'lead'),
+    name: (dataToSave.name || '').trim(),
+    phone: (dataToSave.phone || '').trim(),
+    email: (dataToSave.email || '').trim(),
+    service: serviceTitle,
+    selectedPackage: 'Callback Request',
+    packageId: `ad-${platform}-saas-callback`,
+    packagePrice: 0,
+    amount: 0,
+    interestedPlan: buildInterestedPlan(dataToSave.needScope, pickedServices),
+    attribution: getAttributionData(),
+    failureReason: isFinalSubmit
+      ? `Callback requested via ${platform.toUpperCase()} Ad Landing Page`
+      : 'Left in form before submitting callback',
+    notes: {
+      lead_source: 'landing_page',
+      ad_platform: platform,
+      service_slug: serviceSlug,
+      need_scope: dataToSave.needScope,
+      selected_services: Array.isArray(pickedServices) ? pickedServices.join(', ') : '',
+      lead_stage: isFinalSubmit ? 'ad_callback_submitted' : 'abandoned_in_form',
+    },
+  });
+
+  const persistLead = async (
+    dataToSave,
+    pickedServices = selectedServices,
+    { isFinalSubmit = false, beacon = false } = {}
+  ) => {
+    if (!isFinalSubmit && !hasDraftContact(dataToSave.phone, dataToSave.email)) {
+      return { ok: false };
     }
 
-    const attribution = getAttributionData();
+    const snapshot = getDraftSnapshot(dataToSave, pickedServices);
+    if (!isFinalSubmit && snapshot === lastSavedSnapshotRef.current) {
+      return { ok: true, leadId: leadIdRef.current };
+    }
+
+    if (!leadIdRef.current) {
+      leadIdRef.current = getOrCreateSessionId(AD_SAAS_STORAGE_KEY, 'lead');
+    }
+
+    lastSavedSnapshotRef.current = snapshot;
+    const payload = buildDraftPayload(dataToSave, pickedServices, { isFinalSubmit });
+
+    if (beacon) {
+      if (!sendDraftBeacon('/api/lead-draft', payload)) {
+        lastSavedSnapshotRef.current = '';
+      }
+      return { ok: true };
+    }
+
     const res = await fetch('/api/lead-draft', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        leadId: leadIdRef.current,
-        name: cleanName,
-        phone: cleanPhone,
-        email: cleanEmail,
-        service: serviceTitle,
-        selectedPackage: 'Callback Request',
-        packageId: `ad-${platform}-callback`,
-        packagePrice: 0,
-        amount: 0,
-        attribution,
-        failureReason: isFinalSubmit
-          ? `Callback requested via ${platform.toUpperCase()} Ad Landing Page`
-          : 'Left in form before submitting callback',
-        notes: {
-          ad_platform: platform,
-          service_slug: serviceSlug,
-          lead_stage: isFinalSubmit ? 'ad_callback_submitted' : 'abandoned_in_form',
-        },
-      }),
+      body: JSON.stringify(payload),
     });
 
     if (res.ok) {
       const json = await res.json();
       if (json.leadId) {
         leadIdRef.current = json.leadId;
+        setSessionId(AD_SAAS_STORAGE_KEY, json.leadId);
+      }
+      if (!isFinalSubmit && !draftTrackedRef.current) {
+        draftTrackedRef.current = true;
+        trackEvent('ad_draft_lead_captured', {
+          form_name: `ad_${platform}_${serviceSlug}_callback`,
+          service_interest: serviceTitle,
+          need_scope: dataToSave.needScope,
+          selected_services: Array.isArray(pickedServices) ? pickedServices.join(', ') : '',
+        });
+        trackAdPlatformEvent(platform, 'DraftLeadCaptured', {
+          content_name: serviceTitle,
+          content_category: serviceSlug,
+          need_scope: dataToSave.needScope,
+        });
       }
       return { ok: true, leadId: json.leadId };
     }
+    lastSavedSnapshotRef.current = '';
     const errJson = await res.json().catch(() => ({}));
     return { ok: false, error: errJson.error || 'Could not save your request. Please try WhatsApp.' };
   };
 
+  useEffect(() => {
+    const flushOnExit = () => {
+      const { formData: fd, status: st, selectedServices: svcs } = latestStateRef.current;
+      if (st.loading || st.submitted) return;
+      persistLead(fd, svcs, { isFinalSubmit: false, beacon: true }).catch(() => {});
+    };
+    const onVisibility = () => {
+      if (document.visibilityState === 'hidden') flushOnExit();
+    };
+    window.addEventListener('pagehide', flushOnExit);
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => {
+      window.removeEventListener('pagehide', flushOnExit);
+      document.removeEventListener('visibilitychange', onVisibility);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (status.loading || status.submitted) return;
+    if (!hasDraftContact(formData.phone, formData.email)) return;
+
+    const timer = setTimeout(() => {
+      persistLead(formData, selectedServices, { isFinalSubmit: false }).catch(() => {});
+    }, 700);
+    return () => clearTimeout(timer);
+  }, [selectedServices, formData, status.loading, status.submitted]);
+
+  const handleFormFocus = () => {
+    if (!formStartedRef.current) {
+      formStartedRef.current = true;
+      trackAdPlatformEvent(platform, 'FormStarted', {
+        content_name: serviceTitle,
+        content_category: serviceSlug,
+      });
+    }
+  };
+
   const handleChange = (e) => {
     const { name, value } = e.target;
-    setFormData((prev) => ({ ...prev, [name]: value }));
+    const nextData = { ...formData, [name]: value };
+    setFormData(nextData);
+
+    if (name === 'name' || name === 'phone' || name === 'email' || name === 'needScope') {
+      if (debounceTimerRef.current) clearTimeout(debounceTimerRef.current);
+      debounceTimerRef.current = setTimeout(() => {
+        persistLead(nextData, selectedServices, { isFinalSubmit: false }).catch(() => {});
+      }, 1400);
+    }
+  };
+
+  const handleBlur = () => {
+    if (debounceTimerRef.current) clearTimeout(debounceTimerRef.current);
+    persistLead(formData, selectedServices, { isFinalSubmit: false }).catch(() => {});
   };
 
   const validateFormInputsResult = (data) => {
-    const { name, phone, email } = data;
-    if (!name) return { status: true, error: 'Name is required.' };
-    if (phone.length === 0 && email.length === 0) return { status: true, error: 'Contact phone or email is required' };
-    if (phone && phone.length < 6) return { status: true, error: 'Invalid phone number.' };
+    const cleanName = (data.name || '').trim();
+    const cleanPhone = (data.phone || '').trim();
+    const phoneDigits = cleanPhone.replace(/\D/g, '');
+    const cleanEmail = (data.email || '').trim();
+    const validEmail = cleanEmail.includes('@') && cleanEmail.includes('.');
+
+    if (!cleanName) return { status: true, error: 'Name is required.' };
+    if (!cleanPhone && !cleanEmail) return { status: true, error: 'Contact phone or email is required.' };
+    if (cleanPhone && phoneDigits.length < 7) {
+      return { status: true, error: 'Please enter a valid 7+ digit phone/WhatsApp number.' };
+    }
+    if (cleanEmail && !validEmail) return { status: true, error: 'Please enter a valid email address.' };
     return { status: false };
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (debounceTimerRef.current) clearTimeout(debounceTimerRef.current);
     setStatus({ loading: true, submitted: false, error: '' });
 
     const validationResult = validateFormInputsResult(formData);
@@ -2275,7 +2570,7 @@ function AdLeadForm({
     }
 
     try {
-      const result = await persistLead(formData, { isFinalSubmit: true });
+      const result = await persistLead(formData, selectedServices, { isFinalSubmit: true });
       if (!result.ok) {
         setStatus({
           loading: false,
@@ -2285,16 +2580,27 @@ function AdLeadForm({
         return;
       }
 
-      trackLeadSubmission({
+      clearSessionId(AD_SAAS_STORAGE_KEY);
+
+      trackEvent('lead_form_submitted', {
         form_name: `ad_${platform}_${serviceSlug}_callback`,
         form_location: `ad_lp_${platform}_${serviceSlug}`,
-        service_requested: serviceTitle,
-        amount: 0,
+        service_interest: serviceTitle,
+        need_scope: formData.needScope,
+        selected_services: selectedServices.join(', '),
       });
 
       trackAdPlatformEvent(platform, 'Lead', {
         content_name: serviceTitle,
         content_category: serviceSlug,
+        need_scope: formData.needScope,
+        selected_services: selectedServices.join(', '),
+      });
+
+      trackAdPlatformEvent(platform, 'Schedule', {
+        content_name: serviceTitle,
+        content_category: serviceSlug,
+        need_scope: formData.needScope,
       });
 
       setStatus({ loading: false, submitted: true, error: '' });
@@ -2311,8 +2617,30 @@ function AdLeadForm({
     `Hi Reddington Global, please call me back regarding ${serviceTitle} & Software Development.`
   )}`;
 
+  const hasName = (formData.name || '').trim().length > 1;
+  const hasContact = hasDraftContact(formData.phone, formData.email);
+  const completedSteps = 1 + (hasName ? 1 : 0) + (hasContact ? 1 : 0);
+  const formProgress = completedSteps === 1 ? 34 : completedSteps === 2 ? 68 : 100;
+  const progressCopy =
+    completedSteps === 1
+      ? 'Step 1 of 3 · Select & enter name'
+      : completedSteps === 2
+      ? 'Step 2 of 3 · Add phone / WhatsApp'
+      : 'Ready · Tap below for instant booking';
+
   return (
     <section className="ad-meta-form-card" id="callback-form" aria-label="Request a callback">
+      {!status.submitted && (
+        <>
+          <div className="ad-form-progress-track" aria-hidden="true">
+            <div className="ad-form-progress-fill" style={{ width: `${formProgress}%` }} />
+          </div>
+          <div className="ad-form-progress-meta">
+            <span>{progressCopy}</span>
+            <span>{formProgress}%</span>
+          </div>
+        </>
+      )}
       {status.submitted ? (
         <div className="ad-callback-success">
           <span className="ad-callback-success__stamp">
@@ -2358,10 +2686,61 @@ function AdLeadForm({
             </span>
           </div>
 
-          <form onSubmit={handleSubmit} className="ad-callback-form">
+          <form onSubmit={handleSubmit} onFocus={handleFormFocus} className="ad-callback-form">
             {status.error && (
               <div className="ad-form-alert" role="alert">
                 {status.error}
+              </div>
+            )}
+
+            <div className="ad-input-group">
+              <label htmlFor="ad-scope" className="ad-input-label">
+                What are you looking to build?
+              </label>
+              <div className="ad-input-box">
+                <span className="ad-input-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <polyline points="16 18 22 12 16 6" />
+                    <polyline points="8 6 2 12 8 18" />
+                  </svg>
+                </span>
+                <select
+                  id="ad-scope"
+                  name="needScope"
+                  value={formData.needScope}
+                  onChange={handleChange}
+                  onBlur={handleBlur}
+                  className="ad-meta-select"
+                >
+                  {LEAD_SCOPE_OPTIONS.map((opt) => (
+                    <option key={opt} value={opt}>
+                      {opt}
+                    </option>
+                  ))}
+                </select>
+                <span className="ad-select-chevron" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M6 9l6 6 6-6" />
+                  </svg>
+                </span>
+              </div>
+            </div>
+
+            {selectedServices.length > 0 && (
+              <div className="ad-selected-tags" aria-live="polite">
+                <span className="ad-selected-tags__label">Tagged ({selectedServices.length}):</span>
+                {selectedServices.map((tag) => (
+                  <button
+                    key={tag}
+                    type="button"
+                    className="ad-selected-tag-chip"
+                    onClick={() => onToggleService?.(tag)}
+                    title={`Remove ${tag}`}
+                  >
+                    <span>{tag}</span>
+                    <span aria-hidden="true">&times;</span>
+                  </button>
+                ))}
               </div>
             )}
 
@@ -2385,6 +2764,7 @@ function AdLeadForm({
                   placeholder="Enter your full name"
                   value={formData.name}
                   onChange={handleChange}
+                  onBlur={handleBlur}
                   className="ad-meta-input"
                 />
               </div>
@@ -2406,6 +2786,7 @@ function AdLeadForm({
                   placeholder="+91 98XXX XXXXX"
                   value={formData.phone}
                   onChange={handleChange}
+                  onBlur={handleBlur}
                   className="ad-meta-input"
                 />
               </div>
@@ -2430,6 +2811,7 @@ function AdLeadForm({
                   placeholder="you@company.com"
                   value={formData.email}
                   onChange={handleChange}
+                  onBlur={handleBlur}
                   className="ad-meta-input"
                 />
               </div>
@@ -2526,6 +2908,7 @@ function AdStickyBar({ closingCtaId = 'closing-cta' }) {
 export default function SoftwareDevMetaClient({ service }) {
   const platform = 'meta';
   const [activeFilter, setActiveFilter] = useState('all');
+  const [selectedServices, setSelectedServices] = useState([]);
   const [showAllMobile, setShowAllMobile] = useState(false);
   const [tickerIdx, setTickerIdx] = useState(0);
 
@@ -2542,23 +2925,42 @@ export default function SoftwareDevMetaClient({ service }) {
   useEffect(() => {
     initAttribution();
     if (service?.slug && service?.title) {
-      trackServiceView({
-        slug: service.slug,
-        title: service.title,
-        category: service.categoryName || service.title,
+      trackEvent('view_item', {
+        item_id: service.slug,
+        item_name: service.title,
+        item_category: service.categoryName || service.title,
         price: 0,
+        currency: 'INR',
       });
       trackAdPlatformEvent(platform, 'ViewContent', {
         content_name: service.title,
         content_ids: [service.slug],
+        content_type: 'service',
       });
     }
   }, [service]);
 
-  const filteredServices =
+  const toggleServiceInterest = (label) => {
+    setSelectedServices((prev) => {
+      const exists = prev.includes(label);
+      const next = exists ? prev.filter((item) => item !== label) : [...prev, label];
+      if (!exists) {
+        trackAdPlatformEvent(platform, 'ServiceInterestSelected', {
+          service_label: label,
+          content_category: service?.slug || 'saas-digital-solutions',
+        });
+      }
+      return next;
+    });
+  };
+
+  const filteredServices = (
     activeFilter === 'all'
       ? SERVICES_PROVIDED
-      : SERVICES_PROVIDED.filter((item) => item.category === activeFilter);
+      : SERVICES_PROVIDED.filter((item) => item.category === activeFilter)
+  )
+    .slice()
+    .sort((a, b) => a.label.length - b.label.length);
 
   const scrollPercent = Math.round(scrollRatio * 100);
 
@@ -2719,8 +3121,8 @@ export default function SoftwareDevMetaClient({ service }) {
                 src={TEMP_MEDIA.deskHero}
                 alt="SaaS analytics dashboard, mobile app wireframes, and full-stack developer workspace"
                 className="ad-blob-photo"
-                width="560"
-                height="420"
+                width="800"
+                height="600"
               />
             </div>
 
@@ -2857,6 +3259,9 @@ export default function SoftwareDevMetaClient({ service }) {
             <div className="ad-flow-grid__services ad-reveal">
               <span className="ad-services-kicker">What We Engineer</span>
               <h2 className="ad-services-heading">From AI agents to full-stack SaaS, built cleanly under one roof.</h2>
+              <p className="ad-services-sub">
+                Tap one or more capabilities below to tag them directly on your callback request:
+              </p>
 
               <div className="ad-filter-pills" role="tablist" aria-label="Filter software development services">
                 {SERVICE_FILTERS.map((tab) => (
@@ -2882,15 +3287,23 @@ export default function SoftwareDevMetaClient({ service }) {
               >
                 {filteredServices.map((item, idx) => {
                   const isMobileExtra = activeFilter === 'all' && idx >= 6;
+                  const isPicked = selectedServices.includes(item.label);
+                  const isSpanFull = filteredServices.length % 2 === 1 && idx === filteredServices.length - 1;
                   return (
-                    <div
+                    <button
                       key={item.label}
-                      className={`ad-service-capsule${isMobileExtra ? ' is-mobile-extra' : ''}`}
+                      type="button"
+                      aria-pressed={isPicked}
+                      onClick={() => toggleServiceInterest(item.label)}
+                      className={`ad-service-capsule${isPicked ? ' is-selected' : ''}${isSpanFull ? ' is-span-full' : ''}${isMobileExtra ? ' is-mobile-extra' : ''}`}
                       style={{ '--si': idx }}
                     >
                       <span className="ad-service-capsule__icon">{item.icon}</span>
                       <span className="ad-service-capsule__text">{item.label}</span>
-                    </div>
+                      <span className="ad-service-capsule__check" aria-hidden="true">
+                        {isPicked ? '✓' : '+'}
+                      </span>
+                    </button>
                   );
                 })}
               </div>
@@ -2914,6 +3327,8 @@ export default function SoftwareDevMetaClient({ service }) {
                 platform={platform}
                 serviceTitle={service.title}
                 serviceSlug={service.slug}
+                selectedServices={selectedServices}
+                onToggleService={toggleServiceInterest}
               />
             </div>
           </section>
