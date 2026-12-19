@@ -1,7 +1,6 @@
 import { notFound } from 'next/navigation';
 import { getServiceBySlug } from '../../../../lib/services-data';
 import SoftwareDevMetaClient from './SoftwareDevMetaClient';
-import SoftwareDevMetaClientV2 from './SoftwareDevMetaClientV2';
 
 export const metadata = {
   title: 'Custom SaaS, AI & Web Engineering — Request a Free Callback',
@@ -33,7 +32,7 @@ export default function SoftwareDevMetaAdsPage() {
   if (!service) notFound();
 
   return (
-    <SoftwareDevMetaClientV2
+    <SoftwareDevMetaClient
       service={{
         slug: service.slug,
         title: service.title,
