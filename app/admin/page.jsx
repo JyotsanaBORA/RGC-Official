@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { PAYMENT_STATUS, CALL_STATUS, paymentStatusInfo, callStatusInfo } from '../../lib/lead-status';
+import { PAYMENT_STATUS, CALL_STATUS, paymentStatusInfo, callStatusInfo, isCallbackRequest, leadStatusKey } from '../../lib/lead-status';
 import AdminHiringTab from './AdminHiringTab';
 import AdminLandingLeadsTab, { isLandingPageLead } from './AdminLandingLeadsTab';
 
@@ -860,7 +860,7 @@ export default function AdminPage() {
                         {/* Payment Status */}
                         <td
                           style={{ padding: '16px 18px', verticalAlign: 'top', maxWidth: '240px' }}
-                          title={`${paymentStatusInfo(order.status).meaning} ${paymentStatusInfo(order.status).action}`}
+                          title={`${paymentStatusInfo(leadStatusKey(order)).meaning} ${paymentStatusInfo(leadStatusKey(order)).action}`}
                         >
                           {isPaid ? (
                             <span
@@ -898,6 +898,26 @@ export default function AdminPage() {
                                   ⚠️ {order.failureReason}
                                 </div>
                               )}
+                            </div>
+                          ) : isCallbackRequest(order) ? (
+                            <div>
+                              <span
+                                style={{
+                                  display: 'inline-block',
+                                  padding: '4px 10px',
+                                  borderRadius: '999px',
+                                  fontSize: '11px',
+                                  fontWeight: '700',
+                                  textTransform: 'uppercase',
+                                  background: '#EFF6FF',
+                                  color: '#1D4ED8',
+                                }}
+                              >
+                                📞 Callback Requested
+                              </span>
+                              <div style={{ fontSize: '11px', color: '#1E40AF', marginTop: '4px', lineHeight: '1.35' }}>
+                                Ad landing page, no payment
+                              </div>
                             </div>
                           ) : order.status === 'abandoned' ? (
                             <div>

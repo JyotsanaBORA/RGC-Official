@@ -17,9 +17,9 @@ const AD_BOOKKEEPING_STORAGE_KEY = 'rg_ad_meta_bookkeeping_lead_id';
 const WHATSAPP_NUMBER = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || '919818224995';
 const PHONE_DISPLAY = '+91 98182 24995';
 const WORK_TOGETHER_VIDEO = '/assets/LandingPageContent/work-together.mp4';
-const FINANCE_PILLARS_IMAGE = '/assets/LandingPageContent/finance.gif';
-const FINANCE_PROCESS_GIF = '/assets/LandingPageContent/finance.gif';
-const FINANCE_COMPLIANCE_GIF = '/assets/LandingPageContent/finance1.gif';
+const FINANCE_PILLARS_IMAGE = '/assets/LandingPageContent/finance.webp';
+const FINANCE_PROCESS_GIF = '/assets/LandingPageContent/finance.webp';
+const FINANCE_COMPLIANCE_GIF = '/assets/LandingPageContent/finance1.webp';
 
 /* ── Crisp Vector Icons ── */
 function PhoneIcon({ size = 15, color = 'currentColor' }) {

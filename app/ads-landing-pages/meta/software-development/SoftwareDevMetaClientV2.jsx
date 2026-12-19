@@ -17,9 +17,9 @@ const AD_SAAS_STORAGE_KEY = 'rg_ad_meta_saas_lead_id';
 const WHATSAPP_NUMBER = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || '919818224995';
 const PHONE_DISPLAY = '+91 98182 24995';
 
-const SAAS_HERO_GIF = '/assets/LandingPageContent/saas-engineering.gif';
-const SAAS_PILLARS_GIF = '/assets/LandingPageContent/saas-pillars.gif';
-const SAAS_SPRINT_GIF = '/assets/LandingPageContent/saas-sprint.gif';
+const SAAS_HERO_GIF = '/assets/LandingPageContent/saas-engineering.webp';
+const SAAS_PILLARS_GIF = '/assets/LandingPageContent/saas-pillars.webp';
+const SAAS_SPRINT_GIF = '/assets/LandingPageContent/saas-sprint.webp';
 
 /* ── Crisp Vector Icons ── */
 function PhoneIcon({ size = 15, color = 'currentColor' }) {

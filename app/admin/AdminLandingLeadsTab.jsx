@@ -1,20 +1,9 @@
 'use client';
 
 import { useState, useMemo } from 'react';
-import { CALL_STATUS, callStatusInfo } from '../../lib/lead-status';
+import { CALL_STATUS, callStatusInfo, isLandingPageLead, isCallbackRequest as isSubmittedCallback } from '../../lib/lead-status';
 
-export function isLandingPageLead(order) {
-  if (!order) return false;
-  return (
-    order.notes?.lead_source === 'landing_page' ||
-    Boolean(order.notes?.ad_platform) ||
-    String(order.packageId || '').startsWith('ad-')
-  );
-}
-
-function isSubmittedCallback(order) {
-  return order?.notes?.lead_stage === 'ad_callback_submitted';
-}
+export { isLandingPageLead };
 
 export default function AdminLandingLeadsTab({
   orders = [],

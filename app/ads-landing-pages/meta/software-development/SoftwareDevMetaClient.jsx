@@ -32,7 +32,7 @@ const ENABLE_HERO_BG = true;
  */
 const TEMP_MEDIA = {
   heroBg: '/assets/img/ads/software-hero-backdrop-temp.jpg',
-  deskHero: '/assets/LandingPageContent/meta_landing_page_software_saas_hero.gif',
+  deskHero: '/assets/LandingPageContent/meta_landing_page_software_saas_hero.webp',
   holidayBg: '/assets/img/ads/holiday-offer-bg-temp.jpg',
 };
 
@@ -3121,8 +3121,8 @@ export default function SoftwareDevMetaClient({ service }) {
                 src={TEMP_MEDIA.deskHero}
                 alt="SaaS analytics dashboard, mobile app wireframes, and full-stack developer workspace"
                 className="ad-blob-photo"
-                width="1920"
-                height="1080"
+                width="800"
+                height="600"
               />
             </div>
 

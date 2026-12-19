@@ -20,9 +20,11 @@ export async function POST(req) {
     const service = body.service || 'Strategic Business Consultancy';
     const selectedPackage = body.selectedPackage || body.package || 'Consultation';
     const packageId = body.packageId || '';
-    const packagePrice = Number(body.packagePrice || 99);
+    // 0 is a real price (free ad callbacks), so only fall back to ₹99 when no price was sent
+    const hasValue = (v) => v !== undefined && v !== null && v !== '' && !Number.isNaN(Number(v));
+    const packagePrice = hasValue(body.packagePrice) ? Number(body.packagePrice) : 99;
     const interestedPlan = String(body.interestedPlan || body.notes?.interested_plan || '').slice(0, 120);
-    const amountInPaise = Number(body.amount || packagePrice * 100);
+    const amountInPaise = hasValue(body.amount) ? Number(body.amount) : packagePrice * 100;
     const amountInRupees = Math.round(amountInPaise / 100);
 
     const hasValidPhone = customerPhone.replace(/\D/g, '').length >= 7;
@@ -108,6 +110,15 @@ export async function POST(req) {
             success: true,
             leadId: existingById.orderId,
             message: 'Draft lead updated',
+          });
+        }
+        // Same visitor submitting the callback form again (double-click, re-submit): refresh their details, no duplicate lead
+        if (isAlreadySubmitted && body.notes?.lead_stage === 'ad_callback_submitted') {
+          await Order.updateOne({ _id: existingById._id, status: 'abandoned' }, { $set: updatePayload });
+          return NextResponse.json({
+            success: true,
+            leadId: existingById.orderId,
+            message: 'Callback request updated',
           });
         }
         if (!isAlreadySubmitted || body.notes?.lead_stage !== 'ad_callback_submitted') {
