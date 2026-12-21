@@ -1,5 +1,5 @@
 import { notFound } from 'next/navigation';
-import { getServiceBySlug } from '../../../../lib/services-data';
+import { getServiceBySlug } from '../../../../../lib/services-data';
 import SoftwareDevMetaClient from './SoftwareDevMetaClient';
 
 export const metadata = {
