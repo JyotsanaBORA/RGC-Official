@@ -67,7 +67,7 @@ export const metadata = {
   verification: {
     other: {
       // Meta Business Settings → Brand safety → Domains
-      'facebook-domain-verification': 'unmmsu6vkimx7f38mpp1ymmodnsc5a',
+      'facebook-domain-verification': '0294659b69mh31mhg96huuxjdmg175',
     },
   },
 };
