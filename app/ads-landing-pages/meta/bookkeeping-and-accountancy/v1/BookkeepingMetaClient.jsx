@@ -2,22 +2,22 @@
 
 import { useEffect, useState, useRef } from 'react';
 import Link from 'next/link';
-import { initAttribution, getAttributionData } from '../../../../lib/analytics/attribution';
+import { initAttribution, getAttributionData } from '../../../../../lib/analytics/attribution';
 import {
   trackContactClick,
   trackEvent,
   trackMetaEvent,
   trackMetaCustom,
-} from '../../../../lib/analytics/events';
+} from '../../../../../lib/analytics/events';
 import {
   hasDraftContact,
   getOrCreateSessionId,
   setSessionId,
   clearSessionId,
   sendDraftBeacon,
-} from '../../../../lib/draft-client';
+} from '../../../../../lib/draft-client';
 
-const AD_SAAS_STORAGE_KEY = 'rg_ad_meta_saas_lead_id';
+const AD_BOOKKEEPING_STORAGE_KEY = 'rg_ad_meta_bookkeeping_lead_id';
 
 const WHATSAPP_NUMBER = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || '919818224995';
 const PHONE_DISPLAY = '+91 98182 24995';
@@ -31,8 +31,8 @@ const ENABLE_HERO_BG = true;
  * Temporary designer-swappable media assets.
  */
 const TEMP_MEDIA = {
-  heroBg: '/assets/img/ads/software-hero-backdrop-temp.jpg',
-  deskHero: '/assets/LandingPageContent/meta_landing_page_software_saas_hero.webp',
+  heroBg: '/assets/img/ads/accounting-hero-backdrop-temp.jpg',
+  deskHero: '/assets/img/ads/bookkeeping-desk-temp.jpg',
   holidayBg: '/assets/img/ads/holiday-offer-bg-temp.jpg',
 };
 
@@ -53,10 +53,12 @@ function WhatsAppIcon({ size = 16, color = 'currentColor' }) {
   );
 }
 
-function BoltSpeedIcon({ size = 15 }) {
+function ChartBarIcon({ size = 15 }) {
   return (
     <svg viewBox="0 0 24 24" width={size} height={size} fill="none" aria-hidden="true">
-      <path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z" fill="#4F46E5" stroke="#0891B2" strokeWidth="1.4" strokeLinejoin="round" />
+      <rect x="3" y="12" width="4" height="8" rx="1" fill="#2563EB" />
+      <rect x="10" y="7" width="4" height="13" rx="1" fill="#0D9488" />
+      <rect x="17" y="3" width="4" height="17" rx="1" fill="#0C2340" />
     </svg>
   );
 }
@@ -175,7 +177,7 @@ function useScrollReveal() {
           }
         });
       },
-      { threshold: 0.08, rootMargin: '0px 0px -20px 0px' }
+      { threshold: 0.1, rootMargin: '0px 0px -24px 0px' }
     );
 
     nodes.forEach((n) => observer.observe(n));
@@ -272,27 +274,27 @@ function useStickyCtaVisibility(formId = 'callback-form', closingCtaId = 'closin
 
 const AD_LANDING_STYLES = `
 /* ═══════════════════════════════════════════════════════════════════════
-   Software Development & AI Solutions — Fluid Blueprint Canvas UI
-   Indigo / Deep Slate / Cyan-Teal palette, system architecture scribbles,
+   Bookkeeping & Accountancy — Seamless Fluid Ledger UI
+   Gold-free Navy / Cobalt / Emerald palette, generous horizontal padding,
    aligned scroll rail, modern Meta form, & compact mobile service chips.
    ═══════════════════════════════════════════════════════════════════════ */
 
 .ad-lp {
-  --ad-paper: #f6f9fe;
-  --ad-paper-line: rgba(15, 23, 42, 0.045);
-  --ad-paper-grid: rgba(79, 70, 229, 0.045);
+  --ad-paper: #f7f9fc;
+  --ad-paper-line: rgba(12, 35, 64, 0.045);
+  --ad-paper-margin: rgba(29, 78, 216, 0.1);
   --ad-surface: #ffffff;
-  --ad-ice: #eef2ff;
-  --ad-navy: #0b172a;
-  --ad-navy-mid: #172a4a;
-  --ad-indigo: #4f46e5;
-  --ad-indigo-deep: #4338ca;
-  --ad-indigo-soft: rgba(79, 70, 229, 0.11);
-  --ad-cyan: #0891b2;
-  --ad-cyan-soft: rgba(8, 145, 178, 0.12);
-  --ad-ink: #0f172a;
-  --ad-ink-secondary: #334155;
-  --ad-ink-muted: #5b6b82;
+  --ad-ice: #eef4ff;
+  --ad-navy: #0c2340;
+  --ad-navy-mid: #163a66;
+  --ad-cobalt: #2563eb;
+  --ad-cobalt-deep: #1d4ed8;
+  --ad-cobalt-soft: rgba(37, 99, 235, 0.11);
+  --ad-teal: #0d9488;
+  --ad-teal-soft: rgba(13, 148, 136, 0.12);
+  --ad-ink: #0f1e33;
+  --ad-ink-secondary: #394b63;
+  --ad-ink-muted: #5b6d85;
   --ad-whatsapp: #0f766e;
   --ad-whatsapp-soft: #ecfdf5;
   --ad-danger: #dc2626;
@@ -313,19 +315,35 @@ const AD_LANDING_STYLES = `
   overflow-x: hidden;
   padding-bottom: 78px;
 
-  /* Engineering Blueprint Graph Canvas + Soft Atmospheric Washes */
   background-color: var(--ad-paper);
   background-image:
-    radial-gradient(ellipse 90% 45% at 85% 6%, rgba(79, 70, 229, 0.075), transparent 65%),
-    radial-gradient(ellipse 80% 40% at 10% 38%, rgba(8, 145, 178, 0.075), transparent 65%),
+    radial-gradient(ellipse 90% 45% at 85% 6%, rgba(37, 99, 235, 0.07), transparent 65%),
+    radial-gradient(ellipse 80% 40% at 10% 38%, rgba(13, 148, 136, 0.07), transparent 65%),
     radial-gradient(ellipse 85% 42% at 85% 72%, rgba(20, 83, 45, 0.055), transparent 65%),
-    radial-gradient(ellipse 80% 38% at 15% 94%, rgba(79, 70, 229, 0.06), transparent 65%),
-    linear-gradient(to right, var(--ad-paper-grid) 1px, transparent 1px),
-    linear-gradient(to bottom, var(--ad-paper-line) 1px, transparent 1px);
-  background-size: 100% 100%, 100% 100%, 100% 100%, 100% 100%, 32px 32px, 32px 32px;
+    radial-gradient(ellipse 80% 38% at 15% 94%, rgba(37, 99, 235, 0.06), transparent 65%),
+    repeating-linear-gradient(
+      to bottom,
+      transparent 0px,
+      transparent 31px,
+      var(--ad-paper-line) 31px,
+      var(--ad-paper-line) 32px
+    );
 }
 
 @media (min-width: 1024px) {
+  .ad-lp::before {
+    content: "";
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    left: max(22px, calc(50% - 610px));
+    width: 6px;
+    border-left: 1.5px solid var(--ad-paper-margin);
+    border-right: 1px solid var(--ad-paper-margin);
+    pointer-events: none;
+    z-index: 0;
+  }
+
   .ad-lp {
     padding-bottom: 16px;
   }
@@ -337,7 +355,7 @@ const AD_LANDING_STYLES = `
   box-sizing: border-box;
 }
 
-/* Generous Horizontal Padding */
+/* Generous Horizontal Padding across all screen widths */
 .ad-container {
   position: relative;
   z-index: 2;
@@ -365,20 +383,48 @@ const AD_LANDING_STYLES = `
 @media (min-width: 1220px) {
   .ad-container {
     padding-left: 48px;
-    padding-right: 92px;
+    padding-right: 92px; /* breathing room for desktop scroll rail */
   }
 }
 
-/* ── Top Header (No Scroll Bar) ── */
+/* ── Ambient Accounting Glyphs ── */
+.ad-bg-glyphs {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 0;
+}
+
+.ad-glyph {
+  position: absolute;
+  font-family: var(--ad-font-display);
+  font-weight: 900;
+  color: rgba(12, 35, 64, 0.042);
+  user-select: none;
+  animation: adGlyphDrift 12s ease-in-out infinite;
+}
+
+.ad-glyph--1 { top: 15%; left: 5%; font-size: 60px; animation-delay: 0s; }
+.ad-glyph--2 { top: 38%; right: 8%; font-size: 72px; animation-delay: -3s; color: rgba(37, 99, 235, 0.055); }
+.ad-glyph--3 { top: 65%; left: 4%; font-size: 52px; animation-delay: -6s; color: rgba(13, 148, 136, 0.06); }
+.ad-glyph--4 { bottom: 12%; right: 10%; font-size: 56px; animation-delay: -9s; }
+
+@keyframes adGlyphDrift {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(-4deg); }
+  50% { transform: translate3d(8px, -16px, 0) rotate(6deg); }
+}
+
+/* ── Clean Top Header (No Scroll Bar) ── */
 .ad-topbar {
   position: sticky;
   top: 0;
   z-index: 45;
   height: 64px;
-  background: rgba(246, 249, 254, 0.92);
+  background: rgba(247, 249, 252, 0.92);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
-  border-bottom: 1px dashed rgba(11, 23, 42, 0.14);
+  border-bottom: 1px dashed rgba(12, 35, 64, 0.14);
 }
 
 .ad-topbar__inner {
@@ -423,7 +469,7 @@ const AD_LANDING_STYLES = `
   font-size: 9.5px;
   font-weight: 700;
   letter-spacing: 0.1em;
-  color: var(--ad-indigo);
+  color: var(--ad-cobalt);
   text-transform: uppercase;
 }
 
@@ -442,14 +488,14 @@ const AD_LANDING_STYLES = `
   font-size: 12px;
   font-weight: 700;
   text-decoration: none;
-  box-shadow: 0 3px 10px rgba(11, 23, 42, 0.08);
+  box-shadow: 0 3px 10px rgba(12, 35, 64, 0.08);
   transition: transform 200ms var(--ad-spring), box-shadow 200ms ease;
 }
 
 .ad-topbar__chip--call {
   background: #ffffff;
-  border: 1.5px solid rgba(79, 70, 229, 0.35);
-  color: var(--ad-indigo-deep);
+  border: 1.5px solid rgba(37, 99, 235, 0.35);
+  color: var(--ad-cobalt-deep);
 }
 
 .ad-topbar__chip--wa {
@@ -460,7 +506,7 @@ const AD_LANDING_STYLES = `
 
 .ad-topbar__chip:hover {
   transform: translateY(-2px);
-  box-shadow: 0 6px 14px rgba(11, 23, 42, 0.14);
+  box-shadow: 0 6px 14px rgba(12, 35, 64, 0.14);
 }
 
 .ad-topbar__cta {
@@ -474,12 +520,12 @@ const AD_LANDING_STYLES = `
   font-size: 12px;
   font-weight: 800;
   text-decoration: none;
-  box-shadow: 0 6px 16px -4px rgba(11, 23, 42, 0.3);
+  box-shadow: 0 6px 16px -4px rgba(12, 35, 64, 0.3);
   transition: background-color 180ms ease, transform 200ms var(--ad-spring);
 }
 
 .ad-topbar__cta:hover {
-  background: var(--ad-indigo-deep);
+  background: var(--ad-cobalt-deep);
   transform: translateY(-2px);
 }
 
@@ -495,7 +541,7 @@ const AD_LANDING_STYLES = `
   }
 }
 
-/* ── Desktop Fixed Kinetic Scroll-Linked Engineering Rail (Aligned 0%..100%) ── */
+/* ── Desktop Fixed Kinetic Scroll-Linked Ledger Rail (Aligned 0%..100%) ── */
 .ad-scroll-rail {
   display: none;
 }
@@ -513,8 +559,8 @@ const AD_LANDING_STYLES = `
     padding: 14px 10px;
     border-radius: 999px;
     background: rgba(255, 255, 255, 0.92);
-    border: 1px solid rgba(11, 23, 42, 0.12);
-    box-shadow: 0 12px 30px -12px rgba(11, 23, 42, 0.22);
+    border: 1px solid rgba(12, 35, 64, 0.12);
+    box-shadow: 0 12px 30px -12px rgba(12, 35, 64, 0.22);
     backdrop-filter: blur(10px);
     width: 56px;
   }
@@ -525,7 +571,7 @@ const AD_LANDING_STYLES = `
   width: 4px;
   height: 210px;
   border-radius: 999px;
-  background: rgba(11, 23, 42, 0.1);
+  background: rgba(12, 35, 64, 0.1);
   margin: 18px 0;
 }
 
@@ -535,7 +581,7 @@ const AD_LANDING_STYLES = `
   left: 0;
   right: 0;
   border-radius: 999px;
-  background: linear-gradient(180deg, var(--ad-indigo), var(--ad-cyan));
+  background: linear-gradient(180deg, var(--ad-cobalt), var(--ad-teal));
   transition: height 90ms linear;
 }
 
@@ -549,7 +595,7 @@ const AD_LANDING_STYLES = `
   background: var(--ad-navy);
   color: #ffffff;
   border: 2px solid #ffffff;
-  box-shadow: 0 6px 14px rgba(11, 23, 42, 0.3);
+  box-shadow: 0 6px 14px rgba(12, 35, 64, 0.3);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -565,7 +611,7 @@ const AD_LANDING_STYLES = `
   height: 24px;
   border-radius: 50%;
   background: #ffffff;
-  border: 1.5px solid rgba(11, 23, 42, 0.2);
+  border: 1.5px solid rgba(12, 35, 64, 0.2);
   color: var(--ad-ink-muted);
   display: flex;
   align-items: center;
@@ -576,7 +622,7 @@ const AD_LANDING_STYLES = `
 }
 
 .ad-rail-node.is-reached {
-  border-color: var(--ad-indigo);
+  border-color: var(--ad-cobalt);
   background: var(--ad-ice);
 }
 
@@ -588,7 +634,7 @@ const AD_LANDING_STYLES = `
   font-variant-numeric: tabular-nums;
 }
 
-/* ── Hero Section with Responsive Engineering Backdrop ── */
+/* ── Hero Section with Optional High-Opacity Blended Backdrop ── */
 .ad-hero-band {
   position: relative;
   padding: 28px 0 38px;
@@ -618,8 +664,8 @@ const AD_LANDING_STYLES = `
   inset: 0;
   pointer-events: none;
   background:
-    linear-gradient(to bottom, rgba(246, 249, 254, 0.08) 0%, rgba(246, 249, 254, 0.04) 74%, var(--ad-paper) 100%),
-    linear-gradient(90deg, rgba(246, 249, 254, 0.44) 0%, rgba(246, 249, 254, 0.24) 48%, rgba(246, 249, 254, 0.05) 100%);
+    linear-gradient(to bottom, rgba(247, 249, 252, 0.08) 0%, rgba(247, 249, 252, 0.04) 74%, var(--ad-paper) 100%),
+    linear-gradient(90deg, rgba(247, 249, 252, 0.42) 0%, rgba(247, 249, 252, 0.22) 48%, rgba(247, 249, 252, 0.05) 100%);
 }
 
 @media (max-width: 899px) {
@@ -633,13 +679,111 @@ const AD_LANDING_STYLES = `
   .ad-hero-scrim {
     background: linear-gradient(
       to bottom,
-      rgba(246, 249, 254, 0.36) 0%,
-      rgba(246, 249, 254, 0.08) 65%,
+      rgba(247, 249, 252, 0.36) 0%,
+      rgba(247, 249, 252, 0.08) 65%,
       var(--ad-paper) 100%
     );
   }
 }
 
+/* ── Scribble Backdrop Zone (Full-Bleed Behind Lower UI starting at Services) ── */
+.ad-scribble-zone {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+}
+
+.ad-scribble-backdrop {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  overflow: hidden;
+}
+
+.ad-ledger-cols {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: 6%;
+  width: 190px;
+  border-left: 1.5px dashed rgba(29, 78, 216, 0.14);
+  border-right: 1.5px dashed rgba(29, 78, 216, 0.14);
+}
+
+.ad-ledger-cols::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  border-left: 1.5px dashed rgba(13, 148, 136, 0.14);
+}
+
+.ad-note-sketch {
+  position: absolute;
+  font-family: "Segoe Script", "Bradley Hand", "Apple Chancery", cursive;
+  color: rgba(12, 35, 64, 0.22);
+  user-select: none;
+}
+
+.ad-note-sketch--blue {
+  color: rgba(29, 78, 216, 0.24);
+}
+
+.ad-note-sketch--teal {
+  color: rgba(13, 148, 136, 0.24);
+}
+
+.ad-note-sketch--taccount { top: 14px; left: 2%; width: 250px; transform: rotate(-3deg); }
+.ad-note-sketch--gst { top: 24px; right: 2%; width: 240px; transform: rotate(2.5deg); }
+.ad-note-sketch--trial { top: 24%; left: 3%; width: 250px; transform: rotate(1.8deg); }
+.ad-note-sketch--sum { top: 34%; right: 3%; width: 260px; transform: rotate(-2deg); }
+.ad-note-sketch--tds { top: 49%; left: 2%; width: 230px; transform: rotate(-2.4deg); }
+.ad-note-sketch--deprec { top: 53%; right: 4%; width: 230px; transform: rotate(2.2deg); }
+.ad-note-sketch--cashflow { bottom: 24%; left: 3%; width: 250px; transform: rotate(-1.6deg); }
+.ad-note-sketch--ratios { bottom: 22%; right: 3%; width: 230px; transform: rotate(2.4deg); }
+.ad-note-sketch--payroll { bottom: 4%; left: 6%; width: 235px; transform: rotate(-2deg); }
+.ad-note-sketch--tally { bottom: 3%; right: 8%; width: 215px; transform: rotate(1.8deg); }
+
+@media (max-width: 767px) {
+  .ad-ledger-cols {
+    width: 105px;
+    right: 3%;
+  }
+  .ad-note-sketch--trial,
+  .ad-note-sketch--deprec,
+  .ad-note-sketch--ratios,
+  .ad-note-sketch--payroll {
+    display: none;
+  }
+  .ad-note-sketch--taccount { width: 195px; top: 8px; left: 2%; }
+  .ad-note-sketch--gst { width: 190px; top: 18%; right: 2%; }
+  .ad-note-sketch--sum { width: 205px; top: 40%; left: 2%; }
+  .ad-note-sketch--tds { width: 190px; top: 60%; right: 2%; left: auto; }
+  .ad-note-sketch--cashflow { width: 200px; bottom: 14%; left: 3%; }
+  .ad-note-sketch--tally { width: 180px; bottom: 2%; right: 3%; }
+}
+
+.ad-canvas-flow {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  gap: 44px;
+  padding-top: 14px;
+  padding-bottom: 44px;
+}
+
+@media (min-width: 900px) {
+  .ad-canvas-flow {
+    gap: 64px;
+    padding-top: 18px;
+    padding-bottom: 56px;
+  }
+}
+
+/* ── Part 1: Open Asymmetric Hero ── */
 .ad-hero-flow {
   position: relative;
   z-index: 2;
@@ -670,20 +814,20 @@ const AD_LANDING_STYLES = `
   letter-spacing: 0.08em;
   text-transform: uppercase;
   margin-bottom: 14px;
-  box-shadow: 0 6px 16px -6px rgba(11, 23, 42, 0.32);
+  box-shadow: 0 6px 16px -6px rgba(12, 35, 64, 0.32);
 }
 
 .ad-hook-pill__dot {
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: #22d3ee;
-  animation: adPulseCyan 2s ease-in-out infinite;
+  background: #38bdf8;
+  animation: adPulseSky 2s ease-in-out infinite;
 }
 
-@keyframes adPulseCyan {
-  0%, 100% { box-shadow: 0 0 0 0 rgba(34, 211, 238, 0.65); }
-  50% { box-shadow: 0 0 0 6px rgba(34, 211, 238, 0); }
+@keyframes adPulseSky {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.65); }
+  50% { box-shadow: 0 0 0 6px rgba(56, 189, 248, 0); }
 }
 
 .ad-hook-title {
@@ -700,7 +844,7 @@ const AD_LANDING_STYLES = `
 .ad-hook-title__accent {
   position: relative;
   display: inline-block;
-  color: var(--ad-indigo-deep);
+  color: var(--ad-cobalt-deep);
 }
 
 .ad-hook-title__accent::after {
@@ -711,7 +855,7 @@ const AD_LANDING_STYLES = `
   bottom: 2px;
   height: 6px;
   border-radius: 999px;
-  background: rgba(79, 70, 229, 0.22);
+  background: rgba(37, 99, 235, 0.22);
   transform: scaleX(0);
   transform-origin: left center;
   animation: adUnderlineDraw 700ms var(--ad-ease) 260ms forwards;
@@ -741,47 +885,49 @@ const AD_LANDING_STYLES = `
   font-weight: 800;
 }
 
-/* Smooth 250ms Live System Telemetry Pill */
-.ad-status-pill {
-  max-width: 420px;
+/* Smooth Non-Snappy Live Ledger Meter */
+.ad-balance-meter {
+  max-width: 410px;
   padding: 11px 14px;
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.97);
-  border: 1px solid rgba(11, 23, 42, 0.14);
-  box-shadow: 0 16px 34px -12px rgba(11, 23, 42, 0.24), 0 2px 8px rgba(11, 23, 42, 0.06);
+  border: 1px solid rgba(12, 35, 64, 0.14);
+  box-shadow: 0 16px 34px -12px rgba(12, 35, 64, 0.24), 0 2px 8px rgba(12, 35, 64, 0.06);
   display: flex;
   align-items: center;
   gap: 12px;
   backdrop-filter: blur(8px);
 }
 
-.ad-status-pill__icon {
+.ad-balance-meter__scale {
   flex-shrink: 0;
   width: 34px;
   height: 34px;
   border-radius: 50%;
-  background: var(--ad-cyan-soft);
-  color: var(--ad-cyan);
+  background: var(--ad-teal-soft);
+  color: var(--ad-teal);
   display: inline-flex;
   align-items: center;
   justify-content: center;
 }
 
-.ad-status-pill__pulse {
-  animation: adNodePulse 2.4s ease-in-out infinite;
+.ad-balance-meter__beam {
+  transform-origin: 12px 7px;
+  animation: adScaleLevel 4.4s var(--ad-ease) infinite;
 }
 
-@keyframes adNodePulse {
-  0%, 100% { transform: scale(1); }
-  50% { transform: scale(1.12); }
+@keyframes adScaleLevel {
+  0%, 100% { transform: rotate(-6deg); }
+  35%, 65% { transform: rotate(0deg); }
+  85% { transform: rotate(4deg); }
 }
 
-.ad-status-pill__text {
+.ad-balance-meter__text {
   min-width: 0;
   flex: 1;
 }
 
-.ad-status-pill__label {
+.ad-balance-meter__label {
   display: block;
   font-size: 10px;
   font-weight: 800;
@@ -790,7 +936,7 @@ const AD_LANDING_STYLES = `
   color: var(--ad-ink-muted);
 }
 
-.ad-status-pill__value {
+.ad-balance-meter__status {
   display: block;
   font-family: var(--ad-font-display);
   font-size: 13px;
@@ -803,10 +949,17 @@ const AD_LANDING_STYLES = `
 }
 
 @keyframes adTickerFadeSlide {
-  from { opacity: 0; transform: translateY(6px); }
-  to { opacity: 1; transform: translateY(0); }
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
+/* Standout Interactive Scroll Cue */
 .ad-scroll-cue {
   display: inline-flex;
   align-items: center;
@@ -815,19 +968,19 @@ const AD_LANDING_STYLES = `
   padding: 7px 16px 7px 8px;
   border-radius: 999px;
   background: #ffffff;
-  border: 1.5px solid rgba(79, 70, 229, 0.34);
-  color: var(--ad-indigo-deep);
+  border: 1.5px solid rgba(37, 99, 235, 0.34);
+  color: var(--ad-cobalt-deep);
   font-family: var(--ad-font-display);
   font-size: 12.5px;
   font-weight: 800;
   text-decoration: none;
-  box-shadow: 0 8px 20px -10px rgba(79, 70, 229, 0.32);
+  box-shadow: 0 8px 20px -10px rgba(37, 99, 235, 0.32);
   transition: opacity 300ms ease, transform 240ms var(--ad-spring), box-shadow 200ms ease;
 }
 
 .ad-scroll-cue:hover {
   transform: translateY(-2px);
-  box-shadow: 0 12px 24px -10px rgba(79, 70, 229, 0.42);
+  box-shadow: 0 12px 24px -10px rgba(37, 99, 235, 0.42);
 }
 
 .ad-scroll-cue.is-dimmed {
@@ -838,7 +991,7 @@ const AD_LANDING_STYLES = `
   width: 28px;
   height: 28px;
   border-radius: 50%;
-  background: var(--ad-indigo-deep);
+  background: var(--ad-cobalt-deep);
   color: #ffffff;
   display: inline-flex;
   align-items: center;
@@ -851,20 +1004,20 @@ const AD_LANDING_STYLES = `
   50% { transform: translateY(3px); }
 }
 
-/* SaaS Showcase Frame + Orbiting Chips + Rotating Stamp */
+/* Organic Morphing Desk Photo + Orbiting Chips + Rotating Stamp */
 .ad-blob-stage {
   position: relative;
-  max-width: 520px;
+  max-width: 440px;
   margin: 0 auto;
-  padding: 18px 12px 28px;
+  padding: 14px 10px 26px;
 }
 
 .ad-blob-backdrop {
   position: absolute;
-  inset: 10px 4px 18px 20px;
-  border-radius: 28px;
-  background: linear-gradient(135deg, rgba(79, 70, 229, 0.14), rgba(8, 145, 178, 0.14));
-  border: 1px solid rgba(79, 70, 229, 0.12);
+  inset: 8px 6px 20px 18px;
+  border-radius: 56% 44% 38% 62% / 44% 58% 42% 56%;
+  background: linear-gradient(135deg, rgba(37, 99, 235, 0.18), rgba(13, 148, 136, 0.18));
+  animation: adBlobMorph 9s ease-in-out infinite reverse;
   z-index: 0;
 }
 
@@ -873,26 +1026,27 @@ const AD_LANDING_STYLES = `
   z-index: 1;
   overflow: hidden;
   aspect-ratio: 4 / 3;
-  border-radius: 22px;
-  background: #ffffff;
-  border: 1px solid rgba(11, 23, 42, 0.1);
-  box-shadow:
-    0 24px 50px -16px rgba(11, 23, 42, 0.22),
-    0 0 0 4px rgba(255, 255, 255, 0.92);
+  border-radius: 44% 56% 60% 40% / 50% 38% 62% 50%;
+  border: 4px solid #ffffff;
+  box-shadow: 0 22px 46px -14px rgba(12, 35, 64, 0.25);
+  animation: adBlobMorph 9s ease-in-out infinite;
+}
+
+@keyframes adBlobMorph {
+  0%, 100% { border-radius: 44% 56% 60% 40% / 50% 38% 62% 50%; }
+  50% { border-radius: 56% 44% 42% 58% / 40% 56% 44% 60%; }
 }
 
 .ad-blob-photo {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: 90% 50%;
   display: block;
   transition: transform 600ms var(--ad-ease);
 }
 
 .ad-blob-stage:hover .ad-blob-photo {
-  transform: scale(1.02);
-  transform-origin: 65% 50%;
+  transform: scale(1.04);
 }
 
 .ad-orbit-chip {
@@ -901,8 +1055,8 @@ const AD_LANDING_STYLES = `
   padding: 8px 14px;
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.97);
-  border: 1px solid rgba(11, 23, 42, 0.12);
-  box-shadow: 0 12px 26px -8px rgba(11, 23, 42, 0.22);
+  border: 1px solid rgba(12, 35, 64, 0.12);
+  box-shadow: 0 12px 26px -8px rgba(12, 35, 64, 0.22);
   font-family: var(--ad-font-display);
   font-size: 12px;
   font-weight: 800;
@@ -933,7 +1087,7 @@ const AD_LANDING_STYLES = `
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: #10b981;
+  background: var(--ad-teal);
 }
 
 .ad-stamp-badge {
@@ -947,7 +1101,7 @@ const AD_LANDING_STYLES = `
   background: var(--ad-navy);
   color: #ffffff;
   border: 3px solid #ffffff;
-  box-shadow: 0 12px 28px rgba(11, 23, 42, 0.26);
+  box-shadow: 0 12px 28px rgba(12, 35, 64, 0.26);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -976,7 +1130,7 @@ const AD_LANDING_STYLES = `
   font-family: var(--ad-font-display);
   font-size: 10.5px;
   font-weight: 900;
-  color: #67e8f9;
+  color: #7dd3fc;
 }
 
 .ad-stamp-badge__core small {
@@ -985,104 +1139,7 @@ const AD_LANDING_STYLES = `
   color: rgba(255, 255, 255, 0.85);
 }
 
-/* ── Blueprint Scribble Backdrop Zone (Full-Bleed Behind Lower UI) ── */
-.ad-scribble-zone {
-  position: relative;
-  width: 100%;
-  overflow: hidden;
-}
-
-.ad-scribble-backdrop {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  z-index: 1;
-  overflow: hidden;
-}
-
-.ad-arch-lanes {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  right: 6%;
-  width: 190px;
-  border-left: 1.5px dashed rgba(79, 70, 229, 0.14);
-  border-right: 1.5px dashed rgba(79, 70, 229, 0.14);
-}
-
-.ad-arch-lanes::after {
-  content: "";
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 50%;
-  border-left: 1.5px dashed rgba(8, 145, 178, 0.14);
-}
-
-.ad-note-sketch {
-  position: absolute;
-  font-family: "Segoe Script", "Bradley Hand", "Apple Chancery", cursive;
-  color: rgba(11, 23, 42, 0.22);
-  user-select: none;
-}
-
-.ad-note-sketch--indigo {
-  color: rgba(79, 70, 229, 0.24);
-}
-
-.ad-note-sketch--cyan {
-  color: rgba(8, 145, 178, 0.24);
-}
-
-.ad-note-sketch--arch { top: 14px; left: 2%; width: 255px; transform: rotate(-2.5deg); }
-.ad-note-sketch--rag { top: 24px; right: 2%; width: 245px; transform: rotate(2.2deg); }
-.ad-note-sketch--schema { top: 24%; left: 3%; width: 245px; transform: rotate(1.8deg); }
-.ad-note-sketch--api { top: 34%; right: 3%; width: 250px; transform: rotate(-2deg); }
-.ad-note-sketch--sprint { top: 49%; left: 2%; width: 235px; transform: rotate(-2.2deg); }
-.ad-note-sketch--cicd { top: 53%; right: 4%; width: 235px; transform: rotate(2deg); }
-.ad-note-sketch--webhook { bottom: 24%; left: 3%; width: 255px; transform: rotate(-1.6deg); }
-.ad-note-sketch--sla { bottom: 22%; right: 3%; width: 230px; transform: rotate(2.2deg); }
-.ad-note-sketch--stack { bottom: 4%; left: 6%; width: 240px; transform: rotate(-1.8deg); }
-.ad-note-sketch--velocity { bottom: 3%; right: 8%; width: 220px; transform: rotate(1.8deg); }
-
-@media (max-width: 767px) {
-  .ad-arch-lanes {
-    width: 105px;
-    right: 3%;
-  }
-  .ad-note-sketch--schema,
-  .ad-note-sketch--cicd,
-  .ad-note-sketch--sla,
-  .ad-note-sketch--stack {
-    display: none;
-  }
-  .ad-note-sketch--arch { width: 195px; top: 8px; left: 2%; }
-  .ad-note-sketch--rag { width: 195px; top: 18%; right: 2%; }
-  .ad-note-sketch--api { width: 205px; top: 40%; left: 2%; }
-  .ad-note-sketch--sprint { width: 190px; top: 60%; right: 2%; left: auto; }
-  .ad-note-sketch--webhook { width: 205px; bottom: 14%; left: 3%; }
-  .ad-note-sketch--velocity { width: 185px; bottom: 2%; right: 3%; }
-}
-
-.ad-canvas-flow {
-  position: relative;
-  z-index: 3;
-  display: flex;
-  flex-direction: column;
-  gap: 44px;
-  padding-top: 14px;
-  padding-bottom: 44px;
-}
-
-@media (min-width: 900px) {
-  .ad-canvas-flow {
-    gap: 64px;
-    padding-top: 18px;
-    padding-bottom: 56px;
-  }
-}
-
-/* ── Part 2: Flowing Services Constellation + Modern Meta Form ── */
+/* ── Part 2: Seamless Services Constellation + Modern Meta Lead Form ── */
 .ad-flow-grid {
   display: grid;
   grid-template-columns: 1fr;
@@ -1097,12 +1154,21 @@ const AD_LANDING_STYLES = `
   }
 }
 
-.ad-flow-grid__form { order: 1; }
-.ad-flow-grid__services { order: 2; }
+.ad-flow-grid__form {
+  order: 1;
+}
+
+.ad-flow-grid__services {
+  order: 2;
+}
 
 @media (min-width: 920px) {
-  .ad-flow-grid__services { order: 1; }
-  .ad-flow-grid__form { order: 2; }
+  .ad-flow-grid__services {
+    order: 1;
+  }
+  .ad-flow-grid__form {
+    order: 2;
+  }
 }
 
 .ad-services-kicker {
@@ -1114,7 +1180,7 @@ const AD_LANDING_STYLES = `
   font-weight: 800;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: var(--ad-indigo-deep);
+  color: var(--ad-cobalt-deep);
   margin-bottom: 6px;
 }
 
@@ -1125,7 +1191,7 @@ const AD_LANDING_STYLES = `
   line-height: 1.15;
   color: var(--ad-navy);
   margin: 0 0 8px;
-  text-shadow: 0 2px 14px rgba(246, 249, 254, 0.96);
+  text-shadow: 0 2px 14px rgba(247, 249, 252, 0.96);
 }
 
 .ad-services-sub {
@@ -1145,20 +1211,20 @@ const AD_LANDING_STYLES = `
 .ad-filter-pill {
   padding: 7px 14px;
   border-radius: 999px;
-  border: 1.5px solid rgba(11, 23, 42, 0.16);
+  border: 1.5px solid rgba(12, 35, 64, 0.16);
   background: #ffffff;
   color: var(--ad-ink-secondary);
   font-family: var(--ad-font-display);
   font-size: 12px;
   font-weight: 700;
   cursor: pointer;
-  box-shadow: 0 2px 8px rgba(11, 23, 42, 0.05);
+  box-shadow: 0 2px 8px rgba(12, 35, 64, 0.05);
   transition: all 200ms var(--ad-spring);
 }
 
 .ad-filter-pill:hover {
-  border-color: var(--ad-indigo);
-  color: var(--ad-indigo-deep);
+  border-color: var(--ad-cobalt);
+  color: var(--ad-cobalt-deep);
   transform: translateY(-1px);
 }
 
@@ -1166,7 +1232,7 @@ const AD_LANDING_STYLES = `
   background: var(--ad-navy);
   border-color: var(--ad-navy);
   color: #ffffff;
-  box-shadow: 0 6px 16px -6px rgba(11, 23, 42, 0.35);
+  box-shadow: 0 6px 16px -6px rgba(12, 35, 64, 0.35);
 }
 
 .ad-pill-cloud {
@@ -1191,8 +1257,8 @@ const AD_LANDING_STYLES = `
   padding: 8px 11px 8px 8px;
   border-radius: 14px;
   background: rgba(255, 255, 255, 0.96);
-  border: 1.5px solid rgba(11, 23, 42, 0.11);
-  box-shadow: 0 8px 18px -12px rgba(11, 23, 42, 0.18);
+  border: 1.5px solid rgba(12, 35, 64, 0.11);
+  box-shadow: 0 8px 18px -12px rgba(12, 35, 64, 0.18);
   text-align: left;
   font-family: inherit;
   cursor: pointer;
@@ -1215,14 +1281,14 @@ const AD_LANDING_STYLES = `
 .ad-service-capsule:hover {
   transform: translateY(-2px);
   background: #ffffff;
-  border-color: var(--ad-indigo);
-  box-shadow: 0 12px 22px -12px rgba(79, 70, 229, 0.25);
+  border-color: var(--ad-cobalt);
+  box-shadow: 0 12px 22px -12px rgba(37, 99, 235, 0.25);
 }
 
 .ad-service-capsule.is-selected {
-  background: #eef2ff;
-  border-color: var(--ad-indigo);
-  box-shadow: 0 0 0 2.5px rgba(79, 70, 229, 0.14), 0 10px 20px -12px rgba(79, 70, 229, 0.28);
+  background: #eff6ff;
+  border-color: var(--ad-cobalt);
+  box-shadow: 0 0 0 2.5px rgba(37, 99, 235, 0.14), 0 10px 20px -12px rgba(37, 99, 235, 0.28);
 }
 
 .ad-service-capsule__icon {
@@ -1240,7 +1306,7 @@ const AD_LANDING_STYLES = `
 
 .ad-service-capsule:hover .ad-service-capsule__icon,
 .ad-service-capsule.is-selected .ad-service-capsule__icon {
-  background: var(--ad-indigo);
+  background: var(--ad-cobalt);
   transform: scale(1.06);
 }
 
@@ -1254,7 +1320,7 @@ const AD_LANDING_STYLES = `
 }
 
 .ad-service-capsule.is-selected .ad-service-capsule__text {
-  color: var(--ad-indigo-deep);
+  color: var(--ad-cobalt-deep);
 }
 
 .ad-service-capsule__check {
@@ -1268,19 +1334,20 @@ const AD_LANDING_STYLES = `
   font-size: 12px;
   font-weight: 800;
   line-height: 1;
-  border: 1.5px solid rgba(11, 23, 42, 0.16);
+  border: 1.5px solid rgba(12, 35, 64, 0.16);
   background: #f8fafc;
   color: var(--ad-ink-muted);
   transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease, transform 200ms var(--ad-spring);
 }
 
 .ad-service-capsule.is-selected .ad-service-capsule__check {
-  background: var(--ad-indigo);
-  border-color: var(--ad-indigo);
+  background: var(--ad-cobalt);
+  border-color: var(--ad-cobalt);
   color: #ffffff;
   transform: scale(1.06);
 }
 
+/* Mobile-only "Show More Services" compact toggle */
 @media (max-width: 767px) {
   .ad-service-capsule.is-mobile-extra {
     display: none;
@@ -1298,8 +1365,8 @@ const AD_LANDING_STYLES = `
   padding: 8px 14px;
   border-radius: 999px;
   background: var(--ad-ice);
-  border: 1.5px solid rgba(79, 70, 229, 0.3);
-  color: var(--ad-indigo-deep);
+  border: 1.5px solid rgba(37, 99, 235, 0.3);
+  color: var(--ad-cobalt-deep);
   font-family: var(--ad-font-display);
   font-size: 12.5px;
   font-weight: 800;
@@ -1320,7 +1387,7 @@ const AD_LANDING_STYLES = `
   border: 1px solid #d5e0ee;
   border-radius: 18px;
   padding: 24px 20px 22px;
-  box-shadow: 0 20px 44px -16px rgba(11, 23, 42, 0.16), 0 2px 6px rgba(11, 23, 42, 0.04);
+  box-shadow: 0 20px 44px -16px rgba(12, 35, 64, 0.16), 0 2px 6px rgba(12, 35, 64, 0.04);
 }
 
 @media (min-width: 640px) {
@@ -1335,14 +1402,14 @@ const AD_LANDING_STYLES = `
   left: 0;
   right: 0;
   height: 4px;
-  background: #eef2ff;
+  background: #eff6ff;
   overflow: hidden;
 }
 
 .ad-form-progress-fill {
   height: 100%;
   border-radius: 0 999px 999px 0;
-  background: linear-gradient(90deg, var(--ad-indigo), var(--ad-cyan));
+  background: linear-gradient(90deg, var(--ad-cobalt), var(--ad-teal));
   transition: width 360ms var(--ad-spring);
 }
 
@@ -1352,7 +1419,7 @@ const AD_LANDING_STYLES = `
   justify-content: space-between;
   font-size: 11px;
   font-weight: 700;
-  color: var(--ad-cyan);
+  color: var(--ad-cobalt);
   margin-bottom: 10px;
   letter-spacing: 0.02em;
 }
@@ -1386,8 +1453,8 @@ const AD_LANDING_STYLES = `
   flex-shrink: 0;
   padding: 5px 10px;
   border-radius: 999px;
-  background: var(--ad-cyan-soft);
-  color: var(--ad-cyan);
+  background: var(--ad-teal-soft);
+  color: var(--ad-teal);
   font-size: 11px;
   font-weight: 800;
   display: inline-flex;
@@ -1399,13 +1466,13 @@ const AD_LANDING_STYLES = `
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: var(--ad-cyan);
-  animation: adPulseCyanDot 2s ease-in-out infinite;
+  background: var(--ad-teal);
+  animation: adPulseTeal 2s ease-in-out infinite;
 }
 
-@keyframes adPulseCyanDot {
-  0%, 100% { box-shadow: 0 0 0 0 rgba(8, 145, 178, 0.55); }
-  50% { box-shadow: 0 0 0 5px rgba(8, 145, 178, 0); }
+@keyframes adPulseTeal {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(13, 148, 136, 0.55); }
+  50% { box-shadow: 0 0 0 5px rgba(13, 148, 136, 0); }
 }
 
 .ad-callback-form {
@@ -1421,11 +1488,11 @@ const AD_LANDING_STYLES = `
   gap: 6px;
   padding: 10px 12px;
   border-radius: 12px;
-  background: #eef2ff;
-  border: 1px solid #c7d2fe;
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
   font-size: 12px;
   font-weight: 700;
-  color: var(--ad-indigo-deep);
+  color: var(--ad-cobalt-deep);
 }
 
 .ad-selected-tags__label {
@@ -1439,7 +1506,7 @@ const AD_LANDING_STYLES = `
   padding: 3px 9px;
   border-radius: 999px;
   background: #ffffff;
-  border: 1px solid rgba(79, 70, 229, 0.28);
+  border: 1px solid rgba(37, 99, 235, 0.28);
   color: var(--ad-navy);
   font-family: inherit;
   font-size: 11.5px;
@@ -1466,6 +1533,44 @@ const AD_LANDING_STYLES = `
   color: var(--ad-ink-secondary);
 }
 
+.ad-scope-chips {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.ad-scope-chip {
+  height: 100%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 9px 10px;
+  border-radius: 10px;
+  border: 1.5px solid #cbd5e1;
+  background: #f8fafc;
+  color: var(--ad-ink-secondary);
+  font-family: var(--ad-font-display);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  text-align: center;
+  transition: transform 180ms var(--ad-spring), border-color 160ms ease, background 180ms ease, color 160ms ease, box-shadow 180ms ease;
+}
+
+.ad-scope-chip:hover {
+  border-color: var(--ad-cobalt);
+  color: var(--ad-cobalt-deep);
+  transform: translateY(-1px);
+}
+
+.ad-scope-chip.is-active {
+  background: linear-gradient(135deg, var(--ad-navy) 0%, var(--ad-cobalt-deep) 100%);
+  border-color: var(--ad-cobalt-deep);
+  color: #ffffff;
+  box-shadow: 0 8px 16px -8px rgba(29, 78, 216, 0.45);
+  transform: scale(1.01);
+}
+
 .ad-input-box {
   position: relative;
   display: flex;
@@ -1480,8 +1585,7 @@ const AD_LANDING_STYLES = `
   display: inline-flex;
 }
 
-.ad-meta-input,
-.ad-meta-select {
+.ad-meta-input {
   width: 100%;
   height: 46px;
   padding: 0 14px 0 40px;
@@ -1495,31 +1599,15 @@ const AD_LANDING_STYLES = `
   transition: border-color 180ms ease, box-shadow 180ms ease, background-color 180ms ease;
 }
 
-.ad-meta-select {
-  appearance: none;
-  -webkit-appearance: none;
-  padding-right: 36px;
-  cursor: pointer;
-}
-
-.ad-select-chevron {
-  position: absolute;
-  right: 13px;
-  color: #6b7f99;
-  pointer-events: none;
-  display: inline-flex;
-}
-
 .ad-meta-input::placeholder {
   color: #8f9fb5;
 }
 
-.ad-meta-input:focus,
-.ad-meta-select:focus {
+.ad-meta-input:focus {
   outline: none;
   background: #ffffff;
-  border-color: var(--ad-indigo);
-  box-shadow: 0 0 0 3.5px rgba(79, 70, 229, 0.16);
+  border-color: var(--ad-cobalt);
+  box-shadow: 0 0 0 3.5px rgba(37, 99, 235, 0.16);
 }
 
 .ad-cta-btn {
@@ -1531,7 +1619,7 @@ const AD_LANDING_STYLES = `
   padding: 12px 20px;
   border: none;
   border-radius: 10px;
-  background: linear-gradient(135deg, var(--ad-indigo-deep) 0%, var(--ad-navy) 100%);
+  background: linear-gradient(135deg, var(--ad-cobalt-deep) 0%, var(--ad-navy) 100%);
   color: #ffffff;
   font-family: var(--ad-font-display);
   font-size: 14.5px;
@@ -1543,7 +1631,7 @@ const AD_LANDING_STYLES = `
   align-items: center;
   justify-content: center;
   gap: 8px;
-  box-shadow: 0 12px 24px -8px rgba(67, 56, 202, 0.45);
+  box-shadow: 0 12px 24px -8px rgba(29, 78, 216, 0.45);
   transition: transform 220ms var(--ad-spring), filter 180ms ease;
 }
 
@@ -1595,6 +1683,7 @@ const AD_LANDING_STYLES = `
   color: var(--ad-ink-muted);
 }
 
+/* Standout Action Row inside Form */
 .ad-direct-actions {
   margin-top: 14px;
   padding-top: 14px;
@@ -1616,13 +1705,13 @@ const AD_LANDING_STYLES = `
   font-size: 12.5px;
   font-weight: 800;
   text-decoration: none;
-  box-shadow: 0 3px 10px rgba(11, 23, 42, 0.06);
+  box-shadow: 0 3px 10px rgba(12, 35, 64, 0.06);
   transition: transform 200ms var(--ad-spring), box-shadow 200ms ease;
 }
 
 .ad-direct-btn:hover {
   transform: translateY(-2px);
-  box-shadow: 0 8px 18px rgba(11, 23, 42, 0.12);
+  box-shadow: 0 8px 18px rgba(12, 35, 64, 0.12);
 }
 
 .ad-direct-btn--wa {
@@ -1632,9 +1721,9 @@ const AD_LANDING_STYLES = `
 }
 
 .ad-direct-btn--call {
-  background: #eef2ff;
-  border: 1.5px solid rgba(79, 70, 229, 0.36);
-  color: var(--ad-indigo-deep);
+  background: #eff6ff;
+  border: 1.5px solid rgba(37, 99, 235, 0.36);
+  color: var(--ad-cobalt-deep);
 }
 
 .ad-form-alert {
@@ -1661,9 +1750,9 @@ const AD_LANDING_STYLES = `
   align-items: center;
   gap: 6px;
   padding: 8px 16px;
-  border: 2px solid var(--ad-cyan);
+  border: 2px solid var(--ad-teal);
   border-radius: 999px;
-  color: var(--ad-cyan);
+  color: var(--ad-teal);
   font-family: var(--ad-font-display);
   font-size: 13px;
   font-weight: 900;
@@ -1852,8 +1941,8 @@ const AD_LANDING_STYLES = `
   padding: 20px;
   border-radius: 18px;
   background: rgba(255, 255, 255, 0.9);
-  border: 1px solid rgba(11, 23, 42, 0.08);
-  box-shadow: 0 12px 28px -14px rgba(11, 23, 42, 0.14);
+  border: 1px solid rgba(12, 35, 64, 0.08);
+  box-shadow: 0 12px 28px -14px rgba(12, 35, 64, 0.14);
   backdrop-filter: blur(6px);
 }
 
@@ -1867,7 +1956,7 @@ const AD_LANDING_STYLES = `
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 10px 22px -8px rgba(11, 23, 42, 0.35);
+  box-shadow: 0 10px 22px -8px rgba(12, 35, 64, 0.35);
 }
 
 .ad-open-contact__kicker {
@@ -1876,17 +1965,23 @@ const AD_LANDING_STYLES = `
   font-weight: 800;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: var(--ad-indigo-deep);
+  color: var(--ad-cobalt-deep);
   margin: 0 0 3px;
 }
 
-.ad-open-contact__title {
+.ad-open-contact__email {
   display: block;
   font-family: var(--ad-font-display);
   font-size: 17px;
   font-weight: 900;
   color: var(--ad-navy);
+  text-decoration: none;
+  word-break: break-word;
   margin-bottom: 4px;
+}
+
+.ad-open-contact__email:hover {
+  color: var(--ad-cobalt);
 }
 
 .ad-open-contact__sub {
@@ -1910,7 +2005,7 @@ const AD_LANDING_STYLES = `
   font-size: 12.5px;
   font-weight: 700;
   text-decoration: none;
-  box-shadow: 0 4px 12px rgba(11, 23, 42, 0.1);
+  box-shadow: 0 4px 12px rgba(12, 35, 64, 0.1);
   transition: transform 200ms var(--ad-spring);
 }
 
@@ -1919,7 +2014,7 @@ const AD_LANDING_STYLES = `
 }
 
 .ad-contact-pill--call {
-  background: var(--ad-indigo-deep);
+  background: var(--ad-cobalt-deep);
   color: #ffffff;
 }
 
@@ -1934,7 +2029,7 @@ const AD_LANDING_STYLES = `
   background: #ffffff;
   border-radius: 10px 26px 14px 28px;
   padding: 24px 22px 18px;
-  box-shadow: 0 16px 34px -14px rgba(11, 23, 42, 0.16), 0 0 0 1px rgba(79, 70, 229, 0.14);
+  box-shadow: 0 16px 34px -14px rgba(12, 35, 64, 0.16), 0 0 0 1px rgba(37, 99, 235, 0.14);
   transform: rotate(0.8deg);
   transition: transform 260ms var(--ad-spring);
 }
@@ -1951,8 +2046,8 @@ const AD_LANDING_STYLES = `
   width: 22px;
   height: 22px;
   border-radius: 50%;
-  background: radial-gradient(circle at 35% 35%, #818cf8, #4338ca);
-  box-shadow: 0 4px 10px rgba(67, 56, 202, 0.35);
+  background: radial-gradient(circle at 35% 35%, #60a5fa, #1d4ed8);
+  box-shadow: 0 4px 10px rgba(29, 78, 216, 0.35);
 }
 
 .ad-pinned-note__head {
@@ -1990,14 +2085,14 @@ const AD_LANDING_STYLES = `
   background: var(--ad-ice);
   font-size: 12px;
   font-weight: 700;
-  color: var(--ad-indigo-deep);
+  color: var(--ad-cobalt-deep);
   text-align: center;
 }
 
 /* ── Minimal Footer ── */
 .ad-footer {
   padding: 16px 0 24px;
-  border-top: 1px dashed rgba(11, 23, 42, 0.12);
+  border-top: 1px dashed rgba(12, 35, 64, 0.12);
   font-size: 12px;
   color: var(--ad-ink-muted);
 }
@@ -2042,8 +2137,8 @@ const AD_LANDING_STYLES = `
   background: rgba(255, 255, 255, 0.97);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(11, 23, 42, 0.14);
-  box-shadow: 0 12px 30px rgba(11, 23, 42, 0.2);
+  border: 1px solid rgba(12, 35, 64, 0.14);
+  box-shadow: 0 12px 30px rgba(12, 35, 64, 0.2);
   display: flex;
   align-items: center;
   gap: 6px;
@@ -2082,9 +2177,9 @@ const AD_LANDING_STYLES = `
 }
 
 .ad-sticky-bar__icon-btn--call {
-  background: #eef2ff;
-  border: 1px solid rgba(79, 70, 229, 0.3);
-  color: var(--ad-indigo-deep);
+  background: #eff6ff;
+  border: 1px solid rgba(37, 99, 235, 0.3);
+  color: var(--ad-cobalt-deep);
 }
 
 .ad-sticky-bar__cta {
@@ -2103,7 +2198,7 @@ const AD_LANDING_STYLES = `
   justify-content: center;
 }
 
-/* ── Entrance & Reveal Animations (Always Visible) ── */
+/* ── Entrance & Reveal Animations (Always Visible, Never Stuck at opacity: 0) ── */
 @keyframes adSpringUp {
   from { opacity: 0.01; transform: translateY(16px) scale(0.98); }
   to { opacity: 1; transform: translateY(0) scale(1); }
@@ -2129,16 +2224,19 @@ const AD_LANDING_STYLES = `
   .ad-stagger,
   .ad-reveal,
   .ad-service-capsule,
-  .ad-status-pill__value {
+  .ad-balance-meter__status {
     opacity: 1 !important;
     transform: none !important;
     animation: none !important;
     transition: none !important;
   }
+  .ad-glyph,
+  .ad-blob-frame,
+  .ad-blob-backdrop,
   .ad-orbit-chip--top,
   .ad-orbit-chip--bottom,
   .ad-stamp-badge__ring,
-  .ad-status-pill__pulse,
+  .ad-balance-meter__beam,
   .ad-flake,
   .ad-cta-btn::after,
   .ad-hook-pill__dot,
@@ -2160,38 +2258,37 @@ const AD_LANDING_STYLES = `
 
 const SERVICES_PROVIDED = [
   {
-    category: 'ai',
-    label: 'Custom LLM & RAG Agents',
+    category: 'books',
+    label: 'Daily Bookkeeping & Ledgers',
     icon: (
       <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-        <path d="M12 2a4 4 0 0 1 4 4v2h2a2 2 0 0 1 2 2v6a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4v-6a2 2 0 0 1 2-2h2V6a4 4 0 0 1 4-4z" />
-        <circle cx="9.5" cy="13" r="1" />
-        <circle cx="14.5" cy="13" r="1" />
+        <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+        <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
       </svg>
     ),
   },
   {
-    category: 'ai',
-    label: 'AI Workflow & RPA Bots',
+    category: 'books',
+    label: 'Accounting Data Entry',
     icon: (
       <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-        <path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z" />
+        <rect x="2" y="3" width="20" height="14" rx="2" />
+        <path d="M8 21h8M12 17v4" />
       </svg>
     ),
   },
   {
-    category: 'ai',
-    label: 'Private VPC AI Deployments',
+    category: 'books',
+    label: 'Bank & Cash Reconciliation',
     icon: (
       <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
-        <path d="M9 12l2 2 4-4" />
+        <path d="M3 21h18M3 10h18M5 6l7-3 7 3M4 10v11M20 10v11" />
       </svg>
     ),
   },
   {
-    category: 'ai',
-    label: 'Document & Data Extraction',
+    category: 'books',
+    label: 'Invoice & Expense Management',
     icon: (
       <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
         <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
@@ -2200,99 +2297,108 @@ const SERVICES_PROVIDED = [
     ),
   },
   {
-    category: 'web',
-    label: 'Full-Stack SaaS Platforms',
+    category: 'tax',
+    label: 'GST Filing (GSTR-1, 3B & 9)',
     icon: (
       <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-        <polygon points="12 2 2 7 12 12 22 7 12 2" />
-        <polyline points="2 17 12 22 22 17" />
-        <polyline points="2 12 12 17 22 12" />
+        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+        <path d="M9 12l2 2 4-4" />
       </svg>
     ),
   },
   {
-    category: 'web',
-    label: 'Next.js & React Web Apps',
+    category: 'tax',
+    label: 'E-Invoicing & ITC (GSTR-2B)',
     icon: (
       <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-        <polyline points="16 18 22 12 16 6" />
-        <polyline points="8 6 2 12 8 18" />
+        <path d="M9 11l3 3L22 4" />
+        <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
       </svg>
     ),
   },
   {
-    category: 'web',
-    label: 'Multi-Tenant Admin Portals',
+    category: 'tax',
+    label: 'TDS Compliance (24Q / 26Q)',
     icon: (
       <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-        <rect x="3" y="3" width="18" height="18" rx="2" />
-        <path d="M3 9h18M9 21V9" />
+        <rect x="4" y="2" width="16" height="20" rx="2" />
+        <path d="M8 6h8M8 10h8M8 14h4M8 18h4" />
       </svg>
     ),
   },
   {
-    category: 'web',
-    label: 'Mobile-Ready Business Sites',
+    category: 'tax',
+    label: 'Form 16 / 16A Preparation',
     icon: (
       <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-        <rect x="5" y="2" width="14" height="20" rx="2" />
-        <line x1="12" y1="18" x2="12.01" y2="18" />
+        <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" />
+        <rect x="8" y="2" width="8" height="4" rx="1" />
       </svg>
     ),
   },
   {
-    category: 'cloud',
-    label: 'REST & GraphQL API Fabrics',
+    category: 'tax',
+    label: 'Corporate & Advance Tax',
     icon: (
       <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-        <circle cx="18" cy="5" r="3" />
-        <circle cx="6" cy="12" r="3" />
-        <circle cx="18" cy="19" r="3" />
-        <path d="M8.59 13.51l6.83 3.98M15.41 6.51l-6.82 3.98" />
+        <rect x="2" y="6" width="20" height="12" rx="2" />
+        <circle cx="12" cy="12" r="2" />
       </svg>
     ),
   },
   {
-    category: 'cloud',
-    label: 'Payment & Billing Engines',
+    category: 'mis',
+    label: 'Monthly P&L & Balance Sheet',
     icon: (
       <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-        <rect x="2" y="5" width="20" height="14" rx="2" />
-        <line x1="2" y1="10" x2="22" y2="10" />
+        <path d="M21.21 15.89A10 10 0 1 1 8 2.83" />
+        <path d="M22 12A10 10 0 0 0 12 2v10z" />
       </svg>
     ),
   },
   {
-    category: 'cloud',
-    label: 'CRM, WhatsApp & ERP Sync',
+    category: 'mis',
+    label: 'Cash Flow & Burn Rate MIS',
     icon: (
       <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-        <path d="M21 12a9 9 0 0 1-9 9m9-9a9 9 0 0 0-9-9m9 9H3m9 9a9 9 0 0 1-9-9m9 9c1.66 0 3-4.03 3-9s-1.34-9-3-9m0 18c-1.66 0-3-4.03-3-9s1.34-9 3-9" />
+        <path d="M3 20h18M7 16v-4M12 16V8M17 16V4" />
       </svg>
     ),
   },
   {
-    category: 'cloud',
-    label: 'AWS / Azure DevOps & CI/CD',
+    category: 'mis',
+    label: 'Audit File & Defense Support',
     icon: (
       <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-        <path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z" />
+        <circle cx="11" cy="11" r="8" />
+        <path d="M21 21l-4.35-4.35" />
+      </svg>
+    ),
+  },
+  {
+    category: 'books',
+    label: 'Business Establishment & Financial Setup',
+    icon: (
+      <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path d="M3 21h18" />
+        <path d="M5 21V7l7-4 7 4v14" />
+        <path d="M9 21v-6h6v6" />
       </svg>
     ),
   },
 ];
 
 const SERVICE_FILTERS = [
-  { id: 'all', label: 'All (12)' },
-  { id: 'ai', label: 'AI & Automation' },
-  { id: 'web', label: 'Web & SaaS' },
-  { id: 'cloud', label: 'Cloud & APIs' },
+  { id: 'all', label: `All (${SERVICES_PROVIDED.length})` },
+  { id: 'books', label: 'Daily Books' },
+  { id: 'tax', label: 'GST & TDS' },
+  { id: 'mis', label: 'MIS & Audit' },
 ];
 
-const ENGINEERING_TICKER_ITEMS = [
-  '99.95% Uptime · Multi-Region Cloud Deploy',
-  '2-Week Agile Sprints · Live Staging Demos',
-  '100% Code & IP Ownership · Private VPC AI',
+const BALANCE_TICKER_ITEMS = [
+  'Debit = Credit · 100% Reconciled',
+  'GSTR-1, 3B & ITC · Filed Ahead of Cutoff',
+  'Monthly P&L & Cash Flow · Audit-Ready',
 ];
 
 const SCROLL_MILESTONES = [
@@ -2302,9 +2408,9 @@ const SCROLL_MILESTONES = [
     pos: 0,
     title: 'Overview',
     icon: (
-      <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#4F46E5" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-        <polyline points="16 18 22 12 16 6" />
-        <polyline points="8 6 2 12 8 18" />
+      <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#2563EB" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+        <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
       </svg>
     ),
   },
@@ -2312,11 +2418,11 @@ const SCROLL_MILESTONES = [
     id: 'services-flow',
     threshold: 0.33,
     pos: 33,
-    title: 'Stack & Callback',
+    title: 'Services & Callback',
     icon: (
-      <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#0891B2" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-        <polygon points="12 2 2 7 12 12 22 7 12 2" />
-        <polyline points="2 17 12 22 22 17" />
+      <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#0D9488" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+        <path d="M14 2v6h6M8 13h8" />
       </svg>
     ),
   },
@@ -2333,25 +2439,25 @@ const SCROLL_MILESTONES = [
     pos: 100,
     title: 'Contact & Notes',
     icon: (
-      <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#4338CA" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-        <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z" />
+      <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#1D4ED8" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <rect x="2" y="4" width="20" height="16" rx="2" />
+        <path d="M22 6l-10 7L2 6" />
       </svg>
     ),
   },
 ];
 
 const LEAD_SCOPE_OPTIONS = [
-  'Custom SaaS / MVP Build',
-  'AI Agents & Automation',
-  'AI Chatbots & Voice Agents',
-  'Full-Stack Web App & APIs',
-  'Cloud Scaling & Tech Audit',
+  'Monthly Bookkeeping',
+  'GST & TDS Filing',
+  'Backlog Cleanup',
+  'Audit & Monthly MIS',
 ];
 
 function AdLeadForm({
   platform = 'meta',
-  serviceTitle = 'AI, SaaS & Digital Solutions',
-  serviceSlug = 'saas-digital-solutions',
+  serviceTitle = 'Bookkeeping & Accountancy',
+  serviceSlug = 'bookkeeping-accountancy',
   selectedServices = [],
   onToggleService,
 }) {
@@ -2380,7 +2486,7 @@ function AdLeadForm({
   }, [formData, status, selectedServices]);
 
   useEffect(() => {
-    leadIdRef.current = getOrCreateSessionId(AD_SAAS_STORAGE_KEY, 'lead');
+    leadIdRef.current = getOrCreateSessionId(AD_BOOKKEEPING_STORAGE_KEY, 'lead');
   }, []);
 
   const buildInterestedPlan = (scope, pickedServices) => {
@@ -2398,13 +2504,13 @@ function AdLeadForm({
     ]);
 
   const buildDraftPayload = (dataToSave, pickedServices, { isFinalSubmit = false } = {}) => ({
-    leadId: leadIdRef.current || getOrCreateSessionId(AD_SAAS_STORAGE_KEY, 'lead'),
+    leadId: leadIdRef.current || getOrCreateSessionId(AD_BOOKKEEPING_STORAGE_KEY, 'lead'),
     name: (dataToSave.name || '').trim(),
     phone: (dataToSave.phone || '').trim(),
     email: (dataToSave.email || '').trim(),
     service: serviceTitle,
     selectedPackage: 'Callback Request',
-    packageId: `ad-${platform}-saas-callback`,
+    packageId: `ad-${platform}-callback`,
     packagePrice: 0,
     amount: 0,
     interestedPlan: buildInterestedPlan(dataToSave.needScope, pickedServices),
@@ -2437,7 +2543,7 @@ function AdLeadForm({
     }
 
     if (!leadIdRef.current) {
-      leadIdRef.current = getOrCreateSessionId(AD_SAAS_STORAGE_KEY, 'lead');
+      leadIdRef.current = getOrCreateSessionId(AD_BOOKKEEPING_STORAGE_KEY, 'lead');
     }
 
     lastSavedSnapshotRef.current = snapshot;
@@ -2460,7 +2566,7 @@ function AdLeadForm({
       const json = await res.json();
       if (json.leadId) {
         leadIdRef.current = json.leadId;
-        setSessionId(AD_SAAS_STORAGE_KEY, json.leadId);
+        setSessionId(AD_BOOKKEEPING_STORAGE_KEY, json.leadId);
       }
       if (!isFinalSubmit && !draftTrackedRef.current) {
         draftTrackedRef.current = true;
@@ -2525,7 +2631,7 @@ function AdLeadForm({
     const nextData = { ...formData, [name]: value };
     setFormData(nextData);
 
-    if (name === 'name' || name === 'phone' || name === 'email' || name === 'needScope') {
+    if (name === 'name' || name === 'phone' || name === 'email') {
       if (debounceTimerRef.current) clearTimeout(debounceTimerRef.current);
       debounceTimerRef.current = setTimeout(() => {
         persistLead(nextData, selectedServices, { isFinalSubmit: false }).catch(() => {});
@@ -2580,7 +2686,7 @@ function AdLeadForm({
         return;
       }
 
-      clearSessionId(AD_SAAS_STORAGE_KEY);
+      clearSessionId(AD_BOOKKEEPING_STORAGE_KEY);
 
       trackEvent('lead_form_submitted', {
         form_name: `ad_${platform}_${serviceSlug}_callback`,
@@ -2613,8 +2719,17 @@ function AdLeadForm({
     }
   };
 
+  const handleScopeSelect = (opt) => {
+    const nextData = { ...formData, needScope: opt };
+    setFormData(nextData);
+    if (debounceTimerRef.current) clearTimeout(debounceTimerRef.current);
+    debounceTimerRef.current = setTimeout(() => {
+      persistLead(nextData, selectedServices, { isFinalSubmit: false }).catch(() => {});
+    }, 700);
+  };
+
   const waLink = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(
-    `Hi Reddington Global, please call me back regarding ${serviceTitle} & Software Development.`
+    `Hi Reddington Global, please call me back regarding ${serviceTitle} services.`
   )}`;
 
   const hasName = (formData.name || '').trim().length > 1;
@@ -2644,12 +2759,12 @@ function AdLeadForm({
       {status.submitted ? (
         <div className="ad-callback-success">
           <span className="ad-callback-success__stamp">
-            <CheckIcon size={14} color="#0891B2" />
+            <CheckIcon size={14} color="#0D9488" />
             Callback Booked
           </span>
           <h3>We&apos;ll Call You Back Soon!</h3>
           <p>
-            Thanks, <strong>{formData.name || 'there'}</strong>. Our Principal Solutions Architect will contact you at{' '}
+            Thanks, <strong>{formData.name || 'there'}</strong>. Our {serviceTitle} specialist will contact you at{' '}
             <strong>{formData.phone || formData.email}</strong> within 24 hours.
           </p>
           <div className="ad-direct-actions">
@@ -2668,7 +2783,7 @@ function AdLeadForm({
               className="ad-direct-btn ad-direct-btn--call"
               onClick={() => trackContactClick('phone', `+${WHATSAPP_NUMBER}`)}
             >
-              <PhoneIcon size={14} color="#4338CA" />
+              <PhoneIcon size={14} color="#1D4ED8" />
               <span>Give Us a Call</span>
             </a>
           </div>
@@ -2677,8 +2792,8 @@ function AdLeadForm({
         <>
           <div className="ad-meta-form__head">
             <div>
-              <h2 className="ad-meta-form__title">Scope Your Build &amp; Get a Quote</h2>
-              <p className="ad-meta-form__sub">Takes 15 seconds — an architect calls you back within 24h.</p>
+              <h2 className="ad-meta-form__title">Get Your Custom Quote</h2>
+              <p className="ad-meta-form__sub">Takes 15 seconds — we call you back within 24 hours.</p>
             </div>
             <span className="ad-meta-form__badge">
               <span className="ad-meta-form__badge-dot" aria-hidden="true"></span>
@@ -2694,35 +2809,23 @@ function AdLeadForm({
             )}
 
             <div className="ad-input-group">
-              <label htmlFor="ad-scope" className="ad-input-label">
-                What are you looking to build?
-              </label>
-              <div className="ad-input-box">
-                <span className="ad-input-icon" aria-hidden="true">
-                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                    <polyline points="16 18 22 12 16 6" />
-                    <polyline points="8 6 2 12 8 18" />
-                  </svg>
-                </span>
-                <select
-                  id="ad-scope"
-                  name="needScope"
-                  value={formData.needScope}
-                  onChange={handleChange}
-                  onBlur={handleBlur}
-                  className="ad-meta-select"
-                >
-                  {LEAD_SCOPE_OPTIONS.map((opt) => (
-                    <option key={opt} value={opt}>
-                      {opt}
-                    </option>
-                  ))}
-                </select>
-                <span className="ad-select-chevron" aria-hidden="true">
-                  <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                    <path d="M6 9l6 6 6-6" />
-                  </svg>
-                </span>
+              <span className="ad-input-label">Primary Need</span>
+              <div className="ad-scope-chips" role="radiogroup" aria-label="Primary accounting requirement">
+                {LEAD_SCOPE_OPTIONS.map((opt) => {
+                  const active = formData.needScope === opt;
+                  return (
+                    <button
+                      key={opt}
+                      type="button"
+                      role="radio"
+                      aria-checked={active}
+                      className={`ad-scope-chip${active ? ' is-active' : ''}`}
+                      onClick={() => handleScopeSelect(opt)}
+                    >
+                      {active ? `✓ ${opt}` : opt}
+                    </button>
+                  );
+                })}
               </div>
             </div>
 
@@ -2829,7 +2932,7 @@ function AdLeadForm({
             </button>
 
             <p className="ad-callback-promise">
-              100% IP ownership &bull; NDA protected &bull; Tailored roadmap
+              100% confidential &bull; Tailored quote &bull; Zero upfront payment
             </p>
           </form>
 
@@ -2849,7 +2952,7 @@ function AdLeadForm({
               className="ad-direct-btn ad-direct-btn--call"
               onClick={() => trackContactClick('phone', `+${WHATSAPP_NUMBER}`)}
             >
-              <PhoneIcon size={14} color="#4338CA" />
+              <PhoneIcon size={14} color="#1D4ED8" />
               <span>Give Us a Call</span>
             </a>
           </div>
@@ -2863,7 +2966,7 @@ function AdStickyBar({ closingCtaId = 'closing-cta' }) {
   const visible = useStickyCtaVisibility('callback-form', closingCtaId);
 
   const waHref = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(
-    'Hi Reddington Global, I saw your Software Development & AI holiday offer and would like to discuss a project.'
+    'Hi Reddington Global, I saw your Bookkeeping & Accountancy holiday offer and would like to speak with your team.'
   )}`;
 
   const scrollToForm = (e) => {
@@ -2894,7 +2997,7 @@ function AdStickyBar({ closingCtaId = 'closing-cta' }) {
         aria-label="Give Us a Call"
         onClick={() => trackContactClick('phone', `+${WHATSAPP_NUMBER}`)}
       >
-        <PhoneIcon size={14} color="#4338CA" />
+        <PhoneIcon size={14} color="#1D4ED8" />
         <span>Call</span>
       </a>
 
@@ -2905,7 +3008,7 @@ function AdStickyBar({ closingCtaId = 'closing-cta' }) {
   );
 }
 
-export default function SoftwareDevMetaClient({ service }) {
+export default function BookkeepingMetaClient({ service }) {
   const platform = 'meta';
   const [activeFilter, setActiveFilter] = useState('all');
   const [selectedServices, setSelectedServices] = useState([]);
@@ -2917,7 +3020,7 @@ export default function SoftwareDevMetaClient({ service }) {
 
   useEffect(() => {
     const timer = setInterval(() => {
-      setTickerIdx((prev) => (prev + 1) % ENGINEERING_TICKER_ITEMS.length);
+      setTickerIdx((prev) => (prev + 1) % BALANCE_TICKER_ITEMS.length);
     }, 4400);
     return () => clearInterval(timer);
   }, []);
@@ -2947,7 +3050,7 @@ export default function SoftwareDevMetaClient({ service }) {
       if (!exists) {
         trackAdPlatformEvent(platform, 'ServiceInterestSelected', {
           service_label: label,
-          content_category: service?.slug || 'saas-digital-solutions',
+          content_category: service?.slug || 'bookkeeping-accountancy',
         });
       }
       return next;
@@ -2965,19 +3068,27 @@ export default function SoftwareDevMetaClient({ service }) {
   const scrollPercent = Math.round(scrollRatio * 100);
 
   const holidayWaHref = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(
-    'Hi Reddington Global, I would like to know about your Christmas & New Year software sprint offers and discounts.'
+    'Hi Reddington Global, I would like to know about your Christmas & New Year bookkeeping offers and discounts.'
   )}`;
 
   const contactWaHref = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(
-    'Hi Reddington Global, I have an enquiry about your Software Development, AI & SaaS services.'
+    'Hi Reddington Global, I have an enquiry about your Bookkeeping & Accountancy services.'
   )}`;
 
   return (
     <div className="ad-lp" data-platform={platform}>
       <style dangerouslySetInnerHTML={{ __html: AD_LANDING_STYLES }} />
 
-      {/* ── Dynamic Scroll-Linked Engineering Milestone Rail (Desktop, Aligned 0%..100%) ── */}
-      <aside className="ad-scroll-rail" aria-label="Scroll progress through software engineering overview">
+      {/* Subtle Ambient Accounting Glyphs */}
+      <div className="ad-bg-glyphs" aria-hidden="true">
+        <span className="ad-glyph ad-glyph--1">₹</span>
+        <span className="ad-glyph ad-glyph--2">∑</span>
+        <span className="ad-glyph ad-glyph--3">%</span>
+        <span className="ad-glyph ad-glyph--4">✓</span>
+      </div>
+
+      {/* ── Dynamic Scroll-Linked Bookkeeping Milestone Rail (Desktop, Aligned 0%..100%) ── */}
+      <aside className="ad-scroll-rail" aria-label="Scroll progress through bookkeeping overview">
         <span className="ad-rail-pct">{scrollPercent}%</span>
 
         <div className="ad-rail-track">
@@ -2998,15 +3109,14 @@ export default function SoftwareDevMetaClient({ service }) {
 
           <div className="ad-rail-runner" style={{ top: `${scrollPercent}%` }} aria-hidden="true">
             <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-              <rect x="4" y="4" width="16" height="16" rx="2" />
-              <rect x="9" y="9" width="6" height="6" />
-              <path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3" />
+              <rect x="4" y="2" width="16" height="20" rx="2" />
+              <path d="M8 6h8M8 10h8M8 14h2M14 14h2M8 18h2M14 18h2" />
             </svg>
           </div>
         </div>
 
         <span className="ad-rail-pct" aria-hidden="true">
-          <CheckIcon size={12} color="#0891B2" />
+          <CheckIcon size={12} color="#0D9488" />
         </span>
       </aside>
 
@@ -3033,7 +3143,7 @@ export default function SoftwareDevMetaClient({ service }) {
               className="ad-topbar__chip ad-topbar__chip--call"
               onClick={() => trackContactClick('phone', `+${WHATSAPP_NUMBER}`)}
             >
-              <PhoneIcon size={13} color="#4338CA" />
+              <PhoneIcon size={13} color="#1D4ED8" />
               <span className="ad-hide-xs">{PHONE_DISPLAY}</span>
             </a>
 
@@ -3055,7 +3165,7 @@ export default function SoftwareDevMetaClient({ service }) {
         </div>
       </header>
 
-      {/* ── 1. Hero Band with High-Opacity Blended Engineering Backdrop ── */}
+      {/* ── 1. Hero Band with High-Opacity Blended Background Image ── */}
       <section className="ad-hero-band" id="top-hero">
         {ENABLE_HERO_BG && (
           <>
@@ -3072,30 +3182,33 @@ export default function SoftwareDevMetaClient({ service }) {
           <div>
             <div className="ad-hook-pill ad-stagger" style={{ '--stagger': 0 }}>
               <span className="ad-hook-pill__dot" aria-hidden="true"></span>
-              Enterprise AI &bull; SaaS &bull; Full-Stack Engineering
+              Chartered Bookkeeping &amp; Tax Desk
             </div>
 
             <h1 className="ad-hook-title ad-stagger" style={{ '--stagger': 1 }}>
-              Still Stitching Together{' '}
-              <span className="ad-hook-title__accent">Slow Tools &amp; Manual Workflows?</span>
+              Still Fighting Spreadsheets Before{' '}
+              <span className="ad-hook-title__accent">Every Tax Deadline?</span>
             </h1>
 
             <p className="ad-hook-story ad-stagger" style={{ '--stagger': 2 }}>
-              Our senior engineers build custom SaaS platforms, private AI agents, and resilient cloud APIs in 2-week
-              sprints — giving you <strong>100% code ownership and enterprise-grade speed.</strong>
+              Our chartered specialists reconcile your daily ledgers, match every GST input credit, and deliver
+              audit-ready monthly financials — so you stay <strong>penalty-free and focused on growth.</strong>
             </p>
 
-            <div className="ad-status-pill ad-stagger" style={{ '--stagger': 3 }}>
-              <span className="ad-status-pill__icon ad-status-pill__pulse" aria-hidden="true">
-                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
-                  <polyline points="16 18 22 12 16 6" />
-                  <polyline points="8 6 2 12 8 18" />
+            <div className="ad-balance-meter ad-stagger" style={{ '--stagger': 3 }}>
+              <span className="ad-balance-meter__scale" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M12 3v18M6 21h12" />
+                  <g className="ad-balance-meter__beam">
+                    <path d="M4 7h16" />
+                    <path d="M4 7l-2 5h4l-2-5zM20 7l-2 5h4l-2-5z" />
+                  </g>
                 </svg>
               </span>
-              <div className="ad-status-pill__text">
-                <span className="ad-status-pill__label">Engineering Pipeline</span>
-                <span key={tickerIdx} className="ad-status-pill__value">
-                  {ENGINEERING_TICKER_ITEMS[tickerIdx]}
+              <div className="ad-balance-meter__text">
+                <span className="ad-balance-meter__label">Live Ledger Status</span>
+                <span key={tickerIdx} className="ad-balance-meter__status">
+                  {BALANCE_TICKER_ITEMS[tickerIdx]}
                 </span>
               </div>
             </div>
@@ -3110,7 +3223,7 @@ export default function SoftwareDevMetaClient({ service }) {
                   <path d="M12 5v14M5 12l7 7 7-7" />
                 </svg>
               </span>
-              <span>Scroll to explore tech stack &amp; seasonal offer</span>
+              <span>Scroll to explore services &amp; seasonal offer</span>
             </a>
           </div>
 
@@ -3119,334 +3232,338 @@ export default function SoftwareDevMetaClient({ service }) {
             <div className="ad-blob-frame">
               <img
                 src={TEMP_MEDIA.deskHero}
-                alt="SaaS analytics dashboard, mobile app wireframes, and full-stack developer workspace"
+                alt="Clean financial charts, Plan for Success checklist, and accounting workspace"
                 className="ad-blob-photo"
-                width="800"
-                height="600"
+                width="560"
+                height="420"
               />
             </div>
 
             <div className="ad-orbit-chip ad-orbit-chip--top" aria-hidden="true">
               <span className="ad-orbit-chip__dot"></span>
-              <span>CI/CD Auto-Deployed</span>
+              <span>Bank Feeds Synced</span>
             </div>
 
             <div className="ad-orbit-chip ad-orbit-chip--bottom" aria-hidden="true">
-              <BoltSpeedIcon size={15} />
-              <span>API Latency &lt; 80ms</span>
+              <ChartBarIcon size={15} />
+              <span>P&amp;L &amp; GST Ready</span>
             </div>
 
-            <div className="ad-stamp-badge" aria-label="Agile, Scalable, Secure — 100% IP Owned">
+            <div className="ad-stamp-badge" aria-label="Reliable, Accurate, Trusted — Audit Ready">
               <svg className="ad-stamp-badge__ring" viewBox="0 0 100 100" aria-hidden="true">
                 <defs>
-                  <path id="adDevStampPath" d="M 50, 50 m -38, 0 a 38,38 0 1,1 76,0 a 38,38 0 1,1 -76,0" />
+                  <path id="adStampPath" d="M 50, 50 m -38, 0 a 38,38 0 1,1 76,0 a 38,38 0 1,1 -76,0" />
                 </defs>
                 <text fill="rgba(255,255,255,0.8)" fontSize="8.2" fontWeight="700" letterSpacing="2.2">
-                  <textPath href="#adDevStampPath">AGILE • SCALABLE • SECURE • </textPath>
+                  <textPath href="#adStampPath">RELIABLE • ACCURATE • TRUSTED • </textPath>
                 </text>
               </svg>
               <div className="ad-stamp-badge__core">
                 <strong>100%</strong>
-                <small>IP Owned</small>
+                <small>Audit Ready</small>
               </div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* ── Seamless Single-Canvas Flow Over Blueprint Architecture Scribbles ── */}
+      {/* ── Seamless Single-Canvas Flow Over Accounting Scribbles Backdrop ── */}
       <div className="ad-scribble-zone">
         <div className="ad-scribble-backdrop" aria-hidden="true">
-          <div className="ad-arch-lanes" />
+          <div className="ad-ledger-cols" />
 
-          {/* 1. System Architecture Sketch */}
-          <svg className="ad-note-sketch ad-note-sketch--arch" viewBox="0 0 255 135" fill="none">
-            <text x="8" y="20" fontSize="13" fill="currentColor" fontWeight="700">System Architecture</text>
-            <rect x="12" y="30" width="66" height="28" rx="6" stroke="currentColor" strokeWidth="1.5" />
-            <text x="20" y="48" fontSize="11" fill="currentColor">Next.js UI</text>
-            <path d="M78 44 H104" stroke="currentColor" strokeWidth="1.5" />
-            <rect x="104" y="30" width="66" height="28" rx="6" stroke="currentColor" strokeWidth="1.5" />
-            <text x="114" y="48" fontSize="11" fill="currentColor">API Edge</text>
-            <path d="M137 58 V82" stroke="currentColor" strokeWidth="1.5" />
-            <rect x="92" y="82" width="110" height="28" rx="6" stroke="currentColor" strokeWidth="1.5" />
-            <text x="102" y="100" fontSize="11" fill="currentColor">Postgres + Redis</text>
+          {/* 1. General Ledger T-Account */}
+          <svg className="ad-note-sketch ad-note-sketch--taccount" viewBox="0 0 250 135" fill="none">
+            <text x="8" y="20" fontSize="13" fill="currentColor" fontWeight="700">General Ledger (T-Acct)</text>
+            <path d="M10 28 H230 M120 28 V120" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
+            <text x="16" y="48" fontSize="12" fill="currentColor">Dr. Cash   1,45,000</text>
+            <text x="128" y="48" fontSize="12" fill="currentColor">Cr. Sales  1,45,000</text>
+            <text x="16" y="70" fontSize="12" fill="currentColor">+ Inv #104    8,200</text>
+            <text x="128" y="70" fontSize="12" fill="currentColor">TDS 10%      (820)</text>
+            <path d="M14 82 H108 M128 82 H224" stroke="currentColor" strokeWidth="1.2" strokeDasharray="3 3" />
+            <text x="20" y="104" fontSize="12.5" fill="currentColor" fontWeight="700">= 1,53,200</text>
+            <ellipse cx="176" cy="100" rx="36" ry="13" stroke="currentColor" strokeWidth="1.4" />
+            <text x="148" y="104" fontSize="11.5" fill="currentColor">Balanced!</text>
           </svg>
 
-          {/* 2. AI / RAG Pipeline */}
-          <svg className="ad-note-sketch ad-note-sketch--indigo ad-note-sketch--rag" viewBox="0 0 245 135" fill="none">
-            <text x="10" y="22" fontSize="13" fill="currentColor" fontWeight="700">Private AI / RAG Pipeline</text>
-            <text x="14" y="46" fontSize="11.5" fill="currentColor">Docs -&gt; Embeddings -&gt; Vector DB</text>
-            <path d="M24 56 Q110 64 180 56" stroke="currentColor" strokeWidth="1.3" strokeDasharray="4 3" />
-            <text x="14" y="80" fontSize="12" fill="currentColor">Private VPC LLM (Zero Retention)</text>
-            <ellipse cx="96" cy="108" rx="66" ry="13" stroke="currentColor" strokeWidth="1.4" />
-            <text x="48" y="112" fontSize="11.5" fill="currentColor">Verified JSON Output</text>
+          {/* 2. GSTR-3B & 2B Match */}
+          <svg className="ad-note-sketch ad-note-sketch--blue ad-note-sketch--gst" viewBox="0 0 240 140" fill="none">
+            <text x="10" y="22" fontSize="13" fill="currentColor" fontWeight="700">GSTR-3B &amp; 2B Match</text>
+            <text x="14" y="46" fontSize="12" fill="currentColor">Output GST (18%)  18,900</text>
+            <text x="14" y="68" fontSize="12" fill="currentColor">- Eligible ITC    12,450</text>
+            <path d="M14 78 H206" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+            <text x="14" y="98" fontSize="13" fill="currentColor" fontWeight="700">Net Payable = ₹6,450</text>
+            <path d="M180 86 L188 96 L206 78" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+            <text x="20" y="124" fontSize="11" fill="currentColor">Filed before 20th</text>
           </svg>
 
-          {/* 3. DB Schema Sketch */}
-          <svg className="ad-note-sketch ad-note-sketch--cyan ad-note-sketch--schema" viewBox="0 0 245 115" fill="none">
-            <text x="8" y="22" fontSize="12.5" fill="currentColor" fontWeight="700">Multi-Tenant Schema</text>
-            <text x="12" y="44" fontSize="11.5" fill="currentColor">orgs (1) ─── (*) projects</text>
-            <text x="12" y="66" fontSize="11.5" fill="currentColor">idx_tenant_id + RBAC policy</text>
-            <path d="M12 76 H204" stroke="currentColor" strokeWidth="1.3" />
-            <text x="14" y="96" fontSize="11.5" fill="currentColor" fontWeight="700">Row-Level Security: ON</text>
+          {/* 3. Trial Balance Check */}
+          <svg className="ad-note-sketch ad-note-sketch--teal ad-note-sketch--trial" viewBox="0 0 250 115" fill="none">
+            <text x="8" y="22" fontSize="12.5" fill="currentColor" fontWeight="700">Trial Balance Check</text>
+            <text x="12" y="46" fontSize="12" fill="currentColor">Total Debit  = ₹ 8,42,900</text>
+            <text x="12" y="68" fontSize="12" fill="currentColor">Total Credit = ₹ 8,42,900</text>
+            <path d="M12 78 H212 M12 82 H212" stroke="currentColor" strokeWidth="1.3" />
+            <text x="16" y="102" fontSize="11.5" fill="currentColor" fontWeight="700">Variance: 0.00 (Matched)</text>
           </svg>
 
-          {/* 4. REST / GraphQL Endpoint */}
-          <svg className="ad-note-sketch ad-note-sketch--api" viewBox="0 0 250 120" fill="none">
-            <text x="8" y="22" fontSize="12.5" fill="currentColor" fontWeight="700">API Fabric Telemetry</text>
-            <text x="12" y="46" fontSize="11.5" fill="currentColor">POST /api/v1/webhooks/sync</text>
-            <text x="12" y="68" fontSize="11.5" fill="currentColor">Status: 200 OK · P95 = 42ms</text>
-            <path d="M12 78 H210" stroke="currentColor" strokeWidth="1.4" />
-            <text x="12" y="98" fontSize="12" fill="currentColor" fontWeight="700">Rate Limit + HMAC Verified</text>
+          {/* 4. Monthly P&L Close */}
+          <svg className="ad-note-sketch ad-note-sketch--sum" viewBox="0 0 260 120" fill="none">
+            <text x="8" y="22" fontSize="12.5" fill="currentColor" fontWeight="700">Monthly P&amp;L Close</text>
+            <text x="12" y="46" fontSize="12" fill="currentColor">Revenue       ₹ 4,85,000</text>
+            <text x="12" y="68" fontSize="12" fill="currentColor">- OpEx + COGS ₹ 3,12,000</text>
+            <path d="M12 77 H222" stroke="currentColor" strokeWidth="1.4" />
+            <text x="12" y="98" fontSize="12.5" fill="currentColor" fontWeight="700">EBITDA = ₹ 1,73,000 (35.6%)</text>
           </svg>
 
-          {/* 5. 2-Week Agile Sprint Board */}
-          <svg className="ad-note-sketch ad-note-sketch--indigo ad-note-sketch--sprint" viewBox="0 0 235 110" fill="none">
-            <text x="10" y="22" fontSize="12.5" fill="currentColor" fontWeight="700">2-Week Agile Sprint #04</text>
-            <text x="14" y="44" fontSize="11.5" fill="currentColor">Spec -&gt; Build -&gt; QA -&gt; Prod</text>
-            <path d="M14 54 H188" stroke="currentColor" strokeWidth="1.2" strokeDasharray="4 3" />
-            <text x="14" y="76" fontSize="11.5" fill="currentColor">Staging URL Live Every Friday</text>
+          {/* 5. TDS 194J / 26Q */}
+          <svg className="ad-note-sketch ad-note-sketch--blue ad-note-sketch--tds" viewBox="0 0 230 110" fill="none">
+            <text x="10" y="22" fontSize="12.5" fill="currentColor" fontWeight="700">TDS Sec. 194J / 26Q</text>
+            <text x="14" y="44" fontSize="12" fill="currentColor">Prof. Fees     ₹ 65,000</text>
+            <text x="14" y="64" fontSize="12" fill="currentColor">TDS @ 10%      ₹  6,500</text>
+            <path d="M12 74 H185" stroke="currentColor" strokeWidth="1.2" strokeDasharray="4 3" />
+            <text x="14" y="94" fontSize="11.5" fill="currentColor">Challan #281 Deposited</text>
           </svg>
 
-          {/* 6. CI/CD Pipeline */}
-          <svg className="ad-note-sketch ad-note-sketch--cicd" viewBox="0 0 235 110" fill="none">
-            <text x="10" y="22" fontSize="12.5" fill="currentColor" fontWeight="700">Docker + CI/CD Flow</text>
-            <text x="14" y="46" fontSize="11.5" fill="currentColor">git push -&gt; test suite -&gt; image</text>
-            <text x="14" y="68" fontSize="11.5" fill="currentColor">AWS / GCP Blue-Green Deploy</text>
-            <path d="M14 78 H194" stroke="currentColor" strokeWidth="1.3" />
-            <text x="14" y="96" fontSize="11.5" fill="currentColor" fontWeight="700">Zero-Downtime Rollout</text>
+          {/* 6. Depreciation Schedule */}
+          <svg className="ad-note-sketch ad-note-sketch--deprec" viewBox="0 0 230 110" fill="none">
+            <text x="10" y="22" fontSize="12.5" fill="currentColor" fontWeight="700">Fixed Assets (SLM)</text>
+            <text x="14" y="46" fontSize="12" fill="currentColor">Cost Base      4,00,000</text>
+            <text x="14" y="66" fontSize="12" fill="currentColor">- Dep @ 15%     (60,000)</text>
+            <path d="M14 75 H188" stroke="currentColor" strokeWidth="1.3" />
+            <text x="14" y="95" fontSize="12" fill="currentColor" fontWeight="700">Net Block = ₹ 3,40,000</text>
           </svg>
 
-          {/* 7. Payment & CRM Webhook */}
-          <svg className="ad-note-sketch ad-note-sketch--cyan ad-note-sketch--webhook" viewBox="0 0 255 125" fill="none">
-            <text x="10" y="22" fontSize="12.5" fill="currentColor" fontWeight="700">Payments &amp; CRM Sync</text>
-            <text x="12" y="46" fontSize="11.5" fill="currentColor">Stripe / Razorpay -&gt; Ledger</text>
-            <text x="12" y="68" fontSize="11.5" fill="currentColor">+ WhatsApp &amp; HubSpot Alert</text>
-            <path d="M12 78 H202" stroke="currentColor" strokeWidth="1.4" />
-            <text x="12" y="98" fontSize="12" fill="currentColor" fontWeight="700">Automated Billing Active</text>
+          {/* 7. Bank Recon Check */}
+          <svg className="ad-note-sketch ad-note-sketch--teal ad-note-sketch--cashflow" viewBox="0 0 250 125" fill="none">
+            <text x="10" y="22" fontSize="12.5" fill="currentColor" fontWeight="700">Bank Recon Check (BRS)</text>
+            <text x="12" y="46" fontSize="12" fill="currentColor">Stmt Bal.     1,24,600</text>
+            <text x="12" y="68" fontSize="12" fill="currentColor">+ Uncleared     14,200</text>
+            <path d="M12 78 H198" stroke="currentColor" strokeWidth="1.4" />
+            <text x="12" y="98" fontSize="12.5" fill="currentColor" fontWeight="700">Book Bal.  =  1,38,800</text>
+            <path d="M202 42 Q226 65 204 92" stroke="currentColor" strokeWidth="1.4" strokeDasharray="3 3" />
           </svg>
 
-          {/* 8. SLA & Uptime Targets */}
-          <svg className="ad-note-sketch ad-note-sketch--indigo ad-note-sketch--sla" viewBox="0 0 230 110" fill="none">
-            <text x="10" y="22" fontSize="12.5" fill="currentColor" fontWeight="700">Production SLAs</text>
-            <text x="14" y="46" fontSize="12" fill="currentColor">Uptime Target = 99.95%</text>
-            <text x="14" y="68" fontSize="12" fill="currentColor">L3 Response   &lt; 2 Hours</text>
-            <ellipse cx="78" cy="92" rx="48" ry="12" stroke="currentColor" strokeWidth="1.3" />
-            <text x="42" y="96" fontSize="11.5" fill="currentColor">SOC-2 Ready</text>
+          {/* 8. Working Capital Ratios */}
+          <svg className="ad-note-sketch ad-note-sketch--blue ad-note-sketch--ratios" viewBox="0 0 230 110" fill="none">
+            <text x="10" y="22" fontSize="12.5" fill="currentColor" fontWeight="700">Liquidity Ratios</text>
+            <text x="14" y="46" fontSize="12" fill="currentColor">Current Ratio = 2.1x</text>
+            <text x="14" y="68" fontSize="12" fill="currentColor">Quick Ratio   = 1.6x</text>
+            <ellipse cx="75" cy="92" rx="46" ry="12" stroke="currentColor" strokeWidth="1.3" />
+            <text x="42" y="96" fontSize="11.5" fill="currentColor">Audit Ready</text>
           </svg>
 
-          {/* 9. Tech Stack */}
-          <svg className="ad-note-sketch ad-note-sketch--stack" viewBox="0 0 240 95" fill="none">
-            <text x="10" y="22" fontSize="12" fill="currentColor" fontWeight="700">Core Engineering Stack</text>
-            <text x="14" y="46" fontSize="11.5" fill="currentColor">Next.js · TypeScript · FastAPI</text>
-            <path d="M12 58 Q95 54 198 60" stroke="currentColor" strokeWidth="1.2" />
-            <text x="18" y="80" fontSize="11.5" fill="currentColor">LangChain · Postgres · Docker</text>
+          {/* 9. Payroll & Statutory */}
+          <svg className="ad-note-sketch ad-note-sketch--payroll" viewBox="0 0 235 95" fill="none">
+            <text x="10" y="22" fontSize="12" fill="currentColor" fontWeight="700">Form 16 &amp; Payroll Tie-out</text>
+            <text x="14" y="46" fontSize="11.5" fill="currentColor">Gross - (PF + PT + TDS) = Net</text>
+            <path d="M12 58 Q95 54 195 60" stroke="currentColor" strokeWidth="1.2" />
+            <text x="18" y="80" fontSize="11.5" fill="currentColor">100% Statutory Match</text>
           </svg>
 
-          {/* 10. Velocity Tally */}
-          <svg className="ad-note-sketch ad-note-sketch--cyan ad-note-sketch--velocity" viewBox="0 0 220 95" fill="none">
-            <text x="10" y="22" fontSize="12" fill="currentColor" fontWeight="700">Sprint Milestones</text>
+          {/* 10. Tally Marks & Totals */}
+          <svg className="ad-note-sketch ad-note-sketch--teal ad-note-sketch--tally" viewBox="0 0 215 95" fill="none">
+            <text x="10" y="22" fontSize="12" fill="currentColor" fontWeight="700">Voucher Tally</text>
             <path d="M18 34 V56 M26 34 V56 M34 34 V56 M42 34 V56 M12 52 L48 38" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
             <path d="M64 34 V56 M72 34 V56 M80 34 V56 M88 34 V56 M58 52 L94 38" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
-            <text x="108" y="50" fontSize="12.5" fill="currentColor" fontWeight="700">= 100% Shipped</text>
-            <text x="18" y="78" fontSize="11" fill="currentColor">Full Git Repo Handover</text>
+            <path d="M110 34 V56 M118 34 V56" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+            <text x="132" y="50" fontSize="12.5" fill="currentColor" fontWeight="700">= 12/12 Done</text>
+            <text x="18" y="78" fontSize="11" fill="currentColor">Zero backlog</text>
           </svg>
         </div>
 
         <main className="ad-container ad-canvas-flow">
-          {/* 2. Flowing Services Constellation + Modern Meta Lead Form */}
-          <section className="ad-flow-grid" id="services-flow">
-            <div className="ad-flow-grid__services ad-reveal">
-              <span className="ad-services-kicker">What We Engineer</span>
-              <h2 className="ad-services-heading">From AI agents to full-stack SaaS, built cleanly under one roof.</h2>
-              <p className="ad-services-sub">
-                Tap one or more capabilities below to tag them directly on your callback request:
+        {/* 2. Flowing Services Constellation + Modern Meta Lead Form */}
+        <section className="ad-flow-grid" id="services-flow">
+          <div className="ad-flow-grid__services ad-reveal">
+            <span className="ad-services-kicker">Services We Provide</span>
+            <h2 className="ad-services-heading">Everything your finance desk needs, flowing in sync.</h2>
+            <p className="ad-services-sub">
+              Tap one or more services below to tag them directly on your callback request:
+            </p>
+
+            <div className="ad-filter-pills" role="tablist" aria-label="Filter bookkeeping services">
+              {SERVICE_FILTERS.map((tab) => (
+                <button
+                  key={tab.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={activeFilter === tab.id}
+                  className={`ad-filter-pill${activeFilter === tab.id ? ' is-active' : ''}`}
+                  onClick={() => {
+                    setActiveFilter(tab.id);
+                    setShowAllMobile(false);
+                  }}
+                >
+                  {tab.label}
+                </button>
+              ))}
+            </div>
+
+            <div
+              className={`ad-pill-cloud${showAllMobile ? ' is-expanded' : ''}`}
+              key={activeFilter}
+            >
+              {filteredServices.map((item, idx) => {
+                const isMobileExtra = activeFilter === 'all' && idx >= 6;
+                const isPicked = selectedServices.includes(item.label);
+                const isSpanFull = filteredServices.length % 2 === 1 && idx === filteredServices.length - 1;
+                return (
+                  <button
+                    key={item.label}
+                    type="button"
+                    aria-pressed={isPicked}
+                    onClick={() => toggleServiceInterest(item.label)}
+                    className={`ad-service-capsule${isPicked ? ' is-selected' : ''}${isSpanFull ? ' is-span-full' : ''}${isMobileExtra ? ' is-mobile-extra' : ''}`}
+                    style={{ '--si': idx }}
+                  >
+                    <span className="ad-service-capsule__icon">{item.icon}</span>
+                    <span className="ad-service-capsule__text">{item.label}</span>
+                    <span className="ad-service-capsule__check" aria-hidden="true">
+                      {isPicked ? '✓' : '+'}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+
+            {activeFilter === 'all' && filteredServices.length > 6 && (
+              <button
+                type="button"
+                className="ad-services-more-btn"
+                onClick={() => setShowAllMobile((prev) => !prev)}
+                aria-expanded={showAllMobile}
+              >
+                {showAllMobile
+                  ? 'Show fewer services'
+                  : `View all ${filteredServices.length} services (+${filteredServices.length - 6})`}
+              </button>
+            )}
+          </div>
+
+          <div className="ad-flow-grid__form ad-reveal">
+            <AdLeadForm
+              platform={platform}
+              serviceTitle={service.title}
+              serviceSlug={service.slug}
+              selectedServices={selectedServices}
+              onToggleService={toggleServiceInterest}
+            />
+          </div>
+        </section>
+
+        {/* 3. Floating Festive Christmas & New Year Banner */}
+        <section className="ad-festive-float ad-reveal" id="holiday-offer" aria-label="Christmas and New Year seasonal offer">
+          <div
+            className="ad-festive-bg"
+            style={{ backgroundImage: `url(${TEMP_MEDIA.holidayBg})` }}
+            aria-hidden="true"
+          />
+          <div className="ad-festive-scrim" aria-hidden="true" />
+
+          <span className="ad-flake ad-flake--1" aria-hidden="true">
+            <SnowflakeSvg size={14} />
+          </span>
+          <span className="ad-flake ad-flake--2" aria-hidden="true">
+            <SparkleSvg size={11} />
+          </span>
+          <span className="ad-flake ad-flake--3" aria-hidden="true">
+            <SnowflakeSvg size={13} />
+          </span>
+          <span className="ad-flake ad-flake--4" aria-hidden="true">
+            <SparkleSvg size={12} />
+          </span>
+
+          <div className="ad-festive-inner">
+            <div>
+              <span className="ad-festive-badge">
+                <FestiveTreeIcon size={14} />
+                <span>Christmas &amp; New Year Offer</span>
+              </span>
+              <h2>Close the Year Clean &amp; Start the New Year Tax-Ready!</h2>
+              <p>
+                Ask about our festive Christmas &amp; New Year offers and seasonal discounts on bookkeeping &amp; GST
+                retainers. Give us a call or message us today.
+              </p>
+            </div>
+
+            <div className="ad-festive-actions" id="closing-cta">
+              <a
+                href={`tel:+${WHATSAPP_NUMBER}`}
+                className="ad-festive-btn ad-festive-btn--call"
+                onClick={() => trackContactClick('phone', `+${WHATSAPP_NUMBER}`)}
+              >
+                <PhoneIcon size={15} color="#0C2340" />
+                <span>Give Us a Call</span>
+              </a>
+              <a
+                href={holidayWaHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="ad-festive-btn ad-festive-btn--wa"
+                onClick={() => trackContactClick('whatsapp', `+${WHATSAPP_NUMBER}`)}
+              >
+                <WhatsAppIcon size={16} color="#FFFFFF" />
+                <span>WhatsApp Offer</span>
+              </a>
+            </div>
+          </div>
+        </section>
+
+        {/* 4. Open Contact Us + Pinned Sticky-Note Important Notes */}
+        <section className="ad-closing-split ad-reveal" id="contact-notes">
+          <div className="ad-open-contact">
+            <div className="ad-open-contact__seal" aria-hidden="true">
+              <PhoneIcon size={24} color="#FFFFFF" />
+            </div>
+
+            <div>
+              <h2 className="ad-open-contact__kicker">Contact Us</h2>
+              <div className="ad-open-contact__email">Talk Directly With Our Accounting Desk</div>
+              <p className="ad-open-contact__sub">
+                Have questions or custom bookkeeping requirements? Reach us instantly on WhatsApp or give us a call.
               </p>
 
-              <div className="ad-filter-pills" role="tablist" aria-label="Filter software development services">
-                {SERVICE_FILTERS.map((tab) => (
-                  <button
-                    key={tab.id}
-                    type="button"
-                    role="tab"
-                    aria-selected={activeFilter === tab.id}
-                    className={`ad-filter-pill${activeFilter === tab.id ? ' is-active' : ''}`}
-                    onClick={() => {
-                      setActiveFilter(tab.id);
-                      setShowAllMobile(false);
-                    }}
-                  >
-                    {tab.label}
-                  </button>
-                ))}
-              </div>
-
-              <div
-                className={`ad-pill-cloud${showAllMobile ? ' is-expanded' : ''}`}
-                key={activeFilter}
-              >
-                {filteredServices.map((item, idx) => {
-                  const isMobileExtra = activeFilter === 'all' && idx >= 6;
-                  const isPicked = selectedServices.includes(item.label);
-                  const isSpanFull = filteredServices.length % 2 === 1 && idx === filteredServices.length - 1;
-                  return (
-                    <button
-                      key={item.label}
-                      type="button"
-                      aria-pressed={isPicked}
-                      onClick={() => toggleServiceInterest(item.label)}
-                      className={`ad-service-capsule${isPicked ? ' is-selected' : ''}${isSpanFull ? ' is-span-full' : ''}${isMobileExtra ? ' is-mobile-extra' : ''}`}
-                      style={{ '--si': idx }}
-                    >
-                      <span className="ad-service-capsule__icon">{item.icon}</span>
-                      <span className="ad-service-capsule__text">{item.label}</span>
-                      <span className="ad-service-capsule__check" aria-hidden="true">
-                        {isPicked ? '✓' : '+'}
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
-
-              {activeFilter === 'all' && filteredServices.length > 6 && (
-                <button
-                  type="button"
-                  className="ad-services-more-btn"
-                  onClick={() => setShowAllMobile((prev) => !prev)}
-                  aria-expanded={showAllMobile}
-                >
-                  {showAllMobile
-                    ? 'Show fewer capabilities'
-                    : `View all ${filteredServices.length} capabilities (+${filteredServices.length - 6})`}
-                </button>
-              )}
-            </div>
-
-            <div className="ad-flow-grid__form ad-reveal">
-              <AdLeadForm
-                platform={platform}
-                serviceTitle={service.title}
-                serviceSlug={service.slug}
-                selectedServices={selectedServices}
-                onToggleService={toggleServiceInterest}
-              />
-            </div>
-          </section>
-
-          {/* 3. Floating Festive Christmas & New Year Banner */}
-          <section className="ad-festive-float ad-reveal" id="holiday-offer" aria-label="Christmas and New Year seasonal offer">
-            <div
-              className="ad-festive-bg"
-              style={{ backgroundImage: `url(${TEMP_MEDIA.holidayBg})` }}
-              aria-hidden="true"
-            />
-            <div className="ad-festive-scrim" aria-hidden="true" />
-
-            <span className="ad-flake ad-flake--1" aria-hidden="true">
-              <SnowflakeSvg size={14} />
-            </span>
-            <span className="ad-flake ad-flake--2" aria-hidden="true">
-              <SparkleSvg size={11} />
-            </span>
-            <span className="ad-flake ad-flake--3" aria-hidden="true">
-              <SnowflakeSvg size={13} />
-            </span>
-            <span className="ad-flake ad-flake--4" aria-hidden="true">
-              <SparkleSvg size={12} />
-            </span>
-
-            <div className="ad-festive-inner">
-              <div>
-                <span className="ad-festive-badge">
-                  <FestiveTreeIcon size={14} />
-                  <span>Christmas &amp; New Year Offer</span>
-                </span>
-                <h2>Launch Your New Year Product &amp; AI Stack With Seasonal Sprint Offers!</h2>
-                <p>
-                  Ask about our festive Christmas &amp; New Year discounts on custom websites, SaaS MVPs, and AI
-                  workflow automation. Give us a call or message us today.
-                </p>
-              </div>
-
-              <div className="ad-festive-actions" id="closing-cta">
+              <div className="ad-contact-pills">
                 <a
                   href={`tel:+${WHATSAPP_NUMBER}`}
-                  className="ad-festive-btn ad-festive-btn--call"
+                  className="ad-contact-pill ad-contact-pill--call"
                   onClick={() => trackContactClick('phone', `+${WHATSAPP_NUMBER}`)}
                 >
-                  <PhoneIcon size={15} color="#0B172A" />
-                  <span>Give Us a Call</span>
+                  <PhoneIcon size={14} color="#FFFFFF" />
+                  <span>{PHONE_DISPLAY}</span>
                 </a>
                 <a
-                  href={holidayWaHref}
+                  href={contactWaHref}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="ad-festive-btn ad-festive-btn--wa"
+                  className="ad-contact-pill ad-contact-pill--wa"
                   onClick={() => trackContactClick('whatsapp', `+${WHATSAPP_NUMBER}`)}
                 >
-                  <WhatsAppIcon size={16} color="#FFFFFF" />
-                  <span>WhatsApp Offer</span>
+                  <WhatsAppIcon size={15} color="#0F766E" />
+                  <span>Chat on WhatsApp</span>
                 </a>
               </div>
             </div>
-          </section>
+          </div>
 
-          {/* 4. Open Contact Us (WhatsApp & Call Only) + Pinned Important Notes */}
-          <section className="ad-closing-split ad-reveal" id="contact-notes">
-            <div className="ad-open-contact">
-              <div className="ad-open-contact__seal" aria-hidden="true">
-                <PhoneIcon size={24} color="#FFFFFF" />
-              </div>
-
-              <div>
-                <h2 className="ad-open-contact__kicker">Contact Us</h2>
-                <div className="ad-open-contact__title">Talk Directly With Our Engineering Desk</div>
-                <p className="ad-open-contact__sub">
-                  Have a product idea, website revamp, or AI automation scope? Reach us instantly on WhatsApp or give us
-                  a call.
-                </p>
-
-                <div className="ad-contact-pills">
-                  <a
-                    href={`tel:+${WHATSAPP_NUMBER}`}
-                    className="ad-contact-pill ad-contact-pill--call"
-                    onClick={() => trackContactClick('phone', `+${WHATSAPP_NUMBER}`)}
-                  >
-                    <PhoneIcon size={14} color="#FFFFFF" />
-                    <span>{PHONE_DISPLAY}</span>
-                  </a>
-                  <a
-                    href={contactWaHref}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="ad-contact-pill ad-contact-pill--wa"
-                    onClick={() => trackContactClick('whatsapp', `+${WHATSAPP_NUMBER}`)}
-                  >
-                    <WhatsAppIcon size={15} color="#0F766E" />
-                    <span>Chat on WhatsApp</span>
-                  </a>
-                </div>
-              </div>
+          <aside className="ad-pinned-note" aria-label="Important notes">
+            <span className="ad-pinned-note__pin" aria-hidden="true"></span>
+            <h2 className="ad-pinned-note__head">Important Notes</h2>
+            <p className="ad-pinned-note__lead">
+              <CheckIcon size={14} color="#1D4ED8" />
+              <span>Scope &amp; custom quotation depend on:</span>
+            </p>
+            <ul className="ad-pinned-note__list">
+              <li>Monthly volume of transactions</li>
+              <li>Size &amp; structure of your business</li>
+              <li>Complexity of GST, TDS &amp; statutory accounts</li>
+            </ul>
+            <div className="ad-pinned-note__foot">
+              Contact us via call, WhatsApp, or the callback form above for your tailored quote.
             </div>
-
-            <aside className="ad-pinned-note" aria-label="Important notes">
-              <span className="ad-pinned-note__pin" aria-hidden="true"></span>
-              <h2 className="ad-pinned-note__head">Important Notes</h2>
-              <p className="ad-pinned-note__lead">
-                <CheckIcon size={14} color="#4338CA" />
-                <span>Scope &amp; custom quotation depend on:</span>
-              </p>
-              <ul className="ad-pinned-note__list">
-                <li>Application complexity &amp; custom AI / API integrations</li>
-                <li>Target platforms (Web app, SaaS portal, or Cloud backend)</li>
-                <li>Sprint timeline &amp; ongoing DevOps SLA requirements</li>
-              </ul>
-              <div className="ad-pinned-note__foot">
-                Contact us via call, WhatsApp, or the callback form above for your tailored roadmap &amp; quote.
-              </div>
-            </aside>
-          </section>
-        </main>
+          </aside>
+        </section>
+      </main>
       </div>
 
       <footer className="ad-footer">

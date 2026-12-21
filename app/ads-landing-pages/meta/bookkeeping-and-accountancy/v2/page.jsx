@@ -1,6 +1,6 @@
 import { notFound } from 'next/navigation';
-import { getServiceBySlug } from '../../../../lib/services-data';
-import BookkeepingMetaClient from './BookkeepingMetaClient';
+import { getServiceBySlug } from '../../../../../lib/services-data';
+import BookkeepingMetaClientV2 from './BookkeepingMetaClientV2';
 
 export const metadata = {
   title: 'Bookkeeping, GST & TDS Compliance — Request a Free Callback',
@@ -32,7 +32,7 @@ export default function BookkeepingMetaAdsPage() {
   if (!service) notFound();
 
   return (
-    <BookkeepingMetaClient
+    <BookkeepingMetaClientV2
       service={{
         slug: service.slug,
         title: service.title,
