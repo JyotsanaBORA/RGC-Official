@@ -3,6 +3,7 @@ import './revamp.css';
 import RevampGridBackdrop from '../../components/revamp/RevampGridBackdrop';
 import RevampHeader from '../../components/revamp/RevampHeader';
 import RevampHero from '../../components/revamp/RevampHero';
+import RevampContactSection from '../../components/revamp/RevampContactSection';
 
 export const metadata = {
   title: 'Homepage Revamp Preview',
@@ -26,11 +27,11 @@ export default function HomeV2Page() {
         {/* Section 2: Full-bleed Split Hero (Advertising Hook + Promotional Video + Transparent Action Strip) */}
         <RevampHero />
 
-        {/* Section 3 Placeholder: Services Carousel + Animated Avatar Preview */}
+        {/* Section 3 Placeholder: Services Carousel + Animated Avatar Preview (Scheduled last) */}
         <section className="rg-v2-section" id="services-v2">
           <div className="rg-v2-container">
             <div className="rg-v2-stage-card">
-              <span className="rg-v2-stage-eyebrow">Section 3 · Next Up</span>
+              <span className="rg-v2-stage-eyebrow">Section 3 · Deferred Until Last</span>
               <h2 className="rg-v2-stage-title">
                 Interactive Service Carousel &amp; Avatar Audio-Visual Stage
               </h2>
@@ -41,27 +42,8 @@ export default function HomeV2Page() {
           </div>
         </section>
 
-        {/* Section 4 & 5 Placeholder: Clients Marquee + 2-Col Contact */}
-        <section className="rg-v2-section" id="contact-v2">
-          <div className="rg-v2-container">
-            <div className="rg-v2-stage-grid-2">
-              <div className="rg-v2-stage-card">
-                <span className="rg-v2-stage-eyebrow">Section 5 · Left</span>
-                <h2 className="rg-v2-stage-title">Book a Call Form</h2>
-                <p className="rg-v2-stage-desc">
-                  Preserves `CustomServiceSelect`, `lead-draft` auto-save, and Razorpay ₹99 consultation checkout.
-                </p>
-              </div>
-              <div className="rg-v2-stage-card">
-                <span className="rg-v2-stage-eyebrow">Section 5 · Right</span>
-                <h2 className="rg-v2-stage-title">Get in Touch &amp; Address</h2>
-                <p className="rg-v2-stage-desc">
-                  Direct email, phone (`trackContactClick`), and Gurgaon corporate headquarters details.
-                </p>
-              </div>
-            </div>
-          </div>
-        </section>
+        {/* Section 4: Wireframe 2-Col Book a Call Form (Left) + Get in Touch & Address (Right) */}
+        <RevampContactSection />
       </main>
     </div>
   );
