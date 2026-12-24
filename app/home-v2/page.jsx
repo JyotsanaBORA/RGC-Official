@@ -3,6 +3,8 @@ import './revamp.css';
 import RevampGridBackdrop from '../../components/revamp/RevampGridBackdrop';
 import RevampHeader from '../../components/revamp/RevampHeader';
 import RevampHero from '../../components/revamp/RevampHero';
+import RevampClientMarquee from '../../components/revamp/RevampClientMarquee';
+import RevampFaq from '../../components/revamp/RevampFaq';
 import RevampContactSection from '../../components/revamp/RevampContactSection';
 
 export const metadata = {
@@ -42,8 +44,14 @@ export default function HomeV2Page() {
           </div>
         </section>
 
+        {/* Social Trust: Clients Logo Marquee */}
+        <RevampClientMarquee />
+
         {/* Section 4: Wireframe 2-Col Book a Call Form (Left) + Get in Touch & Address (Right) */}
         <RevampContactSection />
+
+        {/* FAQ Section */}
+        <RevampFaq />
       </main>
     </div>
   );
