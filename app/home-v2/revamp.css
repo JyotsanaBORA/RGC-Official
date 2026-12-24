@@ -67,9 +67,19 @@
   pointer-events: none;
   z-index: 0;
   background:
-    radial-gradient(42% 60% at 18% 20%, rgba(196, 255, 230, 0.65) 0%, transparent 72%),
-    radial-gradient(38% 55% at 82% 10%, rgba(139, 204, 185, 0.32) 0%, transparent 70%),
-    radial-gradient(30% 45% at 52% 0%, rgba(41, 56, 101, 0.09) 0%, transparent 72%);
+    radial-gradient(42% 60% at 18% 20%, rgba(196, 255, 230, 0.55) 0%, transparent 72%),
+    radial-gradient(38% 55% at 82% 10%, rgba(139, 204, 185, 0.28) 0%, transparent 70%),
+    radial-gradient(30% 45% at 52% 0%, rgba(41, 56, 101, 0.08) 0%, transparent 72%);
+}
+
+/* Full-page mouse-path square grid canvas */
+.rg-v2-grid-backdrop {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
 }
 
 [data-theme="dark"] .rg-v2-scope,
@@ -551,6 +561,198 @@ html.dark-theme .rg-v2-popover__cat {
   border-top: 1px solid var(--v2-border-subtle);
 }
 
+/* ═══════════════ SECTION 2: FULL-BLEED SPLIT HERO & TRANSPARENT ACTION STRIP ═══════════════ */
+.rg-v2-hero {
+  position: relative;
+  width: 100%;
+  padding: 0;
+  margin: 0;
+}
+
+.rg-v2-hero__bleed {
+  display: grid;
+  grid-template-columns: minmax(0, 40fr) minmax(0, 60fr);
+  align-items: stretch;
+  width: 100%;
+  padding: 0;
+  margin: 0;
+  min-height: 480px;
+}
+
+.rg-v2-hero__hook {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: clamp(24px, 3vw, 44px) clamp(16px, 2.5vw, 32px) clamp(24px, 3vw, 44px) clamp(16px, 2.2vw, 32px);
+}
+
+.rg-v2-hero__eyebrow {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: 8px;
+  padding: 6px 13px;
+  border-radius: var(--v2-radius-pill);
+  background: var(--v2-glass-pill);
+  -webkit-backdrop-filter: var(--v2-glass-blur);
+  backdrop-filter: var(--v2-glass-blur);
+  border: 1px solid var(--v2-border-strong);
+  font-family: var(--font-display);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--v2-accent-secondary-deep);
+  margin-bottom: 16px;
+}
+
+.rg-v2-hero__title {
+  font-family: var(--font-display);
+  font-size: clamp(26px, 3.1vw, 44px);
+  font-weight: 800;
+  line-height: 1.12;
+  letter-spacing: -0.025em;
+  color: var(--v2-ink-primary);
+  margin-bottom: 14px;
+}
+
+.rg-v2-hero__accent {
+  color: var(--v2-accent-primary);
+}
+
+[data-theme="dark"] .rg-v2-hero__accent,
+html.dark-theme .rg-v2-hero__accent {
+  color: var(--v2-ink-on-inverse-accent);
+}
+
+.rg-v2-hero__subtitle {
+  font-size: clamp(14.5px, 1.15vw, 16.5px);
+  line-height: 1.65;
+  color: var(--v2-ink-secondary);
+  max-width: 54ch;
+  margin-bottom: 20px;
+}
+
+.rg-v2-hero__pillars {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.rg-v2-hero__pillar {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 12px;
+  border-radius: var(--v2-radius-pill);
+  background: var(--v2-glass-surface);
+  -webkit-backdrop-filter: var(--v2-glass-blur);
+  backdrop-filter: var(--v2-glass-blur);
+  border: 1px solid var(--v2-border-subtle);
+  box-shadow: var(--v2-glass-highlight);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--v2-ink-primary);
+}
+
+/* Set height on Desktop (>=1024px) & seamless left-edge feather into hook panel */
+.rg-v2-hero__stage {
+  position: relative;
+  width: 100%;
+  height: 480px;
+  padding: 0;
+  margin: 0;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 14%, #000 100%);
+  mask-image: linear-gradient(90deg, transparent 0%, #000 14%, #000 100%);
+}
+
+.rg-v2-hero__video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  margin: 0;
+  object-fit: cover;
+  object-position: center center;
+}
+
+.rg-v2-hero__controls {
+  position: absolute;
+  right: 16px;
+  bottom: 16px;
+  z-index: 4;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px;
+  border-radius: var(--v2-radius-pill);
+  background: rgba(25, 35, 66, 0.56);
+  -webkit-backdrop-filter: var(--v2-glass-blur);
+  backdrop-filter: var(--v2-glass-blur);
+  border: 1px solid rgba(196, 255, 230, 0.22);
+  box-shadow: inset 0 1px 0 rgba(196, 255, 230, 0.18), 0 8px 24px rgba(8, 12, 26, 0.35);
+}
+
+.rg-v2-hero__ctrl-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid rgba(196, 255, 230, 0.18);
+  background: rgba(255, 255, 255, 0.10);
+  color: #F3FBF7;
+  cursor: pointer;
+  transition: background-color 160ms ease, border-color 160ms ease, transform 160ms var(--v2-ease);
+}
+
+.rg-v2-hero__ctrl-btn:hover {
+  background: rgba(139, 204, 185, 0.28);
+  border-color: #8BCCB9;
+  transform: scale(1.05);
+}
+
+/* Transparent Action Strip with Title above Buttons */
+.rg-v2-hero-strip {
+  padding: 20px 0 8px;
+  background: transparent;
+}
+
+.rg-v2-hero-strip__bar {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 14px;
+  padding: 8px 0;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+}
+
+.rg-v2-hero-strip__title {
+  font-family: var(--font-display);
+  font-size: clamp(15px, 1.4vw, 18px);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--v2-ink-primary);
+}
+
+.rg-v2-hero-strip__actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.rg-v2-hero-strip__btn {
+  min-height: 44px;
+  padding: 11px 24px;
+  font-size: 14px;
+}
+
 /* ═══════════════ WIREFRAME SECTION SCAFFOLDING ═══════════════ */
 .rg-v2-main {
   position: relative;
@@ -616,7 +818,7 @@ html.dark-theme .rg-v2-popover__cat {
    Desktop: >= 1024px | Tablet: 420px - 1023px | Mobile: < 420px
    ═══════════════════════════════════════════════════════════════ */
 
-/* Tablet & Mobile (< 1024px): Switch inline nav to hamburger dropdown; keep Brand Title visible */
+/* Tablet & Mobile (< 1024px): Switch inline nav to hamburger dropdown; stack hero vertically with top-edge video feather */
 @media (max-width: 1023px) {
   .rg-v2-nav {
     display: none;
@@ -624,6 +826,21 @@ html.dark-theme .rg-v2-popover__cat {
 
   .rg-v2-hamburger {
     display: inline-flex;
+  }
+
+  .rg-v2-hero__bleed {
+    grid-template-columns: 1fr;
+    min-height: auto;
+  }
+
+  .rg-v2-hero__hook {
+    padding: 24px 4% 18px;
+  }
+
+  .rg-v2-hero__stage {
+    height: 320px;
+    -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 14%, #000 100%);
+    mask-image: linear-gradient(180deg, transparent 0%, #000 14%, #000 100%);
   }
 }
 
@@ -778,6 +995,46 @@ html.dark-theme .rg-v2-popover__cat {
 
   .rg-v2-stage-grid-2 {
     grid-template-columns: 1fr;
+  }
+
+  .rg-v2-hero__stage {
+    height: 230px;
+  }
+
+  .rg-v2-hero__hook {
+    padding: 18px 4% 14px;
+  }
+
+  .rg-v2-hero__controls {
+    right: 10px;
+    bottom: 10px;
+    padding: 4px;
+    gap: 6px;
+  }
+
+  .rg-v2-hero__ctrl-btn {
+    width: 30px;
+    height: 30px;
+  }
+
+  .rg-v2-hero-strip {
+    padding: 14px 0 4px;
+  }
+
+  .rg-v2-hero-strip__bar {
+    gap: 10px;
+    padding: 4px 0;
+  }
+
+  .rg-v2-hero-strip__actions {
+    width: 100%;
+    gap: 10px;
+  }
+
+  .rg-v2-hero-strip__btn {
+    flex: 1 1 0;
+    padding: 10px 12px;
+    font-size: 13px;
   }
 }
 

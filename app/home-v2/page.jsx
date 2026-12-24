@@ -1,6 +1,8 @@
 import ReactDOM from 'react-dom';
 import './revamp.css';
+import RevampGridBackdrop from '../../components/revamp/RevampGridBackdrop';
 import RevampHeader from '../../components/revamp/RevampHeader';
+import RevampHero from '../../components/revamp/RevampHero';
 
 export const metadata = {
   title: 'Homepage Revamp Preview',
@@ -17,29 +19,18 @@ export default function HomeV2Page() {
 
   return (
     <div className="rg-v2-scope">
+      <RevampGridBackdrop />
       <RevampHeader />
 
       <main className="rg-v2-main">
-        {/* Section 2 Placeholder: Hero Video + Action Strip */}
-        <section className="rg-v2-section" id="top-v2">
-          <div className="rg-v2-container">
-            <div className="rg-v2-stage-card">
-              <span className="rg-v2-stage-eyebrow">Section 2 · Next Up</span>
-              <h1 className="rg-v2-stage-title">
-                Hero Promotional Video &amp; Action Strip
-              </h1>
-              <p className="rg-v2-stage-desc">
-                Header is live on <code>/home-v2</code> with Apple-style frosted glass tokens (`#293865`, `#843054`, `#8BCCB9`, `#C4FFE6`). Ready to build Section 2 (Promotional video + Our Services / Book a Call strip) next.
-              </p>
-            </div>
-          </div>
-        </section>
+        {/* Section 2: Full-bleed Split Hero (Advertising Hook + Promotional Video + Transparent Action Strip) */}
+        <RevampHero />
 
         {/* Section 3 Placeholder: Services Carousel + Animated Avatar Preview */}
         <section className="rg-v2-section" id="services-v2">
           <div className="rg-v2-container">
             <div className="rg-v2-stage-card">
-              <span className="rg-v2-stage-eyebrow">Section 3 · Planned</span>
+              <span className="rg-v2-stage-eyebrow">Section 3 · Next Up</span>
               <h2 className="rg-v2-stage-title">
                 Interactive Service Carousel &amp; Avatar Audio-Visual Stage
               </h2>
