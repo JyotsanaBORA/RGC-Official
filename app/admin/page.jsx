@@ -2,9 +2,78 @@
 
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { PAYMENT_STATUS, CALL_STATUS, paymentStatusInfo, callStatusInfo, isCallbackRequest, leadStatusKey } from '../../lib/lead-status';
+import { PAYMENT_STATUS, CALL_STATUS, paymentStatusInfo, callStatusInfo, isCallbackRequest, isHomepageCallback, leadStatusKey } from '../../lib/lead-status';
 import AdminHiringTab from './AdminHiringTab';
 import AdminLandingLeadsTab, { isLandingPageLead } from './AdminLandingLeadsTab';
+
+const MESSAGE_PREVIEW_LIMIT = 120;
+
+function ExpandableLeadMessage({ message }) {
+  const [expanded, setExpanded] = useState(false);
+  const text = typeof message === 'string' ? message.trim() : '';
+  if (!text) return null;
+
+  const isLong = text.length > MESSAGE_PREVIEW_LIMIT;
+  const shown =
+    isLong && !expanded
+      ? `${text.slice(0, MESSAGE_PREVIEW_LIMIT).trimEnd()}…`
+      : text;
+
+  return (
+    <div
+      style={{
+        marginTop: '6px',
+        padding: '7px 9px',
+        borderRadius: '6px',
+        background: '#F8FAFC',
+        border: '1px solid #E2E8F0',
+        maxWidth: '290px',
+      }}
+    >
+      <div
+        style={{
+          fontSize: '10px',
+          fontWeight: '700',
+          textTransform: 'uppercase',
+          letterSpacing: '0.05em',
+          color: '#64748B',
+          marginBottom: '2px',
+        }}
+      >
+        Requirement / Message
+      </div>
+      <div
+        style={{
+          fontSize: '12px',
+          lineHeight: '1.45',
+          color: '#334155',
+          whiteSpace: 'pre-wrap',
+          wordBreak: 'break-word',
+        }}
+      >
+        {shown}
+      </div>
+      {isLong && (
+        <button
+          type="button"
+          onClick={() => setExpanded((prev) => !prev)}
+          style={{
+            marginTop: '4px',
+            padding: 0,
+            border: 'none',
+            background: 'transparent',
+            color: '#1D4ED8',
+            fontSize: '11px',
+            fontWeight: '700',
+            cursor: 'pointer',
+          }}
+        >
+          {expanded ? 'See less' : 'See more'}
+        </button>
+      )}
+    </div>
+  );
+}
 
 export default function AdminPage() {
   const [workspace, setWorkspace] = useState('crm'); // 'crm' | 'landing_pages' | 'hiring'
@@ -242,7 +311,8 @@ export default function AdminPage() {
     const companyMatch = (order.customerCompany || '').toLowerCase().includes(q);
     const orderMatch = (order.orderId || '').toLowerCase().includes(q);
     const reasonMatch = (order.failureReason || '').toLowerCase().includes(q);
-    return nameMatch || emailMatch || phoneMatch || companyMatch || orderMatch || reasonMatch;
+    const messageMatch = (order.notes?.message || '').toLowerCase().includes(q);
+    return nameMatch || emailMatch || phoneMatch || companyMatch || orderMatch || reasonMatch || messageMatch;
   });
 
   if (loading) {
@@ -776,6 +846,7 @@ export default function AdminPage() {
                               🎯 Interested: {order.interestedPlan}
                             </div>
                           )}
+                          <ExpandableLeadMessage message={order.notes?.message} />
                           {order.reminderSentAt && (
                             <div style={{ fontSize: '11px', color: '#475569', marginTop: '2px' }}>
                               📧 Booking reminder emailed {new Date(order.reminderSentAt).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })}
@@ -916,7 +987,7 @@ export default function AdminPage() {
                                 📞 Callback Requested
                               </span>
                               <div style={{ fontSize: '11px', color: '#1E40AF', marginTop: '4px', lineHeight: '1.35' }}>
-                                Ad landing page, no payment
+                                {isHomepageCallback(order) ? 'RGC Homepage, no payment' : 'Ad landing page, no payment'}
                               </div>
                             </div>
                           ) : order.status === 'abandoned' ? (

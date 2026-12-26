@@ -2,10 +2,12 @@
 
 import React, { useState, useRef, useEffect } from 'react';
 import CustomServiceSelect from '../CustomServiceSelect';
-import { trackLeadSubmission, trackContactClick } from '../../lib/analytics/events';
-import { startConsultationPayment } from '../../lib/payment';
+import {
+  trackLeadSubmission,
+  trackContactClick,
+  trackMetaEvent,
+} from '../../lib/analytics/events';
 import { getAttributionData } from '../../lib/analytics/attribution';
-import { CONSULTATION, getPackageCharge } from '../../lib/packages-data';
 import {
   hasDraftContact,
   getOrCreateSessionId,
@@ -15,8 +17,6 @@ import {
 } from '../../lib/draft-client';
 
 const CONTACT_DRAFT_STORAGE_KEY = 'rg_contact_lead_id';
-
-const consultCharge = getPackageCharge(CONSULTATION);
 
 const CONTACTS = [
   {
@@ -53,37 +53,42 @@ export default function RevampContactSection() {
     message: '',
   });
   const [loading, setLoading] = useState(false);
-  const [paymentSuccess, setPaymentSuccess] = useState(null);
-  const [paymentError, setPaymentError] = useState(null);
+  const [submitSuccess, setSubmitSuccess] = useState(null);
+  const [submitError, setSubmitError] = useState(null);
 
   const leadIdRef = useRef(null);
   const debounceTimerRef = useRef(null);
   const lastSavedSnapshotRef = useRef('');
-  const latestStateRef = useRef({ formData, loading, paymentSuccess });
+  const latestStateRef = useRef({ formData, loading, submitSuccess });
 
   useEffect(() => {
-    latestStateRef.current = { formData, loading, paymentSuccess };
-  }, [formData, loading, paymentSuccess]);
+    latestStateRef.current = { formData, loading, submitSuccess };
+  }, [formData, loading, submitSuccess]);
 
   useEffect(() => {
     leadIdRef.current = getOrCreateSessionId(CONTACT_DRAFT_STORAGE_KEY, 'lead');
   }, []);
 
-  const buildDraftPayload = (dataToSave) => ({
+  const buildLeadPayload = (dataToSave, { isFinalSubmit = false } = {}) => ({
     leadId: leadIdRef.current || getOrCreateSessionId(CONTACT_DRAFT_STORAGE_KEY, 'lead'),
     name: dataToSave.name,
     email: dataToSave.email,
     phone: dataToSave.phone,
     company: dataToSave.company,
     service: dataToSave.service || 'Strategic Business Consultancy',
-    selectedPackage: CONSULTATION.name,
-    packageId: CONSULTATION.id,
-    packagePrice: CONSULTATION.price,
-    amount: Math.round(consultCharge.total * 100),
+    selectedPackage: 'Callback Request',
+    packageId: 'homepage-v2-callback',
+    packagePrice: 0,
+    amount: 0,
     attribution: getAttributionData(),
+    failureReason: isFinalSubmit
+      ? 'Callback requested via Homepage Revamp'
+      : 'Left in form before submitting callback',
     notes: {
       message: dataToSave.message,
-      form_source: 'contact_page',
+      lead_source: 'rgc_homepage',
+      form_source: 'rgc_homepage_callback',
+      lead_stage: isFinalSubmit ? 'homepage_callback_submitted' : 'abandoned_in_form',
     },
   });
 
@@ -97,24 +102,31 @@ export default function RevampContactSection() {
       (d.message || '').trim(),
     ]);
 
-  const saveLeadDraft = async (dataToSave = formData, { beacon = false } = {}) => {
-    if (!hasDraftContact(dataToSave.phone, dataToSave.email)) return;
+  const persistLead = async (
+    dataToSave = formData,
+    { isFinalSubmit = false, beacon = false } = {}
+  ) => {
+    if (!isFinalSubmit && !hasDraftContact(dataToSave.phone, dataToSave.email)) {
+      return { ok: false };
+    }
 
     const snapshot = getSnapshot(dataToSave);
-    if (snapshot === lastSavedSnapshotRef.current) return;
+    if (!isFinalSubmit && snapshot === lastSavedSnapshotRef.current) {
+      return { ok: true, leadId: leadIdRef.current };
+    }
 
     if (!leadIdRef.current) {
       leadIdRef.current = getOrCreateSessionId(CONTACT_DRAFT_STORAGE_KEY, 'lead');
     }
 
     lastSavedSnapshotRef.current = snapshot;
-    const payload = buildDraftPayload(dataToSave);
+    const payload = buildLeadPayload(dataToSave, { isFinalSubmit });
 
     if (beacon) {
       if (!sendDraftBeacon('/api/lead-draft', payload)) {
         lastSavedSnapshotRef.current = '';
       }
-      return;
+      return { ok: true };
     }
 
     try {
@@ -124,25 +136,28 @@ export default function RevampContactSection() {
         body: JSON.stringify(payload),
       });
 
+      const json = await res.json().catch(() => ({}));
       if (res.ok) {
-        const json = await res.json();
         if (json.leadId) {
           leadIdRef.current = json.leadId;
           setSessionId(CONTACT_DRAFT_STORAGE_KEY, json.leadId);
         }
-      } else {
-        lastSavedSnapshotRef.current = '';
+        return { ok: true, leadId: json.leadId || leadIdRef.current };
       }
+
+      lastSavedSnapshotRef.current = '';
+      return { ok: false, error: json.error || 'Could not save your request. Please try again.' };
     } catch (_) {
       lastSavedSnapshotRef.current = '';
+      return { ok: false, error: 'Network error. Please retry or reach us via WhatsApp.' };
     }
   };
 
   useEffect(() => {
     const flushOnExit = () => {
-      const { formData: fd, loading: isLoading, paymentSuccess: done } = latestStateRef.current;
+      const { formData: fd, loading: isLoading, submitSuccess: done } = latestStateRef.current;
       if (isLoading || done) return;
-      saveLeadDraft(fd, { beacon: true });
+      persistLead(fd, { isFinalSubmit: false, beacon: true });
     };
     const onVisibility = () => {
       if (document.visibilityState === 'hidden') flushOnExit();
@@ -164,63 +179,49 @@ export default function RevampContactSection() {
     if (name === 'phone' || name === 'email' || name === 'name') {
       if (debounceTimerRef.current) clearTimeout(debounceTimerRef.current);
       debounceTimerRef.current = setTimeout(() => {
-        saveLeadDraft(nextData);
+        persistLead(nextData, { isFinalSubmit: false });
       }, 1800);
     }
   };
 
   const handleBlur = () => {
     if (debounceTimerRef.current) clearTimeout(debounceTimerRef.current);
-    saveLeadDraft(formData);
+    persistLead(formData, { isFinalSubmit: false });
   };
 
   const handleFormSubmit = async (e) => {
     e.preventDefault();
     if (debounceTimerRef.current) clearTimeout(debounceTimerRef.current);
     setLoading(true);
-    setPaymentError(null);
+    setSubmitError(null);
+
+    const result = await persistLead(formData, { isFinalSubmit: true });
+
+    if (!result.ok) {
+      setLoading(false);
+      setSubmitError(result.error || 'Unable to submit your request right now.');
+      return;
+    }
 
     trackLeadSubmission({
+      form_name: 'homepage_revamp_callback',
       service: formData.service,
-      amount: consultCharge.total,
+      company: formData.company,
+      amount: 0,
+    });
+    trackMetaEvent('Schedule', {
+      content_name: formData.service,
+      lead_id: result.leadId || '',
     });
 
-    try {
-      await startConsultationPayment({
-        customer: {
-          leadId: leadIdRef.current,
-          name: formData.name,
-          email: formData.email,
-          phone: formData.phone,
-          company: formData.company,
-          message: formData.message,
-        },
-        serviceName: formData.service || 'Strategic Business Consultancy',
-        amount: consultCharge.total,
-        onSuccess: (data) => {
-          clearSessionId(CONTACT_DRAFT_STORAGE_KEY);
-          setLoading(false);
-          setPaymentSuccess({
-            name: formData.name,
-            email: formData.email,
-            orderId: data.orderId,
-            paymentId: data.paymentId,
-            service: formData.service,
-          });
-        },
-        onFailure: (errMsg) => {
-          setLoading(false);
-          setPaymentError(errMsg || 'Payment was unsuccessful.');
-        },
-        onCancel: () => {
-          setLoading(false);
-          setPaymentError('Payment window was dismissed. A notification has been sent to your email.');
-        },
-      });
-    } catch (err) {
-      setLoading(false);
-      setPaymentError(err.message || 'Error initializing payment gateway.');
-    }
+    clearSessionId(CONTACT_DRAFT_STORAGE_KEY);
+    setLoading(false);
+    setSubmitSuccess({
+      name: formData.name,
+      email: formData.email,
+      leadId: result.leadId || leadIdRef.current,
+      service: formData.service,
+    });
   };
 
   return (
@@ -239,42 +240,36 @@ export default function RevampContactSection() {
               </p>
             </div>
 
-            {paymentSuccess ? (
+            {submitSuccess ? (
               <div className="rg-v2-success-card" role="status">
-                <div className="rg-v2-success-card__icon" aria-hidden="true">✓</div>
-                <h3 className="rg-v2-success-card__title">Consultation Confirmed!</h3>
-                <p className="rg-v2-success-card__msg">
-                  Thank you, <strong>{paymentSuccess.name || 'Partner'}</strong>. Your strategic consultation session has been booked.
-                </p>
-
-                <div className="rg-v2-success-card__meta">
-                  <div>
-                    <span>Order ID</span>
-                    <code>{paymentSuccess.orderId}</code>
-                  </div>
-                  <div>
-                    <span>Payment ID</span>
-                    <code>{paymentSuccess.paymentId}</code>
-                  </div>
+                <div className="rg-v2-success-card__icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round">
+                    <polyline points="20 6 9 17 4 12" />
+                  </svg>
                 </div>
-
-                <p className="rg-v2-success-card__invoice">
-                  Official tax invoice with GST breakdown has been emailed to{' '}
-                  <strong>{paymentSuccess.email}</strong>.
+                <h3 className="rg-v2-success-card__title">Callback Request Confirmed!</h3>
+                <p className="rg-v2-success-card__msg">
+                  Thank you, <strong>{submitSuccess.name || 'Partner'}</strong>. Our team has received your request for{' '}
+                  <strong>{submitSuccess.service}</strong> and will reach out within one business day.
                 </p>
+
+                {submitSuccess.leadId && (
+                  <div className="rg-v2-success-card__meta">
+                    <div>
+                      <span>Reference ID</span>
+                      <code>{submitSuccess.leadId}</code>
+                    </div>
+                    <div>
+                      <span>Work Email</span>
+                      <code>{submitSuccess.email}</code>
+                    </div>
+                  </div>
+                )}
 
                 <div className="rg-v2-success-card__actions">
                   <a
-                    href={`/invoice/${paymentSuccess.orderId}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="rg-v2-btn rg-v2-btn--glass"
-                  >
-                    Download Invoice (PDF)
-                  </a>
-                  <a
                     href={`https://wa.me/919818224995?text=${encodeURIComponent(
-                      `Hi Reddington Global, I have booked a consultation @ ₹99 (Order: ${paymentSuccess.orderId}). Here are my details.`
+                      `Hi Reddington Global, I have requested a 1-on-1 call for ${submitSuccess.service} (Ref: ${submitSuccess.leadId}).`
                     )}`}
                     target="_blank"
                     rel="noopener noreferrer"
@@ -285,7 +280,9 @@ export default function RevampContactSection() {
                   <button
                     type="button"
                     onClick={() => {
-                      setPaymentSuccess(null);
+                      setSubmitSuccess(null);
+                      lastSavedSnapshotRef.current = '';
+                      leadIdRef.current = getOrCreateSessionId(CONTACT_DRAFT_STORAGE_KEY, 'lead');
                       setFormData({
                         name: '',
                         company: '',
@@ -303,13 +300,17 @@ export default function RevampContactSection() {
               </div>
             ) : (
               <form id="contactForm" className="rg-v2-form" onSubmit={handleFormSubmit}>
-                {paymentError && (
+                {submitError && (
                   <div className="rg-v2-form__error" role="alert">
-                    <span aria-hidden="true">⚠️</span>
+                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ flexShrink: 0, marginTop: '1px' }}>
+                      <path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
+                      <line x1="12" y1="9" x2="12" y2="13" />
+                      <line x1="12" y1="17" x2="12.01" y2="17" />
+                    </svg>
                     <div>
-                      <strong>Payment Alert:</strong> {paymentError}
+                      <strong>Submission Alert:</strong> {submitError}
                       <div className="rg-v2-form__error-sub">
-                        A status update was sent to your email. You can check your payment details and retry below.
+                        Please verify your contact details and try again, or message us directly via WhatsApp.
                       </div>
                     </div>
                   </div>
@@ -425,9 +426,7 @@ export default function RevampContactSection() {
                   className="rg-v2-btn rg-v2-btn--primary rg-v2-form__submit"
                 >
                   <span>
-                    {loading
-                      ? 'Initializing Payment Gateway...'
-                      : 'Proceed to Book a Call'}
+                    {loading ? 'Submitting Request...' : 'Proceed to Book a Call'}
                   </span>
                   <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
                     <path d="M4 10h12M11 5l5 5-5 5" strokeLinecap="round" strokeLinejoin="round" />
@@ -439,7 +438,7 @@ export default function RevampContactSection() {
                     <path d="M8 1a7 7 0 100 14A7 7 0 008 1zm0 3a.75.75 0 110 1.5A.75.75 0 018 4zm1 8H7v-5h2v5z" />
                   </svg>
                   <span>
-                    Instant Razorpay checkout (UPI, Cards, Netbanking). Tax invoice dispatched immediately on success.
+                    Your details stay confidential. A senior practice advisor will contact you within one business day.
                   </span>
                 </p>
               </form>

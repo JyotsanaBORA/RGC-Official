@@ -537,7 +537,11 @@ export default function RevampServiceShowcase() {
                     <ul className="rg-v2-svc-card__list">
                       {svc.highlights.map((item) => (
                         <li key={item}>
-                          <span className="rg-v2-svc-card__check" aria-hidden="true">✓</span>
+                          <span className="rg-v2-svc-card__check" aria-hidden="true">
+                            <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+                              <polyline points="3 8.5 6.5 12 13 4" />
+                            </svg>
+                          </span>
                           <span>{item}</span>
                         </li>
                       ))}

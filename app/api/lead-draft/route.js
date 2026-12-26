@@ -98,12 +98,14 @@ export async function POST(req) {
     };
 
     const rawLeadId = String(body.leadId || '').trim();
+    const isCallbackStage = (stage) =>
+      stage === 'ad_callback_submitted' || stage === 'homepage_callback_submitted';
 
     // 1. Check existing record by client leadId (never downgrade an active/paid order or overwrite a submitted callback)
     if (rawLeadId) {
       const existingById = await Order.findOne({ orderId: rawLeadId }).select('_id orderId status notes.lead_stage').lean();
       if (existingById) {
-        const isAlreadySubmitted = existingById.notes?.lead_stage === 'ad_callback_submitted';
+        const isAlreadySubmitted = isCallbackStage(existingById.notes?.lead_stage);
         if (existingById.status === 'abandoned' && !isAlreadySubmitted) {
           await Order.updateOne({ _id: existingById._id, status: 'abandoned' }, { $set: updatePayload });
           return NextResponse.json({
@@ -113,7 +115,7 @@ export async function POST(req) {
           });
         }
         // Same visitor submitting the callback form again (double-click, re-submit): refresh their details, no duplicate lead
-        if (isAlreadySubmitted && body.notes?.lead_stage === 'ad_callback_submitted') {
+        if (isAlreadySubmitted && isCallbackStage(body.notes?.lead_stage)) {
           await Order.updateOne({ _id: existingById._id, status: 'abandoned' }, { $set: updatePayload });
           return NextResponse.json({
             success: true,
@@ -121,7 +123,7 @@ export async function POST(req) {
             message: 'Callback request updated',
           });
         }
-        if (!isAlreadySubmitted || body.notes?.lead_stage !== 'ad_callback_submitted') {
+        if (!isAlreadySubmitted || !isCallbackStage(body.notes?.lead_stage)) {
           return NextResponse.json({
             success: true,
             leadId: existingById.orderId,
@@ -141,7 +143,7 @@ export async function POST(req) {
       const draftScopeFilter = {
         status: 'abandoned',
         service,
-        'notes.lead_stage': { $ne: 'ad_callback_submitted' },
+        'notes.lead_stage': { $nin: ['ad_callback_submitted', 'homepage_callback_submitted'] },
         $or: contactConditions,
       };
       if (body.notes?.service_slug) {
