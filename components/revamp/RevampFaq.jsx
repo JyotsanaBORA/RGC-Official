@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { trackMetaCustom, trackEvent } from '../../lib/analytics/events';
 
@@ -33,27 +33,72 @@ const DEFAULT_FAQS = [
 
 export default function RevampFaq({ faqs = DEFAULT_FAQS }) {
   const [openIdx, setOpenIdx] = useState(0);
+  const sectionRef = useRef(null);
+  const gridRef = useRef(null);
+
+  const visibleFaqs = (faqs || DEFAULT_FAQS).slice(0, 3);
+
+  useEffect(() => {
+    const sectionEl = sectionRef.current;
+    const gridEl = gridRef.current;
+    if (!sectionEl || !gridEl) return undefined;
+
+    let ticking = false;
+
+    const updateFaqViewportState = () => {
+      ticking = false;
+      const vh = window.innerHeight || 1;
+      const rect = sectionEl.getBoundingClientRect();
+      const visibleHeight = Math.max(0, Math.min(vh, rect.bottom) - Math.max(0, rect.top));
+      const baseHeight = Math.max(1, Math.min(vh, rect.height));
+      const coverage = visibleHeight / baseHeight;
+      const rawProgress = Math.min(1, Math.max(0, (coverage - 0.05) / 0.70));
+      const eased = rawProgress * rawProgress * (3 - 2 * rawProgress);
+      gridEl.style.setProperty('--rg-faq-p', eased.toFixed(4));
+    };
+
+    const onScroll = () => {
+      if (!ticking) {
+        ticking = true;
+        window.requestAnimationFrame(updateFaqViewportState);
+      }
+    };
+
+    updateFaqViewportState();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll, { passive: true });
+
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+    };
+  }, []);
 
   const toggle = (idx) => {
     const isOpening = openIdx !== idx;
     setOpenIdx(isOpening ? idx : -1);
 
-    if (isOpening && faqs[idx]) {
+    if (isOpening && visibleFaqs[idx]) {
       trackMetaCustom('FaqQuestionViewed', {
-        question: faqs[idx].q,
+        question: visibleFaqs[idx].q,
         service: 'Homepage Revamp',
       });
       trackEvent('faq_interaction', {
-        question: faqs[idx].q,
+        question: visibleFaqs[idx].q,
         service: 'Homepage Revamp',
       });
     }
   };
 
   return (
-    <section className="rg-v2-section rg-v2-faq" id="faq-v2" aria-label="Frequently Asked Questions">
+    <section
+      ref={sectionRef}
+      className="rg-v2-section rg-v2-faq"
+      id="faq-v2"
+      aria-label="Frequently Asked Questions"
+    >
       <div className="rg-v2-container">
-        <div className="rg-v2-faq__grid">
+        <div ref={gridRef} className="rg-v2-faq__grid">
           <div className="rg-v2-faq__intro">
             <span className="rg-v2-contact__eyebrow-line">Common Questions</span>
             <h2 className="rg-v2-faq__title">
@@ -64,17 +109,14 @@ export default function RevampFaq({ faqs = DEFAULT_FAQS }) {
               Clear answers on onboarding speed, pricing structure, compliance, and how our engineering, finance, and vetting teams work together.
             </p>
             <div className="rg-v2-faq__cta-row">
-              <a href="#contact-v2" className="rg-v2-btn rg-v2-btn--primary">
-                Book a Call
-              </a>
-              <Link href="/faq" className="rg-v2-btn rg-v2-btn--glass">
+              <Link href="/faq" className="rg-v2-btn rg-v2-btn--primary">
                 View All FAQs →
               </Link>
             </div>
           </div>
 
           <div className="rg-v2-faq__list">
-            {faqs.map((item, idx) => {
+            {visibleFaqs.map((item, idx) => {
               const isOpen = openIdx === idx;
               const panelId = `rg-v2-faq-panel-${idx}`;
               const btnId = `rg-v2-faq-btn-${idx}`;
