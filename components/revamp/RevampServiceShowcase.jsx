@@ -148,7 +148,6 @@ export default function RevampServiceShowcase() {
 
   const [activeIdx, setActiveIdx] = useState(0);
   const [isSectionActive, setIsSectionActive] = useState(false);
-  const [visibilityOpacity, setVisibilityOpacity] = useState(1);
   const [isPlaying, setIsPlaying] = useState(false);
   const [autoAudioEnabled, setAutoAudioEnabled] = useState(true);
   const [audioProgress, setAudioProgress] = useState(0);
@@ -273,44 +272,59 @@ export default function RevampServiceShowcase() {
     if (!el) return;
 
     let ticking = false;
+    let lastOpacityStr = '';
+    let lastActiveClass = null;
 
     const updateFromScroll = () => {
       ticking = false;
+      // Read phase: single layout read before any DOM writes (prevents forced reflow)
       const rect = el.getBoundingClientRect();
       const vh = window.innerHeight || 1;
+      const scrollable = rect.height - vh;
 
       const visibleTop = Math.max(0, rect.top);
       const visibleBottom = Math.min(vh, rect.bottom);
       const visibleHeight = Math.max(0, visibleBottom - visibleTop);
       const viewportCoverage = visibleHeight / vh;
 
-      // Bidirectional fade-in / fade-out
+      // Bidirectional fade-in / fade-out (direct style update: zero React re-renders)
       const nextOpacity =
         visibleHeight <= 0
           ? 0.06
           : Math.min(1, Math.max(0.08, viewportCoverage / 0.28));
-      setVisibilityOpacity(nextOpacity);
+      const nextOpacityStr = nextOpacity.toFixed(3);
 
       // Section is considered "active" when pinned at viewport top or covering >= 70%
       const activeNow =
         visibleHeight > 0 &&
         (viewportCoverage >= 0.7 || (rect.top <= 16 && rect.bottom >= vh * 0.55));
-      setIsSectionActive(activeNow);
 
-      if (activeNow) {
-        document.documentElement.classList.add('rg-v2-showcase-active');
-      } else {
-        document.documentElement.classList.remove('rg-v2-showcase-active');
+      const shouldAutoDock =
+        visibleHeight > 0 &&
+        viewportCoverage >= 0.7 &&
+        !hasAutoDockedRef.current &&
+        rect.top > 12;
+
+      // Write phase
+      if (lastOpacityStr !== nextOpacityStr) {
+        lastOpacityStr = nextOpacityStr;
+        el.style.opacity = nextOpacityStr;
+      }
+
+      if (lastActiveClass !== activeNow) {
+        lastActiveClass = activeNow;
+        setIsSectionActive(activeNow);
+        if (activeNow) {
+          document.documentElement.classList.add('rg-v2-showcase-active');
+        } else {
+          document.documentElement.classList.remove('rg-v2-showcase-active');
+        }
       }
 
       if (visibleHeight <= 0) {
         hasAutoDockedRef.current = false;
         stopAudio();
-      } else if (
-        viewportCoverage >= 0.7 &&
-        !hasAutoDockedRef.current &&
-        rect.top > 12
-      ) {
+      } else if (shouldAutoDock) {
         // Bring top of Section 3 cleanly to top of viewport (header hides simultaneously)
         hasAutoDockedRef.current = true;
         window.scrollTo({
@@ -320,7 +334,6 @@ export default function RevampServiceShowcase() {
       }
 
       // Sticky scroll-runway -> active card index (0..total-1)
-      const scrollable = el.offsetHeight - vh;
       if (scrollable <= 0) return;
 
       const traveled = -rect.top;
@@ -400,7 +413,6 @@ export default function RevampServiceShowcase() {
       className="rg-v2-showcase"
       id="services-v2"
       aria-label="Interactive Services and Advisor Showcase"
-      style={{ opacity: visibilityOpacity }}
     >
       <audio
         ref={audioRef}

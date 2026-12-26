@@ -37,8 +37,8 @@
   --v2-glass-border: rgba(255, 255, 255, 0.78);
   --v2-glass-border-outer: rgba(23, 20, 92, 0.12);
   --v2-glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.88);
-  --v2-glass-blur: blur(20px) saturate(180%);
-  --v2-glass-blur-heavy: blur(28px) saturate(190%);
+  --v2-glass-blur: blur(12px) saturate(150%);
+  --v2-glass-blur-heavy: blur(16px) saturate(160%);
 
   --v2-shadow-sm: 0 2px 12px rgba(23, 20, 92, 0.06);
   --v2-shadow-glass: 0 10px 32px rgba(23, 20, 92, 0.09), 0 1px 3px rgba(23, 20, 92, 0.05);
@@ -67,6 +67,9 @@
   height: 460px;
   pointer-events: none;
   z-index: 0;
+  transform: translateZ(0);
+  will-change: transform;
+  contain: strict;
   background:
     radial-gradient(42% 60% at 18% 20%, rgba(93, 150, 120, 0.22) 0%, transparent 72%),
     radial-gradient(38% 55% at 82% 10%, rgba(230, 106, 50, 0.10) 0%, transparent 70%),
@@ -81,6 +84,9 @@
   height: 100%;
   pointer-events: none;
   z-index: 0;
+  transform: translateZ(0);
+  will-change: transform;
+  contain: strict;
 }
 
 [data-theme="dark"] .rg-v2-scope,
@@ -116,8 +122,8 @@ html.dark-theme .rg-v2-scope {
   --v2-glass-border: rgba(241, 245, 239, 0.18);
   --v2-glass-border-outer: rgba(241, 245, 239, 0.15);
   --v2-glass-highlight: inset 0 1px 0 rgba(241, 245, 239, 0.16);
-  --v2-glass-blur: blur(22px) saturate(180%);
-  --v2-glass-blur-heavy: blur(30px) saturate(190%);
+  --v2-glass-blur: blur(12px) saturate(150%);
+  --v2-glass-blur-heavy: blur(16px) saturate(160%);
 
   --v2-shadow-sm: 0 4px 14px rgba(7, 5, 32, 0.40);
   --v2-shadow-glass: 0 14px 38px rgba(7, 5, 32, 0.52), 0 1px 2px rgba(0, 0, 0, 0.25);
@@ -678,14 +684,17 @@ html.dark-theme .rg-v2-hero__accent {
   align-items: center;
   padding: 6px 12px;
   border-radius: var(--v2-radius-pill);
-  background: var(--v2-glass-surface);
-  -webkit-backdrop-filter: var(--v2-glass-blur);
-  backdrop-filter: var(--v2-glass-blur);
+  background: rgba(255, 255, 255, 0.80);
   border: 1px solid var(--v2-border-subtle);
   box-shadow: var(--v2-glass-highlight);
   font-size: 12px;
   font-weight: 600;
   color: var(--v2-ink-primary);
+}
+
+[data-theme="dark"] .rg-v2-hero__pillar,
+html.dark-theme .rg-v2-hero__pillar {
+  background: rgba(28, 25, 108, 0.78);
 }
 
 /* Set height on Desktop (>=1024px) & seamless left-edge feather into hook panel */
@@ -720,9 +729,7 @@ html.dark-theme .rg-v2-hero__accent {
   gap: 8px;
   padding: 6px;
   border-radius: var(--v2-radius-pill);
-  background: rgba(23, 20, 92, 0.62);
-  -webkit-backdrop-filter: var(--v2-glass-blur);
-  backdrop-filter: var(--v2-glass-blur);
+  background: rgba(23, 20, 92, 0.82);
   border: 1px solid rgba(241, 245, 239, 0.22);
   box-shadow: inset 0 1px 0 rgba(241, 245, 239, 0.18), 0 8px 24px rgba(7, 5, 32, 0.36);
 }
@@ -994,6 +1001,10 @@ html.dark-theme .rg-v2-showcase {
 
 .rg-v2-avatar-ring.is-idle .rg-v2-avatar-frame {
   animation: rgV2AvatarFloat 4.2s ease-in-out infinite;
+}
+
+html:not(.rg-v2-showcase-active) .rg-v2-avatar-ring.is-idle .rg-v2-avatar-frame {
+  animation-play-state: paused;
 }
 
 .rg-v2-avatar-ring.is-speaking .rg-v2-avatar-ring__pulse {
@@ -1373,7 +1384,6 @@ html.dark-theme .rg-v2-showcase {
   transform:
     translate3d(calc((1 - var(--rg-contact-p, 1)) * min(220px, 28vw)), 0, 0)
     scale(calc(0.96 + var(--rg-contact-p, 1) * 0.04));
-  transition: opacity 90ms linear, transform 100ms cubic-bezier(0.22, 1, 0.36, 1);
   will-change: opacity, transform;
 }
 
@@ -2002,7 +2012,6 @@ html.dark-theme .rg-v2-office__name:hover {
   transform-origin: center center;
   opacity: var(--rg-faq-p, 1);
   transform: scale(calc(0.62 + var(--rg-faq-p, 1) * 0.38));
-  transition: opacity 90ms linear, transform 100ms cubic-bezier(0.22, 1, 0.36, 1);
   will-change: opacity, transform;
 }
 
@@ -2042,17 +2051,25 @@ html.dark-theme .rg-v2-office__name:hover {
 
 .rg-v2-faq__item {
   border-radius: 16px;
-  background: var(--v2-glass-surface);
-  -webkit-backdrop-filter: var(--v2-glass-blur);
-  backdrop-filter: var(--v2-glass-blur);
+  background: rgba(255, 255, 255, 0.82);
   border: 1px solid var(--v2-border-subtle);
-  box-shadow: var(--v2-glass-highlight);
+  box-shadow: var(--v2-glass-highlight), var(--v2-shadow-sm);
   transition: border-color 180ms ease, background-color 180ms ease;
 }
 
 .rg-v2-faq__item.is-open {
-  background: var(--v2-glass-elevated);
+  background: rgba(255, 255, 255, 0.96);
   border-color: var(--v2-border-strong);
+}
+
+[data-theme="dark"] .rg-v2-faq__item,
+html.dark-theme .rg-v2-faq__item {
+  background: rgba(23, 20, 92, 0.78);
+}
+
+[data-theme="dark"] .rg-v2-faq__item.is-open,
+html.dark-theme .rg-v2-faq__item.is-open {
+  background: rgba(28, 25, 108, 0.92);
 }
 
 .rg-v2-faq__trigger {

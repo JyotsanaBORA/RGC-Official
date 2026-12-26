@@ -43,10 +43,12 @@ export default function RevampFaq({ faqs = DEFAULT_FAQS }) {
     const gridEl = gridRef.current;
     if (!sectionEl || !gridEl) return undefined;
 
-    let ticking = false;
+    let rafId = null;
+    let isNearViewport = false;
+    let lastProgress = '';
 
     const updateFaqViewportState = () => {
-      ticking = false;
+      rafId = null;
       const vh = window.innerHeight || 1;
       const rect = sectionEl.getBoundingClientRect();
       const visibleHeight = Math.max(0, Math.min(vh, rect.bottom) - Math.max(0, rect.top));
@@ -54,23 +56,58 @@ export default function RevampFaq({ faqs = DEFAULT_FAQS }) {
       const coverage = visibleHeight / baseHeight;
       const rawProgress = Math.min(1, Math.max(0, (coverage - 0.05) / 0.70));
       const eased = rawProgress * rawProgress * (3 - 2 * rawProgress);
-      gridEl.style.setProperty('--rg-faq-p', eased.toFixed(4));
+      const nextProgress = eased.toFixed(4);
+      if (lastProgress !== nextProgress) {
+        lastProgress = nextProgress;
+        gridEl.style.setProperty('--rg-faq-p', nextProgress);
+      }
     };
 
     const onScroll = () => {
-      if (!ticking) {
-        ticking = true;
-        window.requestAnimationFrame(updateFaqViewportState);
+      if (rafId === null) {
+        rafId = window.requestAnimationFrame(updateFaqViewportState);
+      }
+    };
+
+    const toggleListeners = (active) => {
+      if (active === isNearViewport) return;
+      isNearViewport = active;
+      if (active) {
+        window.addEventListener('scroll', onScroll, { passive: true });
+        window.addEventListener('resize', onScroll, { passive: true });
+        updateFaqViewportState();
+      } else {
+        window.removeEventListener('scroll', onScroll);
+        window.removeEventListener('resize', onScroll);
+        if (rafId !== null) {
+          window.cancelAnimationFrame(rafId);
+          rafId = null;
+        }
+        if (lastProgress !== '0.0000') {
+          lastProgress = '0.0000';
+          gridEl.style.setProperty('--rg-faq-p', '0.0000');
+        }
       }
     };
 
     updateFaqViewportState();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', onScroll, { passive: true });
+
+    let io;
+    if (typeof IntersectionObserver !== 'undefined') {
+      io = new IntersectionObserver(
+        (entries) => {
+          if (entries[0]) toggleListeners(entries[0].isIntersecting);
+        },
+        { rootMargin: '260px 0px' }
+      );
+      io.observe(sectionEl);
+    } else {
+      toggleListeners(true);
+    }
 
     return () => {
-      window.removeEventListener('scroll', onScroll);
-      window.removeEventListener('resize', onScroll);
+      if (io) io.disconnect();
+      toggleListeners(false);
     };
   }, []);
 

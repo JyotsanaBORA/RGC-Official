@@ -76,26 +76,30 @@ export default function RevampContactSection() {
     const gridEl = gridRef.current;
     if (!sectionEl || !gridEl) return undefined;
 
-    let ticking = false;
+    let rafId = null;
+    let isNearViewport = false;
+    let lastVisible = null;
+    let lastProgress = '';
 
     const updateContactViewportState = () => {
-      ticking = false;
+      rafId = null;
       const vh = window.innerHeight || 1;
       const rect = sectionEl.getBoundingClientRect();
-
-      // 1. Hide header "Book a Call" button while Contact section is visible in viewport
       const headerEl = document.getElementById('nav');
       const headerBottom = headerEl
         ? Math.min(110, Math.max(0, headerEl.getBoundingClientRect().bottom))
         : 76;
+
+      // 1. Hide header "Book a Call" button while Contact section is visible in viewport
       const visibleBelowHeader = Math.max(
         0,
         Math.min(vh, rect.bottom) - Math.max(headerBottom, rect.top)
       );
-      document.documentElement.classList.toggle(
-        'rg-v2-contact-visible',
-        visibleBelowHeader > 24
-      );
+      const nextVisible = visibleBelowHeader > 24;
+      if (lastVisible !== nextVisible) {
+        lastVisible = nextVisible;
+        document.documentElement.classList.toggle('rg-v2-contact-visible', nextVisible);
+      }
 
       // 2. Scroll-driven bidirectional fade in/out + exaggerated right-to-left slide on entry (reverse on exit)
       const visibleHeight = Math.max(0, Math.min(vh, rect.bottom) - Math.max(0, rect.top));
@@ -103,23 +107,62 @@ export default function RevampContactSection() {
       const coverage = visibleHeight / baseHeight;
       const rawProgress = Math.min(1, Math.max(0, (coverage - 0.04) / 0.64));
       const eased = rawProgress * rawProgress * (3 - 2 * rawProgress);
-      gridEl.style.setProperty('--rg-contact-p', eased.toFixed(4));
+      const nextProgress = eased.toFixed(4);
+      if (lastProgress !== nextProgress) {
+        lastProgress = nextProgress;
+        gridEl.style.setProperty('--rg-contact-p', nextProgress);
+      }
     };
 
     const onScroll = () => {
-      if (!ticking) {
-        ticking = true;
-        window.requestAnimationFrame(updateContactViewportState);
+      if (rafId === null) {
+        rafId = window.requestAnimationFrame(updateContactViewportState);
+      }
+    };
+
+    const toggleListeners = (active) => {
+      if (active === isNearViewport) return;
+      isNearViewport = active;
+      if (active) {
+        window.addEventListener('scroll', onScroll, { passive: true });
+        window.addEventListener('resize', onScroll, { passive: true });
+        updateContactViewportState();
+      } else {
+        window.removeEventListener('scroll', onScroll);
+        window.removeEventListener('resize', onScroll);
+        if (rafId !== null) {
+          window.cancelAnimationFrame(rafId);
+          rafId = null;
+        }
+        if (lastVisible !== false) {
+          lastVisible = false;
+          document.documentElement.classList.remove('rg-v2-contact-visible');
+        }
+        if (lastProgress !== '0.0000') {
+          lastProgress = '0.0000';
+          gridEl.style.setProperty('--rg-contact-p', '0.0000');
+        }
       }
     };
 
     updateContactViewportState();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', onScroll, { passive: true });
+
+    let io;
+    if (typeof IntersectionObserver !== 'undefined') {
+      io = new IntersectionObserver(
+        (entries) => {
+          if (entries[0]) toggleListeners(entries[0].isIntersecting);
+        },
+        { rootMargin: '260px 0px' }
+      );
+      io.observe(sectionEl);
+    } else {
+      toggleListeners(true);
+    }
 
     return () => {
-      window.removeEventListener('scroll', onScroll);
-      window.removeEventListener('resize', onScroll);
+      if (io) io.disconnect();
+      toggleListeners(false);
       document.documentElement.classList.remove('rg-v2-contact-visible');
     };
   }, []);

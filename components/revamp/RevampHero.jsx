@@ -6,10 +6,39 @@ export default function RevampHero({
   videoSrc = '/assets/video/hero_casual_backup.mp4',
   posterSrc = '/assets/img/hero-poster.webp',
 }) {
+  const heroRef = useRef(null);
   const videoRef = useRef(null);
   const stripActionsRef = useRef(null);
+  const userPausedRef = useRef(false);
   const [isMuted, setIsMuted] = useState(true);
   const [isPaused, setIsPaused] = useState(false);
+
+  // Pause background promotional video while scrolled below the Hero to free GPU/decoder cycles
+  useEffect(() => {
+    const heroEl = heroRef.current;
+    const video = videoRef.current;
+    if (!heroEl || !video || typeof IntersectionObserver === 'undefined') {
+      return undefined;
+    }
+
+    const videoObserver = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[0];
+        if (!entry) return;
+        if (entry.isIntersecting) {
+          if (!userPausedRef.current && video.paused) {
+            video.play().catch(() => {});
+          }
+        } else if (!video.paused) {
+          video.pause();
+        }
+      },
+      { threshold: 0.05 }
+    );
+
+    videoObserver.observe(heroEl);
+    return () => videoObserver.disconnect();
+  }, []);
 
   useEffect(() => {
     const target = stripActionsRef.current;
@@ -45,9 +74,11 @@ export default function RevampHero({
     const video = videoRef.current;
     if (!video) return;
     if (video.paused) {
+      userPausedRef.current = false;
       video.play().catch(() => {});
       setIsPaused(false);
     } else {
+      userPausedRef.current = true;
       video.pause();
       setIsPaused(true);
     }
@@ -62,7 +93,7 @@ export default function RevampHero({
   };
 
   return (
-    <section className="rg-v2-hero" id="top-v2" aria-label="Company Overview and Promotional Video">
+    <section ref={heroRef} className="rg-v2-hero" id="top-v2" aria-label="Company Overview and Promotional Video">
       {/* Full-bleed edge-to-edge split hero (no inline padding) */}
       <div className="rg-v2-hero__bleed">
         {/* Side 1: Engaging Advertising Hook */}

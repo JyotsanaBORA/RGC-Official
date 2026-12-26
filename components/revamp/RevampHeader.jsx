@@ -71,10 +71,30 @@ export default function RevampHeader() {
   }, []);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 18);
-    onScroll();
+    let rafId = null;
+    let lastScrolled = null;
+
+    const update = () => {
+      rafId = null;
+      const next = window.scrollY > 18;
+      if (lastScrolled !== next) {
+        lastScrolled = next;
+        setScrolled(next);
+      }
+    };
+
+    const onScroll = () => {
+      if (rafId === null) {
+        rafId = window.requestAnimationFrame(update);
+      }
+    };
+
+    update();
     window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
+    return () => {
+      if (rafId !== null) window.cancelAnimationFrame(rafId);
+      window.removeEventListener('scroll', onScroll);
+    };
   }, []);
 
   useEffect(() => {
