@@ -30,14 +30,14 @@ export default function RevampGridBackdrop() {
 
       return isDark
         ? {
-            baseLine: 'rgba(196, 255, 230, 0.055)', // #C4FFE6 faint grid
-            borderRgb: '139, 204, 185', // #8BCCB9 Sage Mint border highlight
-            maxBorderAlpha: 0.52,
+            baseLine: 'rgba(241, 245, 239, 0.055)', // #F1F5EF Off-white faint grid
+            borderRgb: '140, 195, 165', // Derived from #5D9678 Leaf green border highlight
+            maxBorderAlpha: 0.54,
           }
         : {
-            baseLine: 'rgba(41, 56, 101, 0.06)', // #293865 faint grid
-            borderRgb: '132, 48, 84', // #843054 Burgundy Plum border highlight
-            maxBorderAlpha: 0.46,
+            baseLine: 'rgba(23, 20, 92, 0.06)', // #17145C Indigo blue faint grid
+            borderRgb: '230, 106, 50', // #E66A32 Saffron border highlight
+            maxBorderAlpha: 0.50,
           };
     };
 
