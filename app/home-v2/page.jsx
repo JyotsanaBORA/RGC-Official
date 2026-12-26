@@ -4,8 +4,9 @@ import RevampGridBackdrop from '../../components/revamp/RevampGridBackdrop';
 import RevampHeader from '../../components/revamp/RevampHeader';
 import RevampHero from '../../components/revamp/RevampHero';
 import RevampClientMarquee from '../../components/revamp/RevampClientMarquee';
-import RevampFaq from '../../components/revamp/RevampFaq';
 import RevampContactSection from '../../components/revamp/RevampContactSection';
+import RevampFaq from '../../components/revamp/RevampFaq';
+import RevampFooter from '../../components/revamp/RevampFooter';
 
 export const metadata = {
   title: 'Homepage Revamp Preview',
@@ -53,6 +54,8 @@ export default function HomeV2Page() {
         {/* FAQ Section */}
         <RevampFaq />
       </main>
+
+      <RevampFooter />
     </div>
   );
 }
