@@ -56,6 +56,8 @@ export default function RevampContactSection() {
   const [submitSuccess, setSubmitSuccess] = useState(null);
   const [submitError, setSubmitError] = useState(null);
 
+  const sectionRef = useRef(null);
+  const gridRef = useRef(null);
   const leadIdRef = useRef(null);
   const debounceTimerRef = useRef(null);
   const lastSavedSnapshotRef = useRef('');
@@ -67,6 +69,59 @@ export default function RevampContactSection() {
 
   useEffect(() => {
     leadIdRef.current = getOrCreateSessionId(CONTACT_DRAFT_STORAGE_KEY, 'lead');
+  }, []);
+
+  useEffect(() => {
+    const sectionEl = sectionRef.current;
+    const gridEl = gridRef.current;
+    if (!sectionEl || !gridEl) return undefined;
+
+    let ticking = false;
+
+    const updateContactViewportState = () => {
+      ticking = false;
+      const vh = window.innerHeight || 1;
+      const rect = sectionEl.getBoundingClientRect();
+
+      // 1. Hide header "Book a Call" button while Contact section is visible in viewport
+      const headerEl = document.getElementById('nav');
+      const headerBottom = headerEl
+        ? Math.min(110, Math.max(0, headerEl.getBoundingClientRect().bottom))
+        : 76;
+      const visibleBelowHeader = Math.max(
+        0,
+        Math.min(vh, rect.bottom) - Math.max(headerBottom, rect.top)
+      );
+      document.documentElement.classList.toggle(
+        'rg-v2-contact-visible',
+        visibleBelowHeader > 24
+      );
+
+      // 2. Scroll-driven bidirectional fade in/out + exaggerated right-to-left slide on entry (reverse on exit)
+      const visibleHeight = Math.max(0, Math.min(vh, rect.bottom) - Math.max(0, rect.top));
+      const baseHeight = Math.max(1, Math.min(vh, rect.height));
+      const coverage = visibleHeight / baseHeight;
+      const rawProgress = Math.min(1, Math.max(0, (coverage - 0.04) / 0.64));
+      const eased = rawProgress * rawProgress * (3 - 2 * rawProgress);
+      gridEl.style.setProperty('--rg-contact-p', eased.toFixed(4));
+    };
+
+    const onScroll = () => {
+      if (!ticking) {
+        ticking = true;
+        window.requestAnimationFrame(updateContactViewportState);
+      }
+    };
+
+    updateContactViewportState();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll, { passive: true });
+
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+      document.documentElement.classList.remove('rg-v2-contact-visible');
+    };
   }, []);
 
   const buildLeadPayload = (dataToSave, { isFinalSubmit = false } = {}) => ({
@@ -225,9 +280,14 @@ export default function RevampContactSection() {
   };
 
   return (
-    <section className="rg-v2-section rg-v2-contact" id="contact-v2" aria-label="Book a Call and Contact Information">
+    <section
+      ref={sectionRef}
+      className="rg-v2-section rg-v2-contact"
+      id="contact-v2"
+      aria-label="Book a Call and Contact Information"
+    >
       <div className="rg-v2-container">
-        <div className="rg-v2-contact__grid">
+        <div ref={gridRef} className="rg-v2-contact__grid">
           {/* ════ LEFT COLUMN (Wireframe): Book a Call Form ════ */}
           <div className="rg-v2-contact__card rg-v2-contact__form-card">
             <div className="rg-v2-contact__form-head">
