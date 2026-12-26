@@ -3,6 +3,7 @@ import './revamp.css';
 import RevampGridBackdrop from '../../components/revamp/RevampGridBackdrop';
 import RevampHeader from '../../components/revamp/RevampHeader';
 import RevampHero from '../../components/revamp/RevampHero';
+import RevampServiceShowcase from '../../components/revamp/RevampServiceShowcase';
 import RevampClientMarquee from '../../components/revamp/RevampClientMarquee';
 import RevampContactSection from '../../components/revamp/RevampContactSection';
 import RevampFaq from '../../components/revamp/RevampFaq';
@@ -11,7 +12,7 @@ import RevampFooter from '../../components/revamp/RevampFooter';
 export const metadata = {
   title: 'Homepage Revamp Preview',
   description:
-    'Parallel UI revamp preview for Reddington Global Consultancy — BPO Due Diligence, Software Development, and Bookkeeping & Accounting.',
+    'Parallel UI revamp preview for Reddington Global Consultancy — BPO Operations, Software Development, Bookkeeping & Accountancy, and HR Consultancy.',
   robots: {
     index: false,
     follow: false,
@@ -20,6 +21,7 @@ export const metadata = {
 
 export default function HomeV2Page() {
   ReactDOM.preload('/assets/img/hero-poster.webp', { as: 'image', fetchPriority: 'high' });
+  ReactDOM.preload('/assets/img/4.jpg', { as: 'image', fetchPriority: 'auto' });
 
   return (
     <div className="rg-v2-scope">
@@ -30,20 +32,8 @@ export default function HomeV2Page() {
         {/* Section 2: Full-bleed Split Hero (Advertising Hook + Promotional Video + Transparent Action Strip) */}
         <RevampHero />
 
-        {/* Section 3 Placeholder: Services Carousel + Animated Avatar Preview (Scheduled last) */}
-        <section className="rg-v2-section" id="services-v2">
-          <div className="rg-v2-container">
-            <div className="rg-v2-stage-card">
-              <span className="rg-v2-stage-eyebrow">Section 3 · Deferred Until Last</span>
-              <h2 className="rg-v2-stage-title">
-                Interactive Service Carousel &amp; Avatar Audio-Visual Stage
-              </h2>
-              <p className="rg-v2-stage-desc">
-                Desktop hover/click and mobile tap/scroll-snap service switcher paired with animated service avatars and audio controls.
-              </p>
-            </div>
-          </div>
-        </section>
+        {/* Section 3: Interactive Scroll-Stacked Service Cards & Animated Avatar Audio-Visual Showcase */}
+        <RevampServiceShowcase />
 
         {/* Social Trust: Clients Logo Marquee */}
         <RevampClientMarquee />
