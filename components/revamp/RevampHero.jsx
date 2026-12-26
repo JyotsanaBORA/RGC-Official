@@ -1,14 +1,45 @@
 'use client';
 
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 
 export default function RevampHero({
   videoSrc = '/assets/video/hero_casual_backup.mp4',
   posterSrc = '/assets/img/hero-poster.webp',
 }) {
   const videoRef = useRef(null);
+  const stripActionsRef = useRef(null);
   const [isMuted, setIsMuted] = useState(true);
   const [isPaused, setIsPaused] = useState(false);
+
+  useEffect(() => {
+    const target = stripActionsRef.current;
+    if (!target || typeof IntersectionObserver === 'undefined') {
+      return undefined;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[0];
+        if (!entry) return;
+        document.documentElement.classList.toggle(
+          'rg-v2-hero-actions-visible',
+          entry.isIntersecting
+        );
+      },
+      {
+        root: null,
+        rootMargin: '-76px 0px 0px 0px',
+        threshold: 0.1,
+      }
+    );
+
+    observer.observe(target);
+
+    return () => {
+      observer.disconnect();
+      document.documentElement.classList.remove('rg-v2-hero-actions-visible');
+    };
+  }, []);
 
   const togglePlay = () => {
     const video = videoRef.current;
@@ -45,14 +76,16 @@ export default function RevampHero({
           </h1>
           <p className="rg-v2-hero__subtitle">
             From custom software, AI workflows, and high-converting web platforms to audit-ready
-            bookkeeping, payroll, and independent BPO due diligence—we bring engineering, finance,
-            and operational governance together under one accountable team.
+            bookkeeping &amp; accountancy, independent BPO due diligence, HR consultancy and
+            management, and HRO services—we bring engineering, finance, people operations, and
+            governance together under one accountable team.
           </p>
 
           <div className="rg-v2-hero__pillars" aria-label="Core Practice Pillars">
             <span className="rg-v2-hero__pillar">Software &amp; AI Engineering</span>
-            <span className="rg-v2-hero__pillar">Bookkeeping &amp; Payroll</span>
+            <span className="rg-v2-hero__pillar">Bookkeeping &amp; Accountancy</span>
             <span className="rg-v2-hero__pillar">BPO Due Diligence</span>
+            <span className="rg-v2-hero__pillar">HR Consultancy &amp; Management</span>
           </div>
         </div>
 
@@ -124,7 +157,7 @@ export default function RevampHero({
             <p className="rg-v2-hero-strip__title">
               Ready to explore what we can build and manage for you?
             </p>
-            <div className="rg-v2-hero-strip__actions">
+            <div className="rg-v2-hero-strip__actions" ref={stripActionsRef}>
               <a href="#services-v2" className="rg-v2-btn rg-v2-btn--glass rg-v2-hero-strip__btn">
                 <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                   <rect x="3" y="3" width="7" height="7" rx="1.5" />

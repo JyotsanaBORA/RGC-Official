@@ -397,6 +397,31 @@ html.dark-theme .rg-v2-popover__cat {
   flex-shrink: 0;
 }
 
+.rg-v2-btn--header-cta {
+  max-width: 220px;
+  overflow: hidden;
+  transition:
+    transform 180ms var(--v2-ease),
+    background-color 180ms ease,
+    box-shadow 180ms ease,
+    border-color 180ms ease,
+    opacity 180ms ease,
+    max-width 220ms var(--v2-ease),
+    padding 220ms var(--v2-ease),
+    margin-right 220ms var(--v2-ease),
+    visibility 180ms ease;
+}
+
+html.rg-v2-hero-actions-visible .rg-v2-btn--header-cta {
+  max-width: 0;
+  padding-inline: 0;
+  border-width: 0;
+  margin-right: -10px;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
 .rg-v2-btn--glass {
   background: var(--v2-glass-surface);
   color: var(--v2-ink-primary);
@@ -2460,6 +2485,10 @@ html.dark-theme .rg-v2-faq__item.is-open .rg-v2-faq__icon {
     font-size: 12px;
   }
 
+  html.rg-v2-hero-actions-visible .rg-v2-btn--header-cta {
+    margin-right: -6px;
+  }
+
   .rg-v2-theme-btn,
   .rg-v2-hamburger {
     width: 34px;
@@ -2519,6 +2548,11 @@ html.dark-theme .rg-v2-faq__item.is-open .rg-v2-faq__icon {
     height: 36px;
     padding: 0;
     border-radius: 50%;
+  }
+
+  html.rg-v2-hero-actions-visible .rg-v2-btn--header-cta {
+    width: 0;
+    margin-right: -6px;
   }
 
   .rg-v2-btn__label {
