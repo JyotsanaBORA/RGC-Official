@@ -115,12 +115,13 @@ const SERVICES_SHOWCASE = [
     howWeHelp:
       'We help organizations hire faster, reduce attrition, and run disciplined people operations. From multi-tier candidate vetting and role architecture to onboarding SOPs, QA coaching cadences, attendance/HRMS sync, and statutory workforce compliance, we build teams that stay and perform.',
     avatar: {
-      name: 'Jyotsana Bora',
-      role: 'Founder & Human Capital Strategist',
-      src: '/assets/img/3.jpg',
-      alt: 'Jyotsana Bora, HR Consultancy and Management Advisor',
+      name: 'Sharda',
+      role: 'HR Consultancy & HRO Lead',
+      voiceGender: 'male',
+      src: '/assets/img/5.jpg',
+      alt: 'Sharda, HR Consultancy, Management and HRO Advisor',
       speech:
-        'Hi, I am Jyotsana. We help growing companies design their hiring pipelines, vet candidates across technical and operational tiers, benchmark compensation, and set up performance management systems that retain top talent.',
+        'Hi, I am Sharda. Through our HR consultancy and management and HRO services, we help businesses streamline people operations—managing HR policies, HRMS administration, employee lifecycle management, statutory compliance, and performance frameworks so your teams stay aligned and productive.',
     },
     audioSrc: null,
     highlights: [
@@ -135,6 +136,40 @@ const SERVICES_SHOWCASE = [
       { metric: '360°', label: 'HR & SLA Governance' },
     ],
     ctaLabel: 'Book HR Consultation',
+    ctaHref: '#contact-v2',
+  },
+  {
+    id: 'hrtech-platforms',
+    index: '05',
+    meaningfulTag: 'Founder Vision · Hire-to-F&F HRTech',
+    category: 'HRTech & Digital People Ops',
+    title: 'HRTech: Hire-to-Exit Automation',
+    tagline:
+      'Managing the complete employee lifecycle with technology—from digital hiring workflows to structured exits and full & final settlements.',
+    howWeHelp:
+      'Led by founder Jyotsana Bora’s operational focus on HRTech—bringing FinTech-grade rigor to people operations—we replace manual spreadsheets with connected HR technology. From candidate hiring portals and paperless onboarding to HRMS tracking, automated exit clearances, and accurate Full & Final closures, every stage runs on systems.',
+    avatar: {
+      name: 'Jyotsana Bora',
+      role: 'Founder, CEO & HRTech Strategist',
+      voiceGender: 'female',
+      src: '/assets/img/3.jpg',
+      alt: 'Jyotsana Bora, Founder and HRTech Advisor',
+      speech:
+        'Hi, I am Jyotsana Bora, Founder of Reddington Global. Just as FinTech transformed finance, we bring practical HRTech to people operations—managing HR with technology from candidate hiring and digital onboarding through attendance, structured exits, and accurate full and final settlements.',
+    },
+    audioSrc: null,
+    highlights: [
+      'ATS Candidate Hiring & Digital Onboarding',
+      'HRMS, Attendance & Leave Tech Workflows',
+      'Tech-Enabled Workforce & Payroll Sync',
+      'Structured Exits & Automated F&F Closures',
+    ],
+    stats: [
+      { metric: 'Hire → F&F', label: 'End-to-End HRTech' },
+      { metric: '100%', label: 'Digital Lifecycle Flow' },
+      { metric: 'Audit-Ready', label: 'Exit & F&F Records' },
+    ],
+    ctaLabel: 'Explore HRTech Setup',
     ctaHref: '#contact-v2',
   },
 ];
@@ -210,11 +245,13 @@ export default function RevampServiceShowcase() {
         utterance.pitch = 1.0;
 
         const voices = window.speechSynthesis.getVoices();
+        const isFemale = svc.avatar.voiceGender === 'female';
+        const voicePattern = isFemale
+          ? /neerja|samantha|victoria|karen|zira|aria|jenny|susan|hazel|female|natural|google/i
+          : /ravi|prabhat|daniel|david|mark|alex|male|natural|google/i;
         const preferred =
           voices.find(
-            (v) =>
-              /en[-_](IN|GB|US)/i.test(v.lang) &&
-              /natural|google|samantha|daniel/i.test(v.name)
+            (v) => /en[-_](IN|GB|US)/i.test(v.lang) && voicePattern.test(v.name)
           ) || voices.find((v) => /^en/i.test(v.lang));
         if (preferred) utterance.voice = preferred;
 

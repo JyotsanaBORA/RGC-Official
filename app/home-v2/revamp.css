@@ -799,7 +799,7 @@ html.dark-theme .rg-v2-hero__pillar {
    Unified card container holds both Avatar & Service Info with grid-area: 1/1 (zero text overflow) */
 .rg-v2-showcase {
   position: relative;
-  height: 340dvh;
+  height: 400dvh;
   width: 100%;
   overflow-x: clip;
   background:
@@ -874,7 +874,7 @@ html.dark-theme .rg-v2-showcase {
   position: relative;
   display: grid;
   width: 100%;
-  padding-top: 18px;
+  padding-top: 24px;
 }
 
 .rg-v2-unified-card {
@@ -902,15 +902,15 @@ html.dark-theme .rg-v2-showcase {
   will-change: transform, opacity;
 }
 
-/* Distinct, harmonious per-service card themes */
+/* Distinct, harmonious per-service card themes (Vishal uses Leaf Green; Bindia uses Indigo & Saffron) */
 .rg-v2-unified-card--bpo-operations {
-  --card-bg: linear-gradient(145deg, #221E7A 0%, #17145C 60%, #131147 100%);
-  --card-avatar-bg: rgba(230, 106, 50, 0.13);
-  --card-accent: #E66A32;
-  --card-accent-hover: #CC5621;
-  --card-accent-text: #F7A178;
-  --card-help-bg: rgba(230, 106, 50, 0.14);
-  --card-border: rgba(230, 106, 50, 0.50);
+  --card-bg: linear-gradient(145deg, #1E4735 0%, #163628 58%, #112920 100%);
+  --card-avatar-bg: rgba(93, 150, 120, 0.18);
+  --card-accent: #5D9678;
+  --card-accent-hover: #4A7D62;
+  --card-accent-text: #A8D5BD;
+  --card-help-bg: rgba(93, 150, 120, 0.18);
+  --card-border: rgba(168, 213, 189, 0.48);
 }
 
 .rg-v2-unified-card--software-saas-ai {
@@ -924,13 +924,13 @@ html.dark-theme .rg-v2-showcase {
 }
 
 .rg-v2-unified-card--bookkeeping-accountancy {
-  --card-bg: linear-gradient(145deg, #1E4735 0%, #163628 58%, #112920 100%);
-  --card-avatar-bg: rgba(93, 150, 120, 0.18);
-  --card-accent: #5D9678;
-  --card-accent-hover: #4A7D62;
-  --card-accent-text: #A8D5BD;
-  --card-help-bg: rgba(93, 150, 120, 0.18);
-  --card-border: rgba(168, 213, 189, 0.48);
+  --card-bg: linear-gradient(145deg, #221E7A 0%, #17145C 60%, #131147 100%);
+  --card-avatar-bg: rgba(230, 106, 50, 0.13);
+  --card-accent: #E66A32;
+  --card-accent-hover: #CC5621;
+  --card-accent-text: #F7A178;
+  --card-help-bg: rgba(230, 106, 50, 0.14);
+  --card-border: rgba(230, 106, 50, 0.50);
 }
 
 .rg-v2-unified-card--hr-consultancy-management {
@@ -941,6 +941,16 @@ html.dark-theme .rg-v2-showcase {
   --card-accent-text: #F3BA8B;
   --card-help-bg: rgba(217, 138, 78, 0.15);
   --card-border: rgba(243, 186, 139, 0.46);
+}
+
+.rg-v2-unified-card--hrtech-platforms {
+  --card-bg: linear-gradient(145deg, #243442 0%, #192531 58%, #121B24 100%);
+  --card-avatar-bg: rgba(93, 182, 157, 0.14);
+  --card-accent: #5DB69D;
+  --card-accent-hover: #499B83;
+  --card-accent-text: #A3E0CE;
+  --card-help-bg: rgba(93, 182, 157, 0.15);
+  --card-border: rgba(163, 224, 206, 0.46);
 }
 
 .rg-v2-unified-card.is-current {
@@ -1047,8 +1057,9 @@ html:not(.rg-v2-showcase-active) .rg-v2-avatar-ring.is-idle .rg-v2-avatar-frame 
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: 50% 14%;
-  transform: scale(1.18);
+  object-position: 50% 0%;
+  transform-origin: 50% 50%;
+  transform: translateY(10%) scale(1.02);
   display: block;
 }
 
@@ -2726,7 +2737,7 @@ html.dark-theme .rg-v2-faq__item.is-open .rg-v2-faq__icon {
 /* Tablet + Compact screens (< 1024px) for showcase & footer */
 @media (max-width: 1023px) {
   .rg-v2-showcase {
-    height: 300dvh;
+    height: 350dvh;
   }
 
   .rg-v2-showcase__sticky {
