@@ -274,6 +274,30 @@ export default function RevampServiceShowcase() {
     let ticking = false;
     let lastOpacityStr = '';
     let lastActiveClass = null;
+    let isAnchorScrolling = false;
+    let anchorTimeoutId = null;
+
+    const clearAnchorScroll = () => {
+      isAnchorScrolling = false;
+      if (anchorTimeoutId !== null) {
+        clearTimeout(anchorTimeoutId);
+        anchorTimeoutId = null;
+      }
+      window.removeEventListener('scrollend', clearAnchorScroll);
+    };
+
+    // Do not hijack in-page anchor navigation (#top-v2, #contact-v2, etc.) with auto-dock
+    const onDocumentClick = (e) => {
+      const anchor = e.target instanceof Element ? e.target.closest('a[href^="#"]') : null;
+      if (!anchor) return;
+      const hash = anchor.getAttribute('href');
+      if (!hash || hash === '#' || hash === '#services-v2') return;
+
+      clearAnchorScroll();
+      isAnchorScrolling = true;
+      window.addEventListener('scrollend', clearAnchorScroll, { once: true });
+      anchorTimeoutId = window.setTimeout(clearAnchorScroll, 1500);
+    };
 
     const updateFromScroll = () => {
       ticking = false;
@@ -300,6 +324,7 @@ export default function RevampServiceShowcase() {
         (viewportCoverage >= 0.7 || (rect.top <= 16 && rect.bottom >= vh * 0.55));
 
       const shouldAutoDock =
+        !isAnchorScrolling &&
         visibleHeight > 0 &&
         viewportCoverage >= 0.7 &&
         !hasAutoDockedRef.current &&
@@ -351,9 +376,12 @@ export default function RevampServiceShowcase() {
     };
 
     updateFromScroll();
+    document.addEventListener('click', onDocumentClick, true);
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', onScroll, { passive: true });
     return () => {
+      clearAnchorScroll();
+      document.removeEventListener('click', onDocumentClick, true);
       window.removeEventListener('scroll', onScroll);
       window.removeEventListener('resize', onScroll);
       document.documentElement.classList.remove('rg-v2-showcase-active');
