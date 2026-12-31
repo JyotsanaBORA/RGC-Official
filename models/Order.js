@@ -49,7 +49,7 @@ const OrderSchema = new mongoose.Schema(
       default: '',
     },
 
-    // Selected Service Package / Tier
+    // Selected Service Package / Tier (legacy field kept for historical records)
     selectedPackage: {
       type: String,
       default: '',
@@ -60,7 +60,6 @@ const OrderSchema = new mongoose.Schema(
     },
     packagePrice: {
       type: Number,
-      default: 0,
     },
     // Plan the client showed interest in before the consultation (e.g. "Web Development — Standard")
     interestedPlan: {
@@ -68,14 +67,12 @@ const OrderSchema = new mongoose.Schema(
       default: '',
     },
 
-    // Amount representation
+    // Legacy payment amounts (optional; omitted on payment-free enquiry leads)
     amount: {
       type: Number,
-      required: true, // Amount in paise (Razorpay standard, e.g. 9900)
     },
     amountInRupees: {
       type: Number,
-      default: 99, // Amount in Rupees (e.g. 99)
     },
     currency: {
       type: String,

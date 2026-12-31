@@ -1,8 +1,11 @@
 import ReactDOM from 'react-dom';
-import SiteNav from '../../components/SiteNav';
-import SiteFooter from '../../components/SiteFooter';
+import '../home.css';
+import GridBackdrop from '../../components/GridBackdrop';
+import Header from '../../components/Header';
+import Footer from '../../components/Footer';
 import ClientScripts from '../../components/ClientScripts';
 import MotionProcess from '../../components/MotionProcess';
+import SvgIcon from '../../components/SvgIcon';
 
 export const metadata = {
   title: 'Our Process',
@@ -12,19 +15,20 @@ export const metadata = {
 export default function ProcessPage() {
   ReactDOM.preload('/assets/img/who-we-are-hero.webp', { as: 'image', fetchPriority: 'high' });
   return (
-    <>
+    <div className="rg-v2-scope">
+      <GridBackdrop />
       <svg width="0" height="0" style={{ position: 'absolute' }} aria-hidden="true">
         <defs>
           <linearGradient id="gradGold" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#F6D97E" />
-            <stop offset="55%" stopColor="#D9A93F" />
-            <stop offset="100%" stopColor="#A87B1F" />
+            <stop offset="0%" stopColor="#F28A5B" />
+            <stop offset="55%" stopColor="#E66A32" />
+            <stop offset="100%" stopColor="#CC5621" />
           </linearGradient>
         </defs>
       </svg>
 
       <div className="progress" id="progressBar" aria-hidden="true"></div>
-      <SiteNav />
+      <Header />
 
       <main>
         <section className="svc-hero">
@@ -59,7 +63,7 @@ export default function ProcessPage() {
 
                 <div className="edge__blueprint-flow">
                   <div className="edge__blueprint-node">
-                    <span className="node-icon">🏢</span>
+                    <span className="node-icon"><SvgIcon name="building" size={20} /></span>
                     <div className="node-info">
                       <strong>Client Headquarters</strong>
                       <span>US · UK · Canada · Global</span>
@@ -70,7 +74,7 @@ export default function ProcessPage() {
                     <span className="connector-badge">AES-256 Bridge</span>
                   </div>
                   <div className="edge__blueprint-node edge__blueprint-node--rg">
-                    <span className="node-icon">⚡</span>
+                    <span className="node-icon"><SvgIcon name="zap" size={20} /></span>
                     <div className="node-info">
                       <strong>Reddington Delivery Hub</strong>
                       <span>Gurugram & Sheridan · 24/7 Floor</span>
@@ -112,9 +116,9 @@ export default function ProcessPage() {
         </section>
       </main>
 
-      <SiteFooter />
+      <Footer />
       <button className="totop" id="toTop" aria-label="Back to top">↑</button>
       <ClientScripts />
-    </>
+    </div>
   );
 }

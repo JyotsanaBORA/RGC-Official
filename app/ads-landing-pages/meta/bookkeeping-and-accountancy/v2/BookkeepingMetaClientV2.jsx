@@ -90,8 +90,6 @@ function trackAdPlatformEvent(platform, eventName, params = {}) {
   const standardMetaEvents = new Set([
     'ViewContent',
     'Lead',
-    'InitiateCheckout',
-    'Purchase',
     'Contact',
     'Schedule',
     'CompleteRegistration',
@@ -106,8 +104,6 @@ function trackAdPlatformEvent(platform, eventName, params = {}) {
     const tiktokMap = {
       ViewContent: 'ViewContent',
       Lead: 'SubmitForm',
-      InitiateCheckout: 'InitiateCheckout',
-      Purchase: 'CompletePayment',
       Contact: 'Contact',
     };
     const ttEvent = tiktokMap[eventName] || eventName;
@@ -2434,8 +2430,6 @@ export default function BookkeepingMetaClientV2({ service }) {
         item_id: service.slug,
         item_name: service.title,
         item_category: service.categoryName || service.title,
-        price: 0,
-        currency: 'INR',
       });
       trackAdPlatformEvent(platform, 'ViewContent', {
         content_name: service.title,

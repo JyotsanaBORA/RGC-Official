@@ -3,11 +3,12 @@
 import { useState, useRef, useEffect } from 'react';
 import { usePathname } from 'next/navigation';
 import { trackMetaCustom, trackEvent } from '../lib/analytics/events';
+import SvgIcon from './SvgIcon';
 
 function getContextualPrompts(path = '') {
   if (path.includes('web-development')) {
     return [
-      'Website plans starting @ ₹4,999',
+      'How do website plans & timelines work?',
       'What tech stack do you use (Next.js/React)?',
       'Can you build custom corporate portals & web apps?',
       'How fast can you launch my website?',
@@ -15,15 +16,15 @@ function getContextualPrompts(path = '') {
   }
   if (path.includes('bookkeeping')) {
     return [
-      'How does audit-ready Bookkeeping & Tax compliance work?',
+      'How do I book a consultation?',
       'Do you support Zoho Books, Tally & QuickBooks?',
       'How do monthly GSTR-1 & 3B reconciliations work?',
-      'How do I book a ₹99 consultation?',
+      'How does audit-ready Bookkeeping & Tax compliance work?',
     ];
   }
   if (path.includes('payroll')) {
     return [
-      'Payroll plans starting @ ₹4,999/month',
+      'How are monthly payroll plans scoped?',
       'What payroll data & balance statements are provided?',
       'How does statutory PF, ESIC & TDS compliance work?',
       'How do I book a payroll consultation?',
@@ -34,7 +35,7 @@ function getContextualPrompts(path = '') {
       'How does vendor & client vetting work?',
       'What do you check on a vendor?',
       'Which countries do you cover?',
-      'How do I book a ₹99 consultation?',
+      'How do I request a consultation?',
     ];
   }
   if (path.includes('bpo')) {
@@ -42,14 +43,14 @@ function getContextualPrompts(path = '') {
       'Tell me about 24/7 dual-shore customer care',
       'How does inbound SDR lead qualification work?',
       'What back office & KYC services do you offer?',
-      'How do I book a ₹99 strategy consultation?',
+      'How do I request a strategy consultation?',
     ];
   }
   return [
-    'Website plans starting @ ₹4,999',
-    'Payroll plans starting @ ₹4,999/month',
+    'How does custom website development work?',
+    'How does monthly payroll management work?',
     'What 24/7 BPO & Customer Support services do you provide?',
-    'How do I book a ₹99 strategy consultation?',
+    'How do I request a strategy consultation?',
   ];
 }
 
@@ -171,13 +172,13 @@ function ChatMessageContent({ content }) {
       localHref = matchedUrl.replace(/^https?:\/\/(?:www\.)?reddingtonglobal\.com/, '');
 
       if (matchedUrl.includes('web-development')) {
-        btnLabel = 'View Website Plans (starting @ ₹4,999) →';
+        btnLabel = 'View Website Plans →';
       } else if (matchedUrl.includes('saas-digital-solutions')) {
         btnLabel = 'Explore AI & Web Solutions →';
       } else if (matchedUrl.includes('bookkeeping-accountancy')) {
-        btnLabel = 'Explore Bookkeeping (starting @ ₹4,999/mo) →';
+        btnLabel = 'Explore Bookkeeping →';
       } else if (matchedUrl.includes('payroll-compensation')) {
-        btnLabel = 'View Payroll Plans (starting @ ₹4,999/mo) →';
+        btnLabel = 'Explore Payroll Services →';
       } else if (matchedUrl.includes('bpo-customer-service')) {
         btnLabel = 'Explore 24/7 Customer Support →';
       } else if (matchedUrl.includes('bpo-sales')) {
@@ -191,7 +192,7 @@ function ChatMessageContent({ content }) {
       } else if (matchedUrl.includes('recruitment-hiring')) {
         btnLabel = 'Explore Recruitment & Staffing →';
       } else if (matchedUrl.includes('contact')) {
-        btnLabel = 'Book ₹99 Consultation →';
+        btnLabel = 'Request a Callback →';
       }
     }
 
@@ -226,7 +227,10 @@ function ChatMessageContent({ content }) {
               trackEvent('chatbot_whatsapp_click', { channel: 'whatsapp' });
             }}
           >
-            💬 Chat on WhatsApp (+91 98182 24995) →
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
+              <SvgIcon name="message-circle" size={15} />
+              Chat on WhatsApp (+91 98182 24995) →
+            </span>
           </a>
         )}
       </div>
@@ -243,7 +247,7 @@ export default function FloatingChatbot() {
     {
       role: 'assistant',
       content:
-        "Hi! I'm Argo, Solutions Advisor at Reddington Global. How can I assist you with our BPO, Web Development, or Bookkeeping & Payroll services today? Every plan starts with a ₹99 consultation.",
+        "Hi! I'm Argo, Solutions Advisor at Reddington Global. How can I assist you with our BPO, Web Development, or Bookkeeping & Payroll services today? You can request a free 1-on-1 consultation anytime.",
     },
   ]);
   const [input, setInput] = useState('');

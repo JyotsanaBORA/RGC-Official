@@ -1,5 +1,7 @@
-import SiteNav from '../../components/SiteNav';
-import SiteFooter from '../../components/SiteFooter';
+import '../home.css';
+import GridBackdrop from '../../components/GridBackdrop';
+import Header from '../../components/Header';
+import Footer from '../../components/Footer';
 import ClientScripts from '../../components/ClientScripts';
 import CareerForm from './CareerForm';
 import { getActiveJobs } from '../../lib/jobs';
@@ -75,20 +77,21 @@ export default async function CareerPage() {
   ];
 
   return (
-    <>
+    <div className="rg-v2-scope">
+      <GridBackdrop />
       {/* SVG Gradient definition */}
       <svg width="0" height="0" style={{ position: 'absolute' }} aria-hidden="true">
         <defs>
           <linearGradient id="gradGold" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#F6D97E" />
-            <stop offset="55%" stopColor="#D9A93F" />
-            <stop offset="100%" stopColor="#A87B1F" />
+            <stop offset="0%" stopColor="#F28A5B" />
+            <stop offset="55%" stopColor="#E66A32" />
+            <stop offset="100%" stopColor="#CC5621" />
           </linearGradient>
         </defs>
       </svg>
 
       <div className="progress" id="progressBar" aria-hidden="true"></div>
-      <SiteNav />
+      <Header />
 
       <main>
         {/* ── HERO SECTION ── */}
@@ -220,11 +223,11 @@ export default async function CareerPage() {
         </section>
       </main>
 
-      <SiteFooter />
+      <Footer />
       <button className="totop" id="toTop" aria-label="Back to top">
         ↑
       </button>
       <ClientScripts />
-    </>
+    </div>
   );
 }

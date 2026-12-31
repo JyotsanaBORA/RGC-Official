@@ -4,6 +4,7 @@ import { useEffect, useRef } from 'react';
 import { usePathname, useSearchParams } from 'next/navigation';
 import { initAttribution } from '../lib/analytics/attribution';
 import { ANALYTICS_CONFIG } from '../lib/analytics/config';
+import { trackMetaEvent } from '../lib/analytics/events';
 
 /**
  * MetaPixelTracker
@@ -27,9 +28,7 @@ export default function MetaPixelTracker() {
       return;
     }
 
-    if (typeof window !== 'undefined' && typeof window.fbq === 'function') {
-      window.fbq('track', 'PageView');
-    }
+    trackMetaEvent('PageView');
 
     // 3. Notify GTM dataLayer for GA4 / Google Ads unified multi-page tracking
     if (typeof window !== 'undefined' && Array.isArray(window.dataLayer)) {

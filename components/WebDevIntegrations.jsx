@@ -1,3 +1,5 @@
+import SvgIcon from './SvgIcon';
+
 /**
  * Bento grid of API integrations for the Web Development page.
  * Each tile carries a small looping CSS animation; costs are scoped on the consultation.
@@ -6,12 +8,12 @@ export default function WebDevIntegrations() {
   return (
     <section className="wd-bento-sec reveal" aria-labelledby="wd-bento-title">
       <div className="svc-sec-head">
-        <span className="eyebrow" style={{ color: '#10B981' }}>APIS &amp; INTEGRATIONS</span>
+        <span className="eyebrow">APIS &amp; INTEGRATIONS</span>
         <h2 className="svc-sec-title" id="wd-bento-title">
           A website that <span className="gold-italic">works for you.</span>
         </h2>
         <p className="svc-sec-sub">
-          Connect payments, leads, bookings and your CRM. We scope the right integrations on your ₹99 consultation.
+          Connect payments, leads, bookings and your CRM. We scope the right integrations on your consultation.
         </p>
       </div>
 
@@ -27,7 +29,7 @@ export default function WebDevIntegrations() {
             <div className="wd-pay__methods"><span>UPI</span><span>Card</span><span>Netbanking</span></div>
           </div>
           <h3>Online payments</h3>
-          <p>Razorpay checkout for orders, bookings and advance payments, with automatic receipts.</p>
+          <p>Seamless UPI, card, and netbanking checkout for orders and bookings, with automatic receipts.</p>
         </article>
 
         {/* WhatsApp */}
@@ -63,7 +65,7 @@ export default function WebDevIntegrations() {
         {/* Email */}
         <article className="wd-tile">
           <div className="wd-tile__art wd-mail" aria-hidden="true">
-            <span className="wd-mail__env">✉</span>
+            <span className="wd-mail__env"><SvgIcon name="mail" size={32} /></span>
           </div>
           <h3>Email automation</h3>
           <p>Confirmation, follow-up and newsletter emails sent for you.</p>
@@ -72,7 +74,7 @@ export default function WebDevIntegrations() {
         {/* Maps & SEO (wide) */}
         <article className="wd-tile wd-tile--wide">
           <div className="wd-tile__art wd-map" aria-hidden="true">
-            <span className="wd-map__pin">📍</span>
+            <span className="wd-map__pin"><SvgIcon name="map-pin" size={28} /></span>
             <span className="wd-map__ring"></span>
           </div>
           <h3>Google Maps &amp; SEO</h3>

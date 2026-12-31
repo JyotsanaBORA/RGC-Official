@@ -135,7 +135,7 @@ function trackAdPlatformEvent(platform, eventName, params = {}) {
     ...params,
   });
 
-  const standardMetaEvents = new Set(['ViewContent', 'Lead', 'InitiateCheckout', 'Purchase', 'Contact', 'Schedule']);
+  const standardMetaEvents = new Set(['ViewContent', 'Lead', 'Contact', 'Schedule']);
   if (standardMetaEvents.has(eventName)) {
     trackMetaEvent(eventName, { ...params, ad_platform: platform });
   } else {
@@ -146,8 +146,6 @@ function trackAdPlatformEvent(platform, eventName, params = {}) {
     const tiktokMap = {
       ViewContent: 'ViewContent',
       Lead: 'SubmitForm',
-      InitiateCheckout: 'InitiateCheckout',
-      Purchase: 'CompletePayment',
       Contact: 'Contact',
     };
     const ttEvent = tiktokMap[eventName] || eventName;
@@ -2929,8 +2927,6 @@ export default function SoftwareDevMetaClient({ service }) {
         item_id: service.slug,
         item_name: service.title,
         item_category: service.categoryName || service.title,
-        price: 0,
-        currency: 'INR',
       });
       trackAdPlatformEvent(platform, 'ViewContent', {
         content_name: service.title,

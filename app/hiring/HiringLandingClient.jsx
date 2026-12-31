@@ -21,6 +21,7 @@ import {
   clearSessionId,
   sendDraftBeacon,
 } from '../../lib/draft-client';
+import SvgIcon from '../../components/SvgIcon';
 
 const HIRING_DRAFT_STORAGE_KEY = 'rg_hiring_draft_id';
 
@@ -50,8 +51,8 @@ const PIPELINE_STEPS = [
     subtitle: 'Drop your PDF/DOCX resume directly',
     status: 'Fast-Track Profile Ready',
     metric: '100% Mobile Ready',
-    color: '#D49F2D',
-    bg: '#FFFBEB',
+    color: '#26533D',
+    bg: '#EDF5F0',
   },
   {
     id: '02',
@@ -693,7 +694,7 @@ export default function HiringLandingClient({ initialJobs = [], preselectedRole 
         }
         .mg-cta-shimmer:hover {
           transform: translateY(-2px);
-          box-shadow: 0 14px 30px rgba(212, 159, 45, 0.36) !important;
+          box-shadow: 0 14px 30px rgba(196, 77, 24, 0.32) !important;
         }
         .mg-cta-shimmer::after {
           content: '';
@@ -712,9 +713,9 @@ export default function HiringLandingClient({ initialJobs = [], preselectedRole 
         }
         .mg-job-card.is-selected,
         .mg-job-card.is-selected:hover {
-          background: linear-gradient(180deg, #FFFBEB 0%, #FEF3C7 100%) !important;
-          border: 2px solid #D97706 !important;
-          box-shadow: 0 0 0 4px rgba(217, 119, 6, 0.22), 0 16px 36px rgba(180, 83, 9, 0.16) !important;
+          background: linear-gradient(180deg, #F1F5EF 0%, #E5ECE2 100%) !important;
+          border: 2px solid #26533D !important;
+          box-shadow: 0 0 0 4px rgba(93, 150, 120, 0.22), 0 16px 36px rgba(23, 20, 92, 0.12) !important;
           transform: translateY(-3px);
         }
         .mg-jobs-grid {
@@ -738,7 +739,7 @@ export default function HiringLandingClient({ initialJobs = [], preselectedRole 
           background: transparent;
           border: none;
           padding: 4px 0 0;
-          color: #B45309;
+          color: #26533D;
           font-size: 12.5px;
           font-weight: 700;
           cursor: pointer;
@@ -747,13 +748,13 @@ export default function HiringLandingClient({ initialJobs = [], preselectedRole 
           gap: 4px;
         }
         .mg-job-show-more:hover {
-          color: #92400E;
+          color: #17145C;
           text-decoration: underline;
         }
         .mg-job-card:hover {
           transform: translateY(-5px);
-          box-shadow: 0 18px 38px rgba(15, 23, 42, 0.08) !important;
-          border-color: #D49F2D !important;
+          box-shadow: 0 18px 38px rgba(23, 20, 92, 0.08) !important;
+          border-color: #5D9678 !important;
         }
         .mg-marquee-track {
           display: flex;
@@ -791,9 +792,9 @@ export default function HiringLandingClient({ initialJobs = [], preselectedRole 
           background: #FFFFFF;
         }
         .hf-input:focus {
-          border-color: #D49F2D;
+          border-color: #5D9678;
           background: #FFFFFF;
-          box-shadow: 0 0 0 4px rgba(212, 159, 45, 0.14);
+          box-shadow: 0 0 0 4px rgba(93, 150, 120, 0.16);
         }
         .hf-chip {
           padding: 8px 14px;
@@ -807,15 +808,15 @@ export default function HiringLandingClient({ initialJobs = [], preselectedRole 
           transition: all 0.18s ease;
         }
         .hf-chip:hover {
-          border-color: #D49F2D;
-          background: #FFFBEB;
-          color: #92400E;
+          border-color: #5D9678;
+          background: #EDF5F0;
+          color: #26533D;
         }
         .hf-chip.is-active {
-          border-color: #D49F2D;
-          background: linear-gradient(135deg, #FEF3C7 0%, #FDE68A 100%);
-          color: #78350F;
-          box-shadow: 0 4px 12px rgba(212, 159, 45, 0.18);
+          border-color: #26533D;
+          background: linear-gradient(135deg, #E5ECE2 0%, #D3E6D8 100%);
+          color: #17145C;
+          box-shadow: 0 4px 12px rgba(93, 150, 120, 0.18);
         }
         .hf-dropzone {
           border: 2px dashed #CBD5E1;
@@ -827,9 +828,9 @@ export default function HiringLandingClient({ initialJobs = [], preselectedRole 
           transition: all 0.22s ease;
         }
         .hf-dropzone:hover, .hf-dropzone.is-drag {
-          border-color: #D49F2D;
-          background: #FFFDF5;
-          box-shadow: 0 8px 24px rgba(212, 159, 45, 0.12);
+          border-color: #5D9678;
+          background: #F1F5EF;
+          box-shadow: 0 8px 24px rgba(93, 150, 120, 0.14);
         }
         .hf-dropzone.has-file {
           border: 2px solid #10B981;
@@ -869,7 +870,7 @@ export default function HiringLandingClient({ initialJobs = [], preselectedRole 
           left: 0,
           height: '3px',
           width: `${scrollPct}%`,
-          background: 'linear-gradient(90deg, #F6D97E 0%, #D49F2D 55%, #B8861E 100%)',
+          background: 'linear-gradient(90deg, #5D9678 0%, #26533D 55%, #17145C 100%)',
           zIndex: 80,
           transition: 'width 0.1s linear',
         }}
@@ -914,9 +915,9 @@ export default function HiringLandingClient({ initialJobs = [], preselectedRole 
                 fontWeight: 800,
                 letterSpacing: '0.06em',
                 textTransform: 'uppercase',
-                color: '#92400E',
-                background: '#FEF3C7',
-                border: '1px solid #FDE68A',
+                color: '#26533D',
+                background: '#EDF5F0',
+                border: '1px solid #A8D5BD',
                 padding: '4px 10px',
                 borderRadius: '999px',
               }}
@@ -962,14 +963,14 @@ export default function HiringLandingClient({ initialJobs = [], preselectedRole 
               className="mg-cta-shimmer"
               onClick={() => trackHiringCtaClick('header')}
               style={{
-                background: 'linear-gradient(135deg, #F6D97E 0%, #D49F2D 65%, #B8861E 100%)',
-                color: '#120800',
+                background: 'linear-gradient(135deg, #C44D18 0%, #AE3D0B 100%)',
+                color: '#FFFFFF',
                 padding: '9px 18px',
                 borderRadius: '999px',
                 fontSize: '13px',
                 fontWeight: 800,
                 textDecoration: 'none',
-                boxShadow: '0 4px 14px rgba(212, 159, 45, 0.28)',
+                boxShadow: '0 4px 14px rgba(196, 77, 24, 0.28)',
               }}
             >
               Apply Now →
@@ -1011,7 +1012,7 @@ export default function HiringLandingClient({ initialJobs = [], preselectedRole 
             width: '380px',
             height: '380px',
             borderRadius: '50%',
-            background: 'radial-gradient(circle, rgba(212, 159, 45, 0.22) 0%, rgba(212, 159, 45, 0) 70%)',
+            background: 'radial-gradient(circle, rgba(93, 150, 120, 0.22) 0%, rgba(93, 150, 120, 0) 70%)',
             filter: 'blur(24px)',
             pointerEvents: 'none',
           }}
@@ -1050,9 +1051,9 @@ export default function HiringLandingClient({ initialJobs = [], preselectedRole 
                 display: 'inline-flex',
                 alignItems: 'center',
                 gap: '9px',
-                background: '#FFFBEB',
-                border: '1px solid #FDE68A',
-                color: '#92400E',
+                background: '#EDF5F0',
+                border: '1px solid #A8D5BD',
+                color: '#26533D',
                 padding: '6px 14px',
                 borderRadius: '999px',
                 fontSize: '12px',
@@ -1060,7 +1061,7 @@ export default function HiringLandingClient({ initialJobs = [], preselectedRole 
                 letterSpacing: '0.05em',
                 textTransform: 'uppercase',
                 marginBottom: '18px',
-                boxShadow: '0 4px 12px rgba(212, 159, 45, 0.12)',
+                boxShadow: '0 4px 12px rgba(93, 150, 120, 0.12)',
               }}
             >
               <span className="mg-pulse-dot" />
@@ -1076,20 +1077,20 @@ export default function HiringLandingClient({ initialJobs = [], preselectedRole 
                 fontWeight: 800,
                 lineHeight: 1.1,
                 letterSpacing: '-0.02em',
-                color: '#0F172A',
+                color: '#17145C',
                 marginBottom: '16px',
               }}
             >
               {matchedInitialJob ? (
                 <>
-                  Join Us as <span style={{ color: '#B8861E', fontStyle: 'italic' }}>{matchedInitialJob.title}</span>
+                  Join Us as <span style={{ color: '#26533D', fontStyle: 'italic' }}>{matchedInitialJob.title}</span>
                 </>
               ) : (
                 <>
                   Accelerate Your Career with{' '}
                   <span
                     style={{
-                      background: 'linear-gradient(120deg, #B8861E 0%, #D9A93F 50%, #9A6E14 100%)',
+                      background: 'linear-gradient(120deg, #26533D 0%, #5D9678 50%, #17145C 100%)',
                       WebkitBackgroundClip: 'text',
                       WebkitTextFillColor: 'transparent',
                       fontStyle: 'italic',
@@ -1112,14 +1113,14 @@ export default function HiringLandingClient({ initialJobs = [], preselectedRole 
                 className="mg-cta-shimmer"
                 onClick={() => trackHiringCtaClick('hero')}
                 style={{
-                  background: 'linear-gradient(135deg, #F6D97E 0%, #D49F2D 65%, #B8861E 100%)',
-                  color: '#120800',
+                  background: 'linear-gradient(135deg, #C44D18 0%, #AE3D0B 100%)',
+                  color: '#FFFFFF',
                   padding: '14px 26px',
                   borderRadius: '999px',
                   fontSize: '15px',
                   fontWeight: 800,
                   textDecoration: 'none',
-                  boxShadow: '0 8px 22px rgba(212, 159, 45, 0.3)',
+                  boxShadow: '0 8px 22px rgba(196, 77, 24, 0.28)',
                 }}
               >
                 Upload CV &amp; Apply Now →
@@ -1129,7 +1130,7 @@ export default function HiringLandingClient({ initialJobs = [], preselectedRole 
                 style={{
                   background: '#FFFFFF',
                   border: '1px solid #CBD5E1',
-                  color: '#0F172A',
+                  color: '#17145C',
                   padding: '14px 22px',
                   borderRadius: '999px',
                   fontSize: '15px',
@@ -1162,7 +1163,7 @@ export default function HiringLandingClient({ initialJobs = [], preselectedRole 
                   <div style={{ fontSize: '10.5px', color: '#64748B', textTransform: 'uppercase', fontWeight: 700, letterSpacing: '0.04em' }}>
                     {stat.label}
                   </div>
-                  <div style={{ fontSize: '13px', color: '#B45309', fontWeight: 800, marginTop: '3px' }}>{stat.val}</div>
+                  <div style={{ fontSize: '13px', color: '#26533D', fontWeight: 800, marginTop: '3px' }}>{stat.val}</div>
                 </div>
               ))}
             </div>
@@ -1209,7 +1210,7 @@ export default function HiringLandingClient({ initialJobs = [], preselectedRole 
                     style={{
                       height: '100%',
                       width: `${((activePipelineIdx + 1) / PIPELINE_STEPS.length) * 100}%`,
-                      background: 'linear-gradient(90deg, #F6D97E 0%, #D49F2D 60%, #10B981 100%)',
+                      background: 'linear-gradient(90deg, #5D9678 0%, #26533D 60%, #17145C 100%)',
                       borderRadius: '999px',
                       transition: 'width 0.55s cubic-bezier(0.22, 1, 0.36, 1)',
                     }}
@@ -1335,7 +1336,7 @@ export default function HiringLandingClient({ initialJobs = [], preselectedRole 
                 whiteSpace: 'nowrap',
               }}
             >
-              <span style={{ color: '#D49F2D', fontSize: '14px' }}>◆</span>
+              <span style={{ color: '#26533D', fontSize: '14px' }}>◆</span>
               {track}
             </div>
           ))}
@@ -1345,11 +1346,11 @@ export default function HiringLandingClient({ initialJobs = [], preselectedRole 
       {/* ── OPEN POSITIONS SECTION ── */}
       <section id="open-roles" style={{ padding: '64px 20px', maxWidth: '1200px', margin: '0 auto' }}>
         <div className="hiring-reveal" style={{ textAlign: 'center', maxWidth: '680px', margin: '0 auto 32px' }}>
-          <div style={{ fontSize: '12px', fontWeight: 800, color: '#B45309', letterSpacing: '0.1em', textTransform: 'uppercase', marginBottom: '8px' }}>
+          <div style={{ fontSize: '12px', fontWeight: 800, color: '#26533D', letterSpacing: '0.1em', textTransform: 'uppercase', marginBottom: '8px' }}>
             Current Openings
           </div>
-          <h2 style={{ fontFamily: 'var(--font-display, Manrope, sans-serif)', fontSize: 'clamp(26px, 3.2vw, 36px)', fontWeight: 800, color: '#0F172A', marginBottom: '10px' }}>
-            Choose Your <span style={{ color: '#B8861E' }}>Position</span>
+          <h2 style={{ fontFamily: 'var(--font-display, Manrope, sans-serif)', fontSize: 'clamp(26px, 3.2vw, 36px)', fontWeight: 800, color: '#17145C', marginBottom: '10px' }}>
+            Choose Your <span style={{ color: '#26533D' }}>Position</span>
           </h2>
           <p style={{ fontSize: '15px', color: '#475569', lineHeight: 1.6 }}>
             Select any open role below to pre-fill your application and fast-track your profile straight to the hiring lead.
@@ -1371,9 +1372,9 @@ export default function HiringLandingClient({ initialJobs = [], preselectedRole 
                     fontSize: '13px',
                     fontWeight: 700,
                     cursor: 'pointer',
-                    border: active ? '1px solid #D49F2D' : '1px solid #CBD5E1',
-                    background: active ? '#FEF3C7' : '#FFFFFF',
-                    color: active ? '#92400E' : '#475569',
+                    border: active ? '1px solid #26533D' : '1px solid #CBD5E1',
+                    background: active ? '#EDF5F0' : '#FFFFFF',
+                    color: active ? '#26533D' : '#475569',
                     transition: 'all 0.2s ease',
                   }}
                 >
@@ -1413,8 +1414,8 @@ export default function HiringLandingClient({ initialJobs = [], preselectedRole 
                   className={`mg-job-card hiring-reveal ${isSelected ? 'is-selected' : ''}`}
                   style={{
                     '--reveal-delay': `${Math.min(idx * 70, 350)}ms`,
-                    background: isSelected ? '#FFFBEB' : '#FFFFFF',
-                    border: isSelected ? '2px solid #D97706' : '1px solid #E2E8F0',
+                    background: isSelected ? '#F1F5EF' : '#FFFFFF',
+                    border: isSelected ? '2px solid #26533D' : '1px solid #E2E8F0',
                     borderRadius: '16px',
                     padding: '24px',
                     display: 'flex',
@@ -1422,7 +1423,7 @@ export default function HiringLandingClient({ initialJobs = [], preselectedRole 
                     justifyContent: 'space-between',
                     gap: '16px',
                     boxShadow: isSelected
-                      ? '0 0 0 4px rgba(217, 119, 6, 0.22), 0 16px 36px rgba(180, 83, 9, 0.16)'
+                      ? '0 0 0 4px rgba(93, 150, 120, 0.22), 0 16px 36px rgba(23, 20, 92, 0.12)'
                       : '0 4px 16px rgba(15, 23, 42, 0.04)',
                   }}
                 >
@@ -1434,15 +1435,15 @@ export default function HiringLandingClient({ initialJobs = [], preselectedRole 
                           fontWeight: 800,
                           textTransform: 'uppercase',
                           letterSpacing: '0.05em',
-                          color: isSelected ? '#FFFFFF' : '#92400E',
-                          background: isSelected ? '#D97706' : '#FEF3C7',
+                          color: isSelected ? '#FFFFFF' : '#26533D',
+                          background: isSelected ? '#26533D' : '#EDF5F0',
                           padding: '4px 10px',
                           borderRadius: '999px',
                         }}
                       >
                         {job.department || 'Operations'}
                       </span>
-                      <span style={{ fontSize: '12px', color: isSelected ? '#92400E' : '#64748B', fontWeight: isSelected ? 800 : 600 }}>
+                      <span style={{ fontSize: '12px', color: isSelected ? '#26533D' : '#64748B', fontWeight: isSelected ? 800 : 600 }}>
                         {isSelected ? '✓ Selected Role' : job.openings > 1 ? `${job.openings} Openings` : 'Active Opening'}
                       </span>
                     </div>
@@ -1452,18 +1453,18 @@ export default function HiringLandingClient({ initialJobs = [], preselectedRole 
                     </h3>
 
                     <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', marginBottom: '14px', fontSize: '12px', color: '#334155' }}>
-                      <span style={{ background: '#F1F5F9', padding: '4px 10px', borderRadius: '6px' }}>
-                        📍 {job.location}
+                      <span style={{ background: '#F1F5F9', padding: '4px 10px', borderRadius: '6px', display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
+                        <SvgIcon name="map-pin" size={13} /> {job.location}
                       </span>
-                      <span style={{ background: '#F1F5F9', padding: '4px 10px', borderRadius: '6px' }}>
-                        💼 {job.experience}
+                      <span style={{ background: '#F1F5F9', padding: '4px 10px', borderRadius: '6px', display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
+                        <SvgIcon name="briefcase" size={13} /> {job.experience}
                       </span>
-                      <span style={{ background: '#F1F5F9', padding: '4px 10px', borderRadius: '6px' }}>
-                        ⏱️ {job.employmentType}
+                      <span style={{ background: '#F1F5F9', padding: '4px 10px', borderRadius: '6px', display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
+                        <SvgIcon name="clock" size={13} /> {job.employmentType}
                       </span>
                       {job.salaryRange && (
-                        <span style={{ background: '#ECFDF5', color: '#047857', padding: '4px 10px', borderRadius: '6px', fontWeight: 700 }}>
-                          💰 {job.salaryRange}
+                        <span style={{ background: '#ECFDF5', color: '#047857', padding: '4px 10px', borderRadius: '6px', fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
+                          <SvgIcon name="wallet" size={13} /> {job.salaryRange}
                         </span>
                       )}
                     </div>
@@ -1486,7 +1487,7 @@ export default function HiringLandingClient({ initialJobs = [], preselectedRole 
                       <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'grid', gap: '6px' }}>
                         {highlights.slice(0, 3).map((hl, hIdx) => (
                           <li key={hIdx} style={{ fontSize: '12.5px', color: '#334155', display: 'flex', alignItems: 'flex-start', gap: '6px' }}>
-                            <span style={{ color: '#B45309', fontWeight: 800 }}>✓</span>
+                            <span style={{ color: '#26533D', fontWeight: 800 }}>✓</span>
                             <span>{hl}</span>
                           </li>
                         ))}
@@ -1519,14 +1520,14 @@ export default function HiringLandingClient({ initialJobs = [], preselectedRole 
                       width: '100%',
                       padding: '12px 16px',
                       borderRadius: '10px',
-                      border: isSelected ? 'none' : '1px solid #FDE68A',
+                      border: isSelected ? 'none' : '1px solid #A8D5BD',
                       cursor: 'pointer',
                       fontWeight: 800,
                       fontSize: '14px',
                       background: isSelected
-                        ? 'linear-gradient(135deg, #F6D97E 0%, #D49F2D 100%)'
-                        : '#FFFBEB',
-                      color: isSelected ? '#120800' : '#92400E',
+                        ? 'linear-gradient(135deg, #C44D18 0%, #AE3D0B 100%)'
+                        : '#EDF5F0',
+                      color: isSelected ? '#FFFFFF' : '#26533D',
                       transition: 'transform 0.15s ease',
                     }}
                   >
@@ -1562,8 +1563,8 @@ export default function HiringLandingClient({ initialJobs = [], preselectedRole 
               onClick={() => trackHiringCtaClick('empty_pool')}
               style={{
                 display: 'inline-block',
-                background: 'linear-gradient(135deg, #F6D97E 0%, #D49F2D 100%)',
-                color: '#120800',
+                background: 'linear-gradient(135deg, #C44D18 0%, #AE3D0B 100%)',
+                color: '#FFFFFF',
                 padding: '11px 22px',
                 borderRadius: '999px',
                 fontWeight: 800,
@@ -1582,13 +1583,13 @@ export default function HiringLandingClient({ initialJobs = [], preselectedRole 
         id="hiring-apply-form"
         style={{
           padding: '56px 20px 80px',
-          background: 'linear-gradient(180deg, #F1F5F9 0%, #E2E8F0 100%)',
+          background: 'linear-gradient(180deg, #F1F5EF 0%, #E5ECE2 100%)',
           borderTop: '1px solid #E2E8F0',
           borderBottom: '1px solid #E2E8F0',
         }}
       >
         <div className="hiring-form-layout">
-          {/* Sleek Luxury Form Card */}
+          {/* Application Form Card */}
           <div
             className="hiring-reveal"
             style={{
@@ -1596,12 +1597,12 @@ export default function HiringLandingClient({ initialJobs = [], preselectedRole 
               color: '#0F172A',
               borderRadius: '22px',
               overflow: 'hidden',
-              border: '1px solid rgba(212, 159, 45, 0.25)',
-              boxShadow: '0 24px 60px rgba(15, 23, 42, 0.08)',
+              border: '1px solid rgba(93, 150, 120, 0.35)',
+              boxShadow: '0 24px 60px rgba(23, 20, 92, 0.08)',
             }}
           >
-            {/* Gold Accent Top Strip */}
-            <div style={{ height: '5px', background: 'linear-gradient(90deg, #F6D97E 0%, #D49F2D 50%, #B8861E 100%)' }} />
+            {/* Accent Top Strip */}
+            <div style={{ height: '5px', background: 'linear-gradient(90deg, #5D9678 0%, #26533D 50%, #17145C 100%)' }} />
 
             <div style={{ padding: '28px 28px 32px' }}>
               {/* Card Header + Profile Readiness Meter */}
@@ -1616,16 +1617,16 @@ export default function HiringLandingClient({ initialJobs = [], preselectedRole 
                       fontWeight: 800,
                       textTransform: 'uppercase',
                       letterSpacing: '0.06em',
-                      color: '#92400E',
-                      background: '#FEF3C7',
+                      color: '#26533D',
+                      background: '#EDF5F0',
                       padding: '5px 11px',
                       borderRadius: '999px',
                       marginBottom: '10px',
                     }}
                   >
-                    ⚡ Direct HR Fast-Track
+                    <SvgIcon name="zap" size={13} /> Direct HR Fast-Track
                   </span>
-                  <h2 style={{ fontFamily: 'var(--font-display, Manrope, sans-serif)', fontSize: '26px', fontWeight: 800, color: '#0F172A', margin: '0 0 4px' }}>
+                  <h2 style={{ fontFamily: 'var(--font-display, Manrope, sans-serif)', fontSize: '26px', fontWeight: 800, color: '#17145C', margin: '0 0 4px' }}>
                     Apply in 60 Seconds
                   </h2>
                   <p style={{ fontSize: '13.5px', color: '#64748B', margin: 0 }}>
@@ -1645,7 +1646,7 @@ export default function HiringLandingClient({ initialJobs = [], preselectedRole 
                   >
                     <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '11px', fontWeight: 700, color: '#475569', marginBottom: '6px' }}>
                       <span>Profile Progress</span>
-                      <span style={{ color: completionPercent === 100 ? '#059669' : '#B45309' }}>{completionPercent}%</span>
+                      <span style={{ color: completionPercent === 100 ? '#26533D' : '#17145C' }}>{completionPercent}%</span>
                     </div>
                     <div style={{ height: '6px', borderRadius: '999px', background: '#E2E8F0', overflow: 'hidden' }}>
                       <div
@@ -1653,8 +1654,8 @@ export default function HiringLandingClient({ initialJobs = [], preselectedRole 
                           height: '100%',
                           width: `${completionPercent}%`,
                           background: completionPercent === 100
-                            ? '#10B981'
-                            : 'linear-gradient(90deg, #F6D97E 0%, #D49F2D 100%)',
+                            ? '#26533D'
+                            : 'linear-gradient(90deg, #5D9678 0%, #17145C 100%)',
                           borderRadius: '999px',
                           transition: 'width 0.35s ease, background 0.35s ease',
                         }}
@@ -1706,9 +1707,12 @@ export default function HiringLandingClient({ initialJobs = [], preselectedRole 
                         fontWeight: 700,
                         fontSize: '13.5px',
                         textDecoration: 'none',
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: '6px',
                       }}
                     >
-                      💬 Message HR on WhatsApp →
+                      <SvgIcon name="message-circle" size={15} /> Message HR on WhatsApp →
                     </a>
                     <button
                       type="button"
@@ -1731,21 +1735,21 @@ export default function HiringLandingClient({ initialJobs = [], preselectedRole 
               ) : (
                 <form onSubmit={handleSubmit} onFocus={handleFieldFocus} style={{ display: 'grid', gap: '20px' }}>
                   {submitStatus === 'error' && errorMessage && (
-                    <div style={{ background: '#FEF2F2', border: '1px solid #FCA5A5', color: '#B91C1C', padding: '12px 14px', borderRadius: '10px', fontSize: '13px', fontWeight: 600 }}>
-                      ⚠️ {errorMessage}
+                    <div style={{ background: '#FEF2F2', border: '1px solid #FCA5A5', color: '#B91C1C', padding: '12px 14px', borderRadius: '10px', fontSize: '13px', fontWeight: 600, display: 'flex', alignItems: 'center', gap: '8px' }}>
+                      <SvgIcon name="alert-triangle" size={16} /> <span>{errorMessage}</span>
                     </div>
                   )}
 
                   {/* Step 1: Role Banner + Selector */}
                   <div
                     style={{
-                      background: '#FFFDF5',
-                      border: '1.5px solid #FDE68A',
+                      background: '#EDF5F0',
+                      border: '1.5px solid #A8D5BD',
                       borderRadius: '14px',
                       padding: '14px 16px',
                     }}
                   >
-                    <label htmlFor="hiringPosition" style={{ ...labelStyle, color: '#92400E', marginBottom: '6px' }}>
+                    <label htmlFor="hiringPosition" style={{ ...labelStyle, color: '#26533D', marginBottom: '6px' }}>
                       1. Selected Position *
                     </label>
                     <select
@@ -1982,8 +1986,8 @@ export default function HiringLandingClient({ initialJobs = [], preselectedRole 
                               width: '44px',
                               height: '44px',
                               borderRadius: '12px',
-                              background: '#FEF3C7',
-                              color: '#B45309',
+                              background: '#EDF5F0',
+                              color: '#26533D',
                               display: 'inline-flex',
                               alignItems: 'center',
                               justifyContent: 'center',
@@ -1991,10 +1995,10 @@ export default function HiringLandingClient({ initialJobs = [], preselectedRole 
                               marginBottom: '10px',
                             }}
                           >
-                            📄
+                            <SvgIcon name="file-text" size={20} />
                           </div>
                           <div style={{ fontSize: '14.5px', fontWeight: 700, color: '#0F172A' }}>
-                            <span style={{ color: '#B45309' }}>Tap to attach CV</span> or drag &amp; drop here
+                            <span style={{ color: '#26533D' }}>Tap to attach CV</span> or drag &amp; drop here
                           </div>
                           <div style={{ fontSize: '12px', color: '#64748B', marginTop: '4px' }}>
                             PDF, DOC, or DOCX · Max 10 MB
@@ -2013,7 +2017,7 @@ export default function HiringLandingClient({ initialJobs = [], preselectedRole 
                         background: 'transparent',
                         border: 'none',
                         padding: 0,
-                        color: '#B45309',
+                        color: '#26533D',
                         fontSize: '13px',
                         fontWeight: 700,
                         cursor: 'pointer',
@@ -2111,19 +2115,19 @@ export default function HiringLandingClient({ initialJobs = [], preselectedRole 
                       padding: '16px 24px',
                       borderRadius: '999px',
                       border: 'none',
-                      background: 'linear-gradient(135deg, #F6D97E 0%, #D49F2D 65%, #B8861E 100%)',
-                      color: '#120800',
+                      background: 'linear-gradient(135deg, #C44D18 0%, #AE3D0B 100%)',
+                      color: '#FFFFFF',
                       fontSize: '16px',
                       fontWeight: 800,
                       cursor: submitStatus === 'submitting' ? 'wait' : 'pointer',
-                      boxShadow: '0 10px 26px rgba(212, 159, 45, 0.34)',
+                      boxShadow: '0 10px 26px rgba(196, 77, 24, 0.30)',
                     }}
                   >
                     {submitStatus === 'submitting' ? 'Submitting Application...' : 'Submit Application & Upload CV →'}
                   </button>
 
-                  <div style={{ textAlign: 'center', fontSize: '12px', color: '#64748B' }}>
-                    🔒 Confidential HR submission · Reviewed directly by Reddington Global Talent Acquisition
+                  <div style={{ textAlign: 'center', fontSize: '12px', color: '#64748B', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px' }}>
+                    <SvgIcon name="lock" size={13} /> Confidential HR submission · Reviewed directly by Reddington Global Talent Acquisition
                   </div>
                 </form>
               )}
@@ -2157,8 +2161,10 @@ export default function HiringLandingClient({ initialJobs = [], preselectedRole 
                   rel="noreferrer"
                   onClick={() => handleWhatsAppTrigger('whatsapp_sidebar')}
                   style={{
-                    display: 'block',
-                    textAlign: 'center',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    gap: '7px',
                     background: '#10B981',
                     color: '#FFFFFF',
                     padding: '12px 16px',
@@ -2168,14 +2174,16 @@ export default function HiringLandingClient({ initialJobs = [], preselectedRole 
                     textDecoration: 'none',
                   }}
                 >
-                  💬 WhatsApp HR Now
+                  <SvgIcon name="message-circle" size={16} /> WhatsApp HR Now
                 </a>
                 <a
                   href={`tel:${HR_PHONE_DISPLAY.replace(/\s+/g, '')}`}
                   onClick={() => handlePhoneTrigger('phone_sidebar')}
                   style={{
-                    display: 'block',
-                    textAlign: 'center',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    gap: '7px',
                     background: '#F8FAFC',
                     border: '1px solid #CBD5E1',
                     color: '#0F172A',
@@ -2186,7 +2194,7 @@ export default function HiringLandingClient({ initialJobs = [], preselectedRole 
                     textDecoration: 'none',
                   }}
                 >
-                  📞 Call HR: {HR_PHONE_DISPLAY}
+                  <SvgIcon name="phone" size={15} /> Call HR: {HR_PHONE_DISPLAY}
                 </a>
               </div>
             </div>
@@ -2200,14 +2208,14 @@ export default function HiringLandingClient({ initialJobs = [], preselectedRole 
                 boxShadow: '0 12px 30px rgba(15, 23, 42, 0.05)',
               }}
             >
-              <div style={{ fontSize: '12px', fontWeight: 800, color: '#B45309', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: '10px' }}>
+              <div style={{ fontSize: '12px', fontWeight: 800, color: '#26533D', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: '10px' }}>
                 Why Reddington Global?
               </div>
               <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'grid', gap: '10px', fontSize: '13.5px', color: '#334155' }}>
-                <li><strong style={{ color: '#B45309' }}>✓</strong> Performance-linked incentives &amp; fast promotion cycles</li>
-                <li><strong style={{ color: '#B45309' }}>✓</strong> Work with Fortune-grade US &amp; UK enterprise accounts</li>
-                <li><strong style={{ color: '#B45309' }}>✓</strong> Prime Gurugram Sector 65 office (Suncity Success Tower)</li>
-                <li><strong style={{ color: '#B45309' }}>✓</strong> Supportive leadership, structured training &amp; team culture</li>
+                <li><strong style={{ color: '#26533D' }}>✓</strong> Performance-linked incentives &amp; fast promotion cycles</li>
+                <li><strong style={{ color: '#26533D' }}>✓</strong> Work with Fortune-grade US &amp; UK enterprise accounts</li>
+                <li><strong style={{ color: '#26533D' }}>✓</strong> Prime Gurugram Sector 65 office (Suncity Success Tower)</li>
+                <li><strong style={{ color: '#26533D' }}>✓</strong> Supportive leadership, structured training &amp; team culture</li>
               </ul>
             </div>
           </div>
@@ -2216,8 +2224,8 @@ export default function HiringLandingClient({ initialJobs = [], preselectedRole 
 
       {/* ── FAQ SECTION ── */}
       <section className="hiring-reveal" style={{ padding: '56px 20px', maxWidth: '880px', margin: '0 auto' }}>
-        <h2 style={{ fontFamily: 'var(--font-display, Manrope, sans-serif)', fontSize: '26px', fontWeight: 800, color: '#0F172A', textAlign: 'center', marginBottom: '24px' }}>
-          Frequently Asked <span style={{ color: '#B8861E' }}>Questions</span>
+        <h2 style={{ fontFamily: 'var(--font-display, Manrope, sans-serif)', fontSize: '26px', fontWeight: 800, color: '#17145C', textAlign: 'center', marginBottom: '24px' }}>
+          Frequently Asked <span style={{ color: '#26533D' }}>Questions</span>
         </h2>
         <div style={{ display: 'grid', gap: '12px' }}>
           {HIRING_FAQS.map((item, idx) => {
@@ -2253,7 +2261,7 @@ export default function HiringLandingClient({ initialJobs = [], preselectedRole 
                   }}
                 >
                   <span>{item.q}</span>
-                  <span style={{ color: '#B45309', fontSize: '18px', fontWeight: 800 }}>{isOpen ? '−' : '+'}</span>
+                  <span style={{ color: '#26533D', fontSize: '18px', fontWeight: 800 }}>{isOpen ? '−' : '+'}</span>
                 </button>
                 {isOpen && (
                   <div style={{ padding: '0 20px 16px', fontSize: '14px', color: '#475569', lineHeight: 1.6 }}>
@@ -2302,19 +2310,19 @@ export default function HiringLandingClient({ initialJobs = [], preselectedRole 
               maxHeight: '85vh',
               background: '#FFFFFF',
               borderRadius: '20px',
-              border: '1px solid rgba(212, 159, 45, 0.35)',
-              boxShadow: '0 25px 60px rgba(15, 23, 42, 0.25)',
+              border: '1px solid rgba(93, 150, 120, 0.35)',
+              boxShadow: '0 25px 60px rgba(23, 20, 92, 0.25)',
               display: 'flex',
               flexDirection: 'column',
               overflow: 'hidden',
             }}
           >
-            <div style={{ height: '4px', background: 'linear-gradient(90deg, #F6D97E 0%, #D49F2D 50%, #B8861E 100%)' }} />
+            <div style={{ height: '4px', background: 'linear-gradient(90deg, #5D9678 0%, #26533D 50%, #17145C 100%)' }} />
 
             <div style={{ padding: '20px 24px 16px', borderBottom: '1px solid #E2E8F0', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '12px' }}>
               <div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap', marginBottom: '8px' }}>
-                  <span style={{ fontSize: '11px', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.05em', color: '#92400E', background: '#FEF3C7', padding: '4px 10px', borderRadius: '999px' }}>
+                  <span style={{ fontSize: '11px', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.05em', color: '#26533D', background: '#EDF5F0', padding: '4px 10px', borderRadius: '999px' }}>
                     {detailJob.department || 'Operations'}
                   </span>
                   <span style={{ fontSize: '12px', color: '#64748B', fontWeight: 600 }}>
@@ -2349,18 +2357,18 @@ export default function HiringLandingClient({ initialJobs = [], preselectedRole 
 
             <div style={{ padding: '20px 24px', overflowY: 'auto', display: 'grid', gap: '16px' }}>
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', fontSize: '12px', color: '#334155' }}>
-                <span style={{ background: '#F1F5F9', padding: '4px 10px', borderRadius: '6px' }}>
-                  📍 {detailJob.location}
+                <span style={{ background: '#F1F5F9', padding: '4px 10px', borderRadius: '6px', display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
+                  <SvgIcon name="map-pin" size={13} /> {detailJob.location}
                 </span>
-                <span style={{ background: '#F1F5F9', padding: '4px 10px', borderRadius: '6px' }}>
-                  💼 {detailJob.experience}
+                <span style={{ background: '#F1F5F9', padding: '4px 10px', borderRadius: '6px', display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
+                  <SvgIcon name="briefcase" size={13} /> {detailJob.experience}
                 </span>
-                <span style={{ background: '#F1F5F9', padding: '4px 10px', borderRadius: '6px' }}>
-                  ⏱️ {detailJob.employmentType}
+                <span style={{ background: '#F1F5F9', padding: '4px 10px', borderRadius: '6px', display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
+                  <SvgIcon name="clock" size={13} /> {detailJob.employmentType}
                 </span>
                 {detailJob.salaryRange && (
-                  <span style={{ background: '#ECFDF5', color: '#047857', padding: '4px 10px', borderRadius: '6px', fontWeight: 700 }}>
-                    💰 {detailJob.salaryRange}
+                  <span style={{ background: '#ECFDF5', color: '#047857', padding: '4px 10px', borderRadius: '6px', fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
+                    <SvgIcon name="wallet" size={13} /> {detailJob.salaryRange}
                   </span>
                 )}
               </div>
@@ -2384,7 +2392,7 @@ export default function HiringLandingClient({ initialJobs = [], preselectedRole 
                   <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'grid', gap: '8px' }}>
                     {detailJob.highlights.map((hl, hIdx) => (
                       <li key={hIdx} style={{ fontSize: '13.5px', color: '#334155', display: 'flex', alignItems: 'flex-start', gap: '8px' }}>
-                        <span style={{ color: '#B45309', fontWeight: 800 }}>✓</span>
+                        <span style={{ color: '#26533D', fontWeight: 800 }}>✓</span>
                         <span>{hl}</span>
                       </li>
                     ))}
@@ -2421,12 +2429,12 @@ export default function HiringLandingClient({ initialJobs = [], preselectedRole 
                   padding: '10px 22px',
                   borderRadius: '999px',
                   border: 'none',
-                  background: 'linear-gradient(135deg, #F6D97E 0%, #D49F2D 100%)',
-                  color: '#120800',
+                  background: 'linear-gradient(135deg, #C44D18 0%, #AE3D0B 100%)',
+                  color: '#FFFFFF',
                   fontSize: '13.5px',
                   fontWeight: 800,
                   cursor: 'pointer',
-                  boxShadow: '0 4px 12px rgba(212, 159, 45, 0.28)',
+                  boxShadow: '0 4px 12px rgba(196, 77, 24, 0.28)',
                 }}
               >
                 Apply for this Role →
@@ -2463,8 +2471,8 @@ export default function HiringLandingClient({ initialJobs = [], preselectedRole 
               flex: '1',
               maxWidth: '240px',
               textAlign: 'center',
-              background: 'linear-gradient(135deg, #F6D97E 0%, #D49F2D 100%)',
-              color: '#120800',
+              background: 'linear-gradient(135deg, #C44D18 0%, #AE3D0B 100%)',
+              color: '#FFFFFF',
               padding: '11px 16px',
               borderRadius: '999px',
               fontSize: '13.5px',
@@ -2487,9 +2495,12 @@ export default function HiringLandingClient({ initialJobs = [], preselectedRole 
               fontSize: '13.5px',
               fontWeight: 800,
               textDecoration: 'none',
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '6px',
             }}
           >
-            💬 WhatsApp HR
+            <SvgIcon name="message-circle" size={15} /> WhatsApp HR
           </a>
         </div>
       )}

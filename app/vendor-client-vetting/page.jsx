@@ -1,8 +1,11 @@
-import SiteNav from '../../components/SiteNav';
-import SiteFooter from '../../components/SiteFooter';
+import '../home.css';
+import GridBackdrop from '../../components/GridBackdrop';
+import Header from '../../components/Header';
+import Footer from '../../components/Footer';
 import ClientScripts from '../../components/ClientScripts';
 import ServiceFaqAccordion from '../../components/ServiceFaqAccordion';
 import VettingForm from './VettingForm';
+import SvgIcon from '../../components/SvgIcon';
 
 export const metadata = {
   title: 'Vendor & Client Vetting, Due Diligence Consultancy',
@@ -21,17 +24,17 @@ export const metadata = {
 
 const approach = [
   {
-    icon: '🏢',
+    icon: 'building',
     title: 'For clients',
     desc: 'Know that the vendor can actually do the job, is legally sound and has a record you can verify.',
   },
   {
-    icon: '🤝',
+    icon: 'handshake',
     title: 'For vendors',
     desc: 'Know that the client is real, funded, clear about what they want and fair to work with.',
   },
   {
-    icon: '⚖️',
+    icon: 'scale',
     title: 'For everyone',
     desc: 'An independent check that keeps the relationship on facts, not assumptions.',
   },
@@ -66,9 +69,9 @@ const clientChecks = [
 ];
 
 const outcomes = [
-  { color: '#047857', bg: '#ECFDF5', label: '🟢 Verified', desc: 'Meets our standard. Proceed with normal safeguards.' },
-  { color: '#B45309', bg: '#FFFBEB', label: '🟡 Verified with conditions', desc: 'Sound overall, with specific risks to manage before or during the engagement.' },
-  { color: '#B91C1C', bg: '#FEF2F2', label: '🔴 Not recommended', desc: 'Material concerns found. We explain why and what would change our view.' },
+  { tone: 'verified', label: 'Verified', desc: 'Meets our standard. Proceed with normal safeguards.' },
+  { tone: 'conditional', label: 'Verified with conditions', desc: 'Sound overall, with specific risks to manage before or during the engagement.' },
+  { tone: 'declined', label: 'Not recommended', desc: 'Material concerns found. We explain why and what would change our view.' },
 ];
 
 const whyUs = [
@@ -148,27 +151,16 @@ const faqs = [
   },
   {
     q: 'How long does it take and what does it cost?',
-    a: 'It depends on the scope and the number of parties. We confirm the timeline and quote in writing after the ₹99 consultation, before any work begins.',
+    a: 'It depends on the scope and the number of parties. We confirm the timeline and quote in writing after your consultation, before any work begins.',
   },
 ];
 
-const cardStyle = {
-  background: '#FFFFFF',
-  border: '1px solid rgba(212, 159, 45, 0.22)',
-  borderRadius: '16px',
-  padding: '26px 22px',
-  boxShadow: '0 4px 20px rgba(40, 20, 10, 0.04)',
-};
-
-const h3Style = { fontSize: '17px', fontWeight: '750', color: '#140A03', marginBottom: '8px', lineHeight: '1.3' };
-const pStyle = { color: '#4A3E36', fontSize: '14.5px', lineHeight: '1.65' };
-
 function CheckList({ items }) {
   return (
-    <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'grid', gap: '10px' }}>
+    <ul className="vetting-checklist">
       {items.map((item) => (
-        <li key={item} style={{ ...pStyle, display: 'flex', gap: '10px' }}>
-          <span style={{ color: '#D49F2D', fontWeight: '800' }}>✓</span>
+        <li key={item} className="vetting-checklist__item">
+          <span className="vetting-checklist__icon" aria-hidden="true">✓</span>
           <span>{item}</span>
         </li>
       ))}
@@ -190,9 +182,10 @@ function SectionHead({ eyebrow, title, accent, lead }) {
 
 export default function VendorClientVettingPage() {
   return (
-    <>
+    <div className="rg-v2-scope">
+      <GridBackdrop />
       <div className="progress" id="progressBar" aria-hidden="true"></div>
-      <SiteNav />
+      <Header />
 
       <main>
         {/* ══════════ HERO ══════════ */}
@@ -223,25 +216,25 @@ export default function VendorClientVettingPage() {
         </section>
 
         {/* ══════════ THE PROBLEM ══════════ */}
-        <section style={{ background: '#140A03', padding: '48px 0' }}>
-          <div className="container" style={{ maxWidth: '860px', textAlign: 'center' }}>
-            <h2 style={{ color: '#F6D97E', fontSize: 'clamp(24px, 3vw, 32px)', fontWeight: '800', marginBottom: '14px' }}>
+        <section className="vetting-problem-band">
+          <div className="container vetting-problem-band__inner">
+            <h2 className="vetting-problem-band__title">
               Most failed projects were doomed before they started.
             </h2>
-            <p style={{ color: '#F8EEE8', fontSize: '16px', lineHeight: '1.7', margin: '0 0 10px' }}>
+            <p className="vetting-problem-band__copy">
               Clients hire vendors who look great on paper but can&apos;t deliver. Vendors take on clients who change scope, pay late or never had the budget. Both sides lose time, money and reputation.
             </p>
-            <p style={{ color: '#F8EEE8', fontSize: '16px', lineHeight: '1.7', margin: 0 }}>
-              The cause is the same every time: <strong style={{ color: '#F6D97E' }}>nobody checked the other party properly.</strong>
+            <p className="vetting-problem-band__copy vetting-problem-band__copy--last">
+              The cause is the same every time: <strong>nobody checked the other party properly.</strong>
             </p>
-            <p style={{ color: 'rgba(248,238,232,0.75)', fontSize: '14px', letterSpacing: '0.04em', margin: '22px 0 0' }}>
-              🌍 We vet clients and vendors in <strong style={{ color: '#F8EEE8' }}>India · United States · Canada · Dubai (UAE)</strong>
+            <p className="vetting-problem-band__geo">
+              <SvgIcon name="globe" size={16} className="vetting-problem-band__geo-icon" /> We vet clients and vendors in <strong>India · United States · Canada · Dubai (UAE)</strong>
             </p>
           </div>
         </section>
 
         {/* ══════════ OUR APPROACH ══════════ */}
-        <section className="section" id="approach" style={{ background: '#FDFBF7' }}>
+        <section className="section vetting-section" id="approach">
           <div className="container">
             <SectionHead
               eyebrow="Our Approach"
@@ -249,12 +242,12 @@ export default function VendorClientVettingPage() {
               accent="guessing."
               lead="Most due diligence only looks at the vendor. We look at both, because a deal only works when each party is capable, honest and ready."
             />
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '22px', marginTop: '32px' }}>
+            <div className="vetting-grid vetting-grid--approach">
               {approach.map((item) => (
-                <div key={item.title} style={cardStyle}>
-                  <div style={{ fontSize: '32px', marginBottom: '14px' }}>{item.icon}</div>
-                  <h3 style={h3Style}>{item.title}</h3>
-                  <p style={pStyle}>{item.desc}</p>
+                <div key={item.title} className="vetting-card">
+                  <div className="vetting-card__icon"><SvgIcon name={item.icon} size={30} /></div>
+                  <h3 className="vetting-card__title">{item.title}</h3>
+                  <p className="vetting-card__text">{item.desc}</p>
                 </div>
               ))}
             </div>
@@ -262,28 +255,17 @@ export default function VendorClientVettingPage() {
         </section>
 
         {/* ══════════ HOW IT WORKS ══════════ */}
-        <section className="section" id="how-it-works" style={{ background: '#F7F3EC' }}>
+        <section className="section vetting-section vetting-section--alt" id="how-it-works">
           <div className="container">
             <SectionHead eyebrow="How It Works" title="Five steps to a" accent="safer start." />
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '20px', marginTop: '36px' }}>
+            <div className="vetting-grid vetting-grid--steps">
               {steps.map((s) => (
-                <div
-                  key={s.step}
-                  style={{
-                    background: '#FFFFFF',
-                    borderTop: '3px solid #D49F2D',
-                    borderRight: '1px solid rgba(212, 159, 45, 0.2)',
-                    borderBottom: '1px solid rgba(212, 159, 45, 0.2)',
-                    borderLeft: '1px solid rgba(212, 159, 45, 0.2)',
-                    borderRadius: '14px',
-                    padding: '22px 18px',
-                  }}
-                >
-                  <span style={{ fontFamily: 'var(--font-display)', fontSize: '14px', fontWeight: '800', color: '#D49F2D', letterSpacing: '0.1em' }}>
+                <div key={s.step} className="vetting-card vetting-step-card">
+                  <span className="vetting-step-card__num">
                     STEP {s.step}
                   </span>
-                  <h3 style={{ ...h3Style, margin: '10px 0 8px' }}>{s.title}</h3>
-                  <p style={{ ...pStyle, fontSize: '14px' }}>{s.desc}</p>
+                  <h3 className="vetting-card__title vetting-step-card__title">{s.title}</h3>
+                  <p className="vetting-card__text vetting-card__text--sm">{s.desc}</p>
                 </div>
               ))}
             </div>
@@ -291,20 +273,24 @@ export default function VendorClientVettingPage() {
         </section>
 
         {/* ══════════ WHAT WE CHECK ══════════ */}
-        <section className="section" id="what-we-check" style={{ background: '#FDFBF7' }}>
+        <section className="section vetting-section" id="what-we-check">
           <div className="container">
             <SectionHead
               eyebrow="What We Check"
               title="The same standard for"
               accent="both sides."
             />
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '22px', marginTop: '32px' }}>
-              <div style={cardStyle}>
-                <h3 style={{ ...h3Style, fontSize: '19px', marginBottom: '16px' }}>🔍 Vendor vetting</h3>
+            <div className="vetting-grid vetting-grid--two">
+              <div className="vetting-card">
+                <h3 className="vetting-card__title vetting-card__title--lg">
+                  <SvgIcon name="search" size={18} className="vetting-inline-accent" /> Vendor vetting
+                </h3>
                 <CheckList items={vendorChecks} />
               </div>
-              <div style={cardStyle}>
-                <h3 style={{ ...h3Style, fontSize: '19px', marginBottom: '16px' }}>🔍 Client vetting</h3>
+              <div className="vetting-card">
+                <h3 className="vetting-card__title vetting-card__title--lg">
+                  <SvgIcon name="search" size={18} className="vetting-inline-accent" /> Client vetting
+                </h3>
                 <CheckList items={clientChecks} />
               </div>
             </div>
@@ -312,7 +298,7 @@ export default function VendorClientVettingPage() {
         </section>
 
         {/* ══════════ REPORT OUTCOMES ══════════ */}
-        <section className="section" id="report" style={{ background: '#F7F3EC' }}>
+        <section className="section vetting-section vetting-section--alt" id="report">
           <div className="container">
             <SectionHead
               eyebrow="Report Outcomes"
@@ -320,11 +306,13 @@ export default function VendorClientVettingPage() {
               accent="verdict."
               lead="Every report includes strengths, red and amber flags, and practical steps to reduce risk."
             />
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '20px', marginTop: '32px' }}>
+            <div className="vetting-grid vetting-grid--outcomes">
               {outcomes.map((o) => (
-                <div key={o.label} style={{ ...cardStyle, background: o.bg, borderColor: o.bg }}>
-                  <h3 style={{ fontSize: '19px', fontWeight: '800', color: o.color, marginBottom: '8px' }}>{o.label}</h3>
-                  <p style={pStyle}>{o.desc}</p>
+                <div key={o.label} className={`vetting-card vetting-outcome-card vetting-outcome-card--${o.tone}`}>
+                  <h3 className="vetting-outcome-card__title">
+                    <SvgIcon name="dot" size={12} /> {o.label}
+                  </h3>
+                  <p className="vetting-card__text">{o.desc}</p>
                 </div>
               ))}
             </div>
@@ -332,43 +320,43 @@ export default function VendorClientVettingPage() {
         </section>
 
         {/* ══════════ FOR CLIENTS / FOR VENDORS ══════════ */}
-        <section className="section" style={{ background: '#FDFBF7' }}>
+        <section className="section vetting-section">
           <div className="container">
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '24px' }}>
-              <div id="for-clients" style={{ ...cardStyle, padding: '32px 28px', scrollMarginTop: '100px' }}>
+            <div className="vetting-grid vetting-grid--two">
+              <div id="for-clients" className="vetting-card vetting-card--role">
                 <p className="eyebrow">For Clients</p>
-                <h2 style={{ fontSize: '26px', fontWeight: '800', color: '#140A03', margin: '6px 0 8px' }}>
+                <h2 className="vetting-role-title">
                   Hire the right vendor <span className="gold-italic">the first time.</span>
                 </h2>
-                <p style={{ ...pStyle, marginBottom: '18px' }}>
+                <p className="vetting-card__text vetting-mb-18">
                   We verify who you are about to work with, before you commit budget, time and reputation.
                 </p>
                 <CheckList items={forClients.points} />
-                <p style={{ ...pStyle, marginTop: '18px' }}>
-                  <strong style={{ color: '#140A03' }}>Why clients also get vetted:</strong> a good vendor only performs well for a client who is clear, funded and reasonable. We help you present a strong brief and a credible commitment, which attracts better vendors and better pricing.
+                <p className="vetting-card__text vetting-mt-18">
+                  <strong className="vetting-card__strong">Why clients also get vetted:</strong> a good vendor only performs well for a client who is clear, funded and reasonable. We help you present a strong brief and a credible commitment, which attracts better vendors and better pricing.
                 </p>
-                <p style={{ ...pStyle, marginTop: '14px', fontWeight: '700', color: '#140A03' }}>Who it&apos;s for</p>
+                <p className="vetting-card__sublabel">Who it&apos;s for</p>
                 <CheckList items={forClients.who} />
-                <a href="#apply" className="btn btn--gold" style={{ marginTop: '22px' }}>
+                <a href="#apply" className="btn btn--gold vetting-mt-22">
                   Request a Vendor Check
                 </a>
               </div>
 
-              <div id="for-vendors" style={{ ...cardStyle, padding: '32px 28px', scrollMarginTop: '100px' }}>
+              <div id="for-vendors" className="vetting-card vetting-card--role">
                 <p className="eyebrow">For Vendors</p>
-                <h2 style={{ fontSize: '26px', fontWeight: '800', color: '#140A03', margin: '6px 0 8px' }}>
+                <h2 className="vetting-role-title">
                   Win trusted clients, <span className="gold-italic">and prove you&apos;re one.</span>
                 </h2>
-                <p style={{ ...pStyle, marginBottom: '18px' }}>
+                <p className="vetting-card__text vetting-mb-18">
                   Get independently verified, stand out from competitors and protect your business from risky clients.
                 </p>
                 <CheckList items={forVendors.points} />
-                <p style={{ ...pStyle, marginTop: '18px' }}>
-                  <strong style={{ color: '#140A03' }}>Why vendors benefit from client vetting:</strong> unpaid invoices, shifting scope and unclear approvals cost vendors dearly. We tell you who you&apos;re really dealing with before you start work.
+                <p className="vetting-card__text vetting-mt-18">
+                  <strong className="vetting-card__strong">Why vendors benefit from client vetting:</strong> unpaid invoices, shifting scope and unclear approvals cost vendors dearly. We tell you who you&apos;re really dealing with before you start work.
                 </p>
-                <p style={{ ...pStyle, marginTop: '14px', fontWeight: '700', color: '#140A03' }}>Who it&apos;s for</p>
+                <p className="vetting-card__sublabel">Who it&apos;s for</p>
                 <CheckList items={forVendors.who} />
-                <a href="#apply" className="btn btn--gold" style={{ marginTop: '22px' }}>
+                <a href="#apply" className="btn btn--gold vetting-mt-22">
                   Apply for Vendor Verification
                 </a>
               </div>
@@ -377,27 +365,27 @@ export default function VendorClientVettingPage() {
         </section>
 
         {/* ══════════ WHY US + PRINCIPLES ══════════ */}
-        <section className="section" id="why-us" style={{ background: '#F7F3EC' }}>
+        <section className="section vetting-section vetting-section--alt" id="why-us">
           <div className="container">
             <SectionHead eyebrow="Why Reddington Global" title="Verified on" accent="both sides." />
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '20px', marginTop: '32px' }}>
+            <div className="vetting-grid vetting-grid--outcomes">
               {whyUs.map((item) => (
-                <div key={item.title} style={cardStyle}>
-                  <h3 style={h3Style}>{item.title}</h3>
-                  <p style={pStyle}>{item.desc}</p>
+                <div key={item.title} className="vetting-card">
+                  <h3 className="vetting-card__title">{item.title}</h3>
+                  <p className="vetting-card__text">{item.desc}</p>
                 </div>
               ))}
             </div>
 
-            <h3 style={{ ...h3Style, fontSize: '20px', margin: '44px 0 16px' }}>Our principles</h3>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '16px' }}>
+            <h3 className="vetting-principles-heading">Our principles</h3>
+            <div className="vetting-grid vetting-grid--steps">
               {principles.map((p, i) => (
-                <div key={p.title} style={{ ...cardStyle, padding: '20px 18px' }}>
-                  <span style={{ fontFamily: 'var(--font-display)', fontSize: '13px', fontWeight: '800', color: '#D49F2D', letterSpacing: '0.1em' }}>
+                <div key={p.title} className="vetting-card vetting-card--compact">
+                  <span className="vetting-principle-num">
                     0{i + 1}
                   </span>
-                  <h4 style={{ fontSize: '16px', fontWeight: '750', color: '#140A03', margin: '6px 0' }}>{p.title}</h4>
-                  <p style={{ ...pStyle, fontSize: '13.5px' }}>{p.desc}</p>
+                  <h4 className="vetting-principle-title">{p.title}</h4>
+                  <p className="vetting-card__text vetting-card__text--xs">{p.desc}</p>
                 </div>
               ))}
             </div>
@@ -405,7 +393,7 @@ export default function VendorClientVettingPage() {
         </section>
 
         {/* ══════════ FAQ ══════════ */}
-        <section className="section" id="faqs" style={{ background: '#FDFBF7' }}>
+        <section className="section vetting-section" id="faqs">
           <div className="container">
             <SectionHead eyebrow="FAQ" title="Questions before you" accent="begin." />
             <div className="svc-faq-sec" style={{ marginTop: '28px' }}>
@@ -438,21 +426,21 @@ export default function VendorClientVettingPage() {
 
               <div className="ct-channels" style={{ marginTop: '28px' }}>
                 <a href="/contact" className="ct-channel">
-                  <span className="ct-channel__icon">📅</span>
+                  <span className="ct-channel__icon"><SvgIcon name="calendar" size={20} /></span>
                   <span className="ct-channel__text">
                     <span className="ct-channel__label">Book a Consultation</span>
-                    <span className="ct-channel__value">1-on-1 call @ ₹99</span>
+                    <span className="ct-channel__value">1-on-1 Free Callback</span>
                   </span>
                 </a>
                 <a href="tel:+919818224995" className="ct-channel">
-                  <span className="ct-channel__icon">📞</span>
+                  <span className="ct-channel__icon"><SvgIcon name="phone" size={20} /></span>
                   <span className="ct-channel__text">
                     <span className="ct-channel__label">Call Us</span>
                     <span className="ct-channel__value">+91 98182 24995</span>
                   </span>
                 </a>
                 <a href="mailto:sales@reddingtonglobal.com" className="ct-channel">
-                  <span className="ct-channel__icon">✉️</span>
+                  <span className="ct-channel__icon"><SvgIcon name="mail" size={20} /></span>
                   <span className="ct-channel__text">
                     <span className="ct-channel__label">Email Us</span>
                     <span className="ct-channel__value">sales@reddingtonglobal.com</span>
@@ -468,9 +456,9 @@ export default function VendorClientVettingPage() {
         </section>
       </main>
 
-      <SiteFooter />
+      <Footer />
       <button className="totop" id="toTop" aria-label="Back to top">↑</button>
       <ClientScripts />
-    </>
+    </div>
   );
 }

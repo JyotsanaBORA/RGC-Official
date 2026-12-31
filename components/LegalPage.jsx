@@ -1,6 +1,8 @@
 import ReactDOM from 'react-dom';
-import SiteNav from './SiteNav';
-import SiteFooter from './SiteFooter';
+import '../app/home.css';
+import GridBackdrop from './GridBackdrop';
+import Header from './Header';
+import Footer from './Footer';
 import ClientScripts from './ClientScripts';
 
 /**
@@ -10,11 +12,12 @@ import ClientScripts from './ClientScripts';
 export default function LegalPage({ eyebrow, title, accent, intro, updated, sections }) {
   ReactDOM.preload('/assets/img/who-we-are-hero.webp', { as: 'image', fetchPriority: 'high' });
   return (
-    <>
+    <div className="rg-v2-scope">
+      <GridBackdrop />
       <div className="progress" id="progressBar" aria-hidden="true"></div>
-      <SiteNav />
+      <Header />
 
-      <main>
+      <main className="rg-v2-main">
         <section className="svc-hero">
           <div className="svc-hero__bg" style={{ backgroundImage: 'url(/assets/img/who-we-are-hero.webp)' }}></div>
           <div className="svc-hero__overlay"></div>
@@ -76,8 +79,8 @@ export default function LegalPage({ eyebrow, title, accent, intro, updated, sect
         </section>
       </main>
 
-      <SiteFooter />
+      <Footer />
       <ClientScripts />
-    </>
+    </div>
   );
 }

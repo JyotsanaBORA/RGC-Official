@@ -2,6 +2,7 @@
 
 import { useState, useRef } from 'react';
 import { trackCareerSubmission } from '../../lib/analytics/events';
+import { getAttributionData } from '../../lib/analytics/attribution';
 
 export default function CareerForm({ jobs = [] }) {
   const [status, setStatus] = useState('idle'); // 'idle' | 'submitting' | 'success' | 'error'
@@ -77,6 +78,8 @@ export default function CareerForm({ jobs = [] }) {
       setStatus('success');
       return;
     }
+
+    formData.set('attribution', JSON.stringify(getAttributionData()));
 
     try {
       // Same pipeline as /hiring, so applications and CVs appear in the Admin Portal's Hiring tab

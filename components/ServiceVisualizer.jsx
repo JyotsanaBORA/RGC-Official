@@ -6,8 +6,8 @@ const SERVICE_CONFIGS = {
   'bpo-vendor-due-diligence': {
     badge: 'BPO Vendor Due Diligence',
     systemId: 'SYS-VET-VENDOR',
-    accentColor: '#D49F2D',
-    accentGradient: 'linear-gradient(135deg, #D49F2D, #F59E0B)',
+    accentColor: '#E66A32',
+    accentGradient: 'linear-gradient(135deg, #E66A32, #F28A5B)',
     flowTitle: '360° BPO Vendor Verification Pipeline',
     steps: [
       { num: '01', title: 'Registry & Ownership', meta: 'Legal & Tax Filings', tag: 'Authenticated' },
@@ -78,8 +78,8 @@ const SERVICE_CONFIGS = {
   'bpo-contract-risk-safeguards': {
     badge: 'Contract & Risk Safeguards',
     systemId: 'SYS-VET-MSA',
-    accentColor: '#F59E0B',
-    accentGradient: 'linear-gradient(135deg, #F59E0B, #FBBF24)',
+    accentColor: '#5D9678',
+    accentGradient: 'linear-gradient(135deg, #5D9678, #8CC3A5)',
     flowTitle: 'MSA Safeguards & Post-Launch Milestone Governance',
     steps: [
       { num: '01', title: 'Red-Flag MSA Scan', meta: 'Lock-In & Renewal Traps', tag: 'Risk Flagged' },
@@ -96,8 +96,8 @@ const SERVICE_CONFIGS = {
   'bpo-sales': {
     badge: 'Sales & Revenue Operations',
     systemId: 'SYS-REV-PIPELINE',
-    accentColor: '#D49F2D',
-    accentGradient: 'linear-gradient(135deg, #D49F2D, #F59E0B)',
+    accentColor: '#E66A32',
+    accentGradient: 'linear-gradient(135deg, #E66A32, #F28A5B)',
     flowTitle: 'High-Velocity Revenue Pipeline Architecture',
     steps: [
       {
@@ -286,8 +286,8 @@ const SERVICE_CONFIGS = {
   'bookkeeping-accountancy': {
     badge: 'Bookkeeping & Accountancy',
     systemId: 'SYS-FIN-GOVERNANCE',
-    accentColor: '#D97706',
-    accentGradient: 'linear-gradient(135deg, #D97706, #F59E0B)',
+    accentColor: '#E66A32',
+    accentGradient: 'linear-gradient(135deg, #E66A32, #F28A5B)',
     flowTitle: 'Statutory Financial Governance & Audit Matrix',
     steps: [
       {
@@ -354,7 +354,7 @@ const SERVICE_CONFIGS = {
       },
     ],
     kpis: [
-      { value: '₹4,999', label: 'Plans Starting @ (per month)' },
+      { value: '24–48h', label: 'Payroll Turnaround' },
       { value: '100%', label: 'Calculation Accuracy' },
       { value: 'Zero', label: 'Statutory Drift' },
     ],
@@ -471,6 +471,150 @@ const SERVICE_CONFIGS = {
       { value: '< 48h', label: 'Shortlist Delivery' },
       { value: '95%', label: 'Retention SLA' },
       { value: 'Top 3%', label: 'Accepted Talent' },
+    ],
+  },
+  'hr-consulting-advisory': {
+    badge: 'HR Consulting & Advisory',
+    systemId: 'SYS-HR-ADVISORY',
+    accentColor: '#E66A32',
+    accentGradient: 'linear-gradient(135deg, #E66A32, #F28A5B)',
+    flowTitle: 'Enterprise HR Architecture, Policy & Governance Blueprint',
+    steps: [
+      { num: '01', title: 'HR Audit & Org Diagnosis', meta: 'Policies, Files & Structure Gap', tag: '48h Audit' },
+      { num: '02', title: 'Policy & Handbook Design', meta: 'SOPs, POSH & Org Hierarchy', tag: 'Custom Drafted' },
+      { num: '03', title: 'Comp Bands & PMS Setup', meta: 'CTC Parity, KPIs & Retention', tag: 'Benchmarked' },
+      { num: '04', title: 'Workforce Budget & Rollout', meta: 'Headcount Plan & HR Ops SOP', tag: 'Scale Ready' },
+    ],
+    kpis: [
+      { value: '12 Core', label: 'Advisory Pillars' },
+      { value: '360°', label: 'HR Audit Rigor' },
+      { value: '2–4 Wks', label: 'Rollout SLA' },
+    ],
+  },
+  'human-resource-outsourcing': {
+    badge: 'Human Resource Outsourcing (HRO)',
+    systemId: 'SYS-HRO-OPS',
+    accentColor: '#5D9678',
+    accentGradient: 'linear-gradient(135deg, #5D9678, #8CC3A5)',
+    flowTitle: 'Managed Virtual HR Department & Lifecycle Operations',
+    steps: [
+      { num: '01', title: 'Digital Onboarding & Files', meta: 'KYC, Letters & Employee Dossiers', tag: '24h Letters' },
+      { num: '02', title: 'Attendance & Leave Control', meta: 'Shifts, Accruals & Regularization', tag: 'Payroll Sync' },
+      { num: '03', title: 'HR Helpdesk & Grievances', meta: 'Ticketed Staff Support Desk', tag: '< 4h SLA' },
+      { num: '04', title: 'HR MIS & Clean Offboarding', meta: 'Attrition Analytics & Exit Files', tag: 'Audit Ready' },
+    ],
+    kpis: [
+      { value: '< 4 Hrs', label: 'Helpdesk SLA' },
+      { value: 'Hire → Exit', label: 'Full Lifecycle' },
+      { value: '100%', label: 'File Compliance' },
+    ],
+  },
+  'learning-development-management': {
+    badge: 'Learning & Development Management',
+    systemId: 'SYS-LD-CAPABILITY',
+    accentColor: '#8B5CF6',
+    accentGradient: 'linear-gradient(135deg, #8B5CF6, #A78BFA)',
+    flowTitle: 'Competency Mapping, Training Delivery & Succession Pipeline',
+    steps: [
+      { num: '01', title: 'Training Needs Assessment', meta: 'Skill Audits & QA Bottlenecks', tag: 'Gap Mapped' },
+      { num: '02', title: 'Role KPIs, KRAs & Matrix', meta: 'Competency Benchmarks per Role', tag: 'Aligned' },
+      { num: '03', title: 'Cohort & Leadership Sprints', meta: 'Supervisory & Behavioural Labs', tag: 'Pre/Post Test' },
+      { num: '04', title: 'IDPs & Succession Bench', meta: 'Appraisals & Critical Role Cover', tag: 'Future Ready' },
+    ],
+    kpis: [
+      { value: '12 Core', label: 'L&D Modules' },
+      { value: 'KPI-Linked', label: 'Appraisal Design' },
+      { value: 'Quarterly', label: 'Bench Reviews' },
+    ],
+  },
+  'recruitment-process-outsourcing': {
+    badge: 'Recruitment Process Outsourcing (RPO)',
+    systemId: 'SYS-RPO-HIRING',
+    accentColor: '#3B82F6',
+    accentGradient: 'linear-gradient(135deg, #3B82F6, #60A5FA)',
+    flowTitle: 'Embedded RPO Recruiter Pods & Pipeline Telemetry',
+    steps: [
+      { num: '01', title: 'TA Strategy & Role Intake', meta: 'IT, Non-IT, BPO & Leadership', tag: 'Calibrated' },
+      { num: '02', title: 'Active Sourcing & Screening', meta: 'Technical & Comm Pre-Vetting', tag: '< 48h List' },
+      { num: '03', title: 'Interview & Offer Ops', meta: 'Scheduling, Loops & Closures', tag: 'Drop-Off Guard' },
+      { num: '04', title: 'Recruitment Funnel MIS', meta: 'Source ROI & Time-to-Fill Metrics', tag: 'Weekly Sync' },
+    ],
+    kpis: [
+      { value: '14 Core', label: 'RPO Workflows' },
+      { value: '< 48h', label: 'Initial Shortlist' },
+      { value: 'Dedicated', label: 'Embedded Pods' },
+    ],
+  },
+  'staffing-workforce-management': {
+    badge: 'Staffing & Workforce Management',
+    systemId: 'SYS-STAFF-DEPLOY',
+    accentColor: '#0EA5E9',
+    accentGradient: 'linear-gradient(135deg, #0EA5E9, #38BDF8)',
+    flowTitle: 'Permanent, Contract & Bulk Manpower Mobilization Matrix',
+    steps: [
+      { num: '01', title: 'Manpower Planning', meta: 'Permanent, Contract & Project Mix', tag: 'Capacity Plan' },
+      { num: '02', title: 'Multi-Track Mobilization', meta: 'IT, Non-IT & Bulk Deployments', tag: 'Pre-Screened' },
+      { num: '03', title: 'Workforce Administration', meta: 'Rosters, Access & Tenure Sync', tag: 'Governed' },
+      { num: '04', title: 'Vendor & Billing Harmony', meta: 'Unified Contractor Coordination', tag: 'Zero Drift' },
+    ],
+    kpis: [
+      { value: '13 Core', label: 'Staffing Lines' },
+      { value: '100%', label: 'Pre-Vetted' },
+      { value: 'Multi-Site', label: 'Scale Ready' },
+    ],
+  },
+  'payroll-management-outsourcing': {
+    badge: 'Payroll Management & Outsourcing',
+    systemId: 'SYS-PAYROLL-ENTERPRISE',
+    accentColor: '#059669',
+    accentGradient: 'linear-gradient(135deg, #059669, #10B981)',
+    flowTitle: 'Multi-Location Salary Processing, Variable Pay & F&F Pipeline',
+    steps: [
+      { num: '01', title: 'Attendance & Claim Inputs', meta: 'Biometric, Leaves & Expense Sync', tag: 'Cutoff Lock' },
+      { num: '02', title: 'CTC, OT & Incentive Run', meta: 'Variable Pay, Arrears & Gross-Net', tag: 'Reconciled' },
+      { num: '03', title: 'TDS & F&F Settlements', meta: '12BB Proofs, Tax & Exit Closures', tag: 'Multi-State' },
+      { num: '04', title: 'Payslips & JV / Payroll MIS', meta: 'Cost-Centre Summaries & Payouts', tag: '24–48h Run' },
+    ],
+    kpis: [
+      { value: '14 Core', label: 'Payroll Modules' },
+      { value: '100%', label: 'Diff Reconciled' },
+      { value: '24–48h', label: 'Cycle Time' },
+    ],
+  },
+  'statutory-compliance-labour-law': {
+    badge: 'Statutory Compliance & Labour Law',
+    systemId: 'SYS-STATUTORY-GUARD',
+    accentColor: '#E66A32',
+    accentGradient: 'linear-gradient(135deg, #E66A32, #F28A5B)',
+    flowTitle: 'Central & State Labour Law Compliance & Inspection Shield',
+    steps: [
+      { num: '01', title: 'Licences & Registrations', meta: 'S&E, CLRA & Multi-State Filings', tag: 'Registered' },
+      { num: '02', title: 'EPF, ESIC, PT & LWF', meta: 'Monthly Challans & Remittances', tag: 'Zero Drift' },
+      { num: '03', title: 'Registers & Wages Audit', meta: 'Minimum Wage, Bonus & Gratuity', tag: 'Inspect Ready' },
+      { num: '04', title: 'Labour Codes Readiness', meta: 'Compliance Calendar & Advisory', tag: '100% Proof' },
+    ],
+    kpis: [
+      { value: '17 Core', label: 'Law Controls' },
+      { value: 'Zero Drift', label: 'Due-Date Track' },
+      { value: 'Multi-State', label: 'CLRA Coverage' },
+    ],
+  },
+  'hr-technology-digital-transformation': {
+    badge: 'HR Technology & Digital Transformation',
+    systemId: 'SYS-HRTECH-STACK',
+    accentColor: '#6366F1',
+    accentGradient: 'linear-gradient(135deg, #6366F1, #818CF8)',
+    flowTitle: 'Connected HRMS, ATS, ESS & Workforce Analytics Architecture',
+    steps: [
+      { num: '01', title: 'HR Tech Audit & Master Data', meta: 'Cleansing, Schema & Access Rules', tag: 'UAT Validated' },
+      { num: '02', title: 'HRMS & ATS Rollout', meta: 'Digital Onboarding & ESS Portals', tag: 'Paperless' },
+      { num: '03', title: 'Biometric & Payroll Sync', meta: 'Attendance API & Approval Flows', tag: 'Automated' },
+      { num: '04', title: 'HR Analytics & Support', meta: 'Executive Dashboards & Upkeep', tag: 'Live Telemetry' },
+    ],
+    kpis: [
+      { value: '12 Core', label: 'HRTech Pillars' },
+      { value: 'Hire → Exit', label: 'Unified Stack' },
+      { value: 'Zero Silos', label: 'API Synced' },
     ],
   },
 };

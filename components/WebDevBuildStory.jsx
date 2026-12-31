@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import SvgIcon from './SvgIcon';
 
 /**
  * Apple-style pinned scroll story: a browser frame stays in view while the
@@ -10,8 +11,8 @@ const STAGES = [
   {
     key: 'consult',
     step: 'Step 1',
-    title: 'Book a ₹99 consultation',
-    text: 'Pick a plan you like (or not sure yet) and book your 1-on-1 call. Our expert understands your business, goals and budget.',
+    title: 'Request a consultation',
+    text: 'Pick a plan you like (or not sure yet) and share your query. Our expert understands your business, goals and budget.',
   },
   {
     key: 'design',
@@ -55,7 +56,7 @@ export default function WebDevBuildStory() {
   return (
     <section className="svc-journey-sec wd-story reveal" aria-labelledby="wd-story-title">
       <div className="svc-sec-head">
-        <span className="eyebrow" style={{ color: '#10B981' }}>HOW WE BUILD</span>
+        <span className="eyebrow">HOW WE BUILD</span>
         <h2 className="svc-sec-title" id="wd-story-title">From consultation to live site.</h2>
         <p className="svc-sec-sub">
           Your exact timeline is confirmed on the call. Basic sites can go live in as little as 10 days*.
@@ -86,7 +87,15 @@ export default function WebDevBuildStory() {
             <div className="wd-story__bar">
               <span></span><span></span><span></span>
               <em>
-                {stage === 'launch' ? '🔒 yourbusiness.in' : stage === 'consult' ? 'consultation call' : 'preview.reddingtonglobal.com'}
+                {stage === 'launch' ? (
+                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+                    <SvgIcon name="lock" size={11} /> yourbusiness.in
+                  </span>
+                ) : stage === 'consult' ? (
+                  'consultation call'
+                ) : (
+                  'preview.reddingtonglobal.com'
+                )}
               </em>
             </div>
 
@@ -102,9 +111,9 @@ export default function WebDevBuildStory() {
 
               {/* Stage 1 overlay: the consultation call */}
               <div className="wd-call">
-                <div className="wd-call__ring">📞</div>
-                <strong>Expert call booked</strong>
-                <small>1-on-1 · ₹99 consultation</small>
+                <div className="wd-call__ring"><SvgIcon name="phone" size={22} /></div>
+                <strong>Expert call scheduled</strong>
+                <small>1-on-1 consultation</small>
                 <div className="wd-call__chips">
                   <span>Scope</span><span>Plan</span><span>ETA</span><span>Quote</span>
                 </div>
@@ -112,7 +121,7 @@ export default function WebDevBuildStory() {
 
               {/* Stage 3 overlay: code chips */}
               <div className="wd-build-tags">
-                <span>&lt;/&gt; Next.js</span><span>Razorpay</span><span>WhatsApp API</span>
+                <span>&lt;/&gt; Next.js</span><span>Payment APIs</span><span>WhatsApp API</span>
               </div>
 
               {/* Stage 4 overlay: live results */}
@@ -122,7 +131,9 @@ export default function WebDevBuildStory() {
                   <strong>Your Business · Gurugram</strong>
                   <span>★★★★★ · Open now</span>
                 </div>
-                <div className="wd-live__toast">💬 New enquiry on WhatsApp</div>
+                <div className="wd-live__toast" style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
+                  <SvgIcon name="message-circle" size={13} /> New enquiry on WhatsApp
+                </div>
               </div>
             </div>
 

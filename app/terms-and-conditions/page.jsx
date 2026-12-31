@@ -2,7 +2,7 @@ import LegalPage from '../../components/LegalPage';
 
 export const metadata = {
   title: 'Terms & Conditions',
-  description: 'Terms governing use of the Reddington Global website, ₹99 consultation bookings and services.',
+  description: 'Terms governing use of the Reddington Global website, consultation enquiries and services.',
   alternates: { canonical: 'https://www.reddingtonglobal.com/terms-and-conditions' },
 };
 
@@ -30,23 +30,21 @@ const SECTIONS = [
   },
   {
     id: 'consultation',
-    title: 'The ₹99 consultation',
+    title: 'Consultations & enquiries',
     body: [
       [
-        'The consultation fee is ₹99, inclusive of GST, and is paid in advance when you book.',
-        'The fee covers a 1-on-1 consultation in which we review your requirements and recommend a plan, timeline and quote.',
-        'The fee is for the consultation only. It is not adjusted against, deducted from or credited towards any project or plan fee.',
-        'We aim to call you within 24 hours of booking, on the phone number you provide. Please make sure your contact details are correct.',
+        'Initial 1-on-1 consultation requests on our website are free and carry no upfront payment.',
+        'During the call, we review your requirements and recommend a plan, timeline and quote.',
+        'We aim to call you within 24 hours on the phone number you provide. Please make sure your contact details are correct.',
         'There is no obligation to proceed with any paid service after the consultation.',
       ],
     ],
   },
   {
     id: 'payments',
-    title: 'Payments & invoices',
+    title: 'Project payments & invoicing',
     body: [
-      'Online payments are processed securely by Razorpay. By paying, you also agree to Razorpay’s applicable terms. A GST tax invoice is issued for every successful payment and emailed to the address you provide; add your GSTIN at booking if you need it on the invoice.',
-      'Payment terms for projects and ongoing services (such as monthly plans) are set out in your proposal or service agreement.',
+      'Payment terms and invoicing schedules for accepted projects and ongoing services (such as monthly plans) are set out in your written proposal or service agreement.',
     ],
   },
   {
@@ -54,12 +52,9 @@ const SECTIONS = [
     title: 'Cancellations & refunds',
     body: [
       [
-        'If we are unable to deliver your booked consultation, we will offer to reschedule it or refund the ₹99 fee in full.',
-        'If a payment is debited but the booking fails, the amount is refunded automatically, typically within 5 to 7 business days, depending on your bank.',
-        'Once a consultation has been delivered, the fee is non-refundable.',
-        'Cancellation and refund terms for projects and ongoing services are set out in your proposal or service agreement.',
+        'Cancellation and refund terms for projects and ongoing services are set out in your written proposal or service agreement.',
       ],
-      'For refund requests, email sales@reddingtonglobal.com with your order ID.',
+      'For questions, email sales@reddingtonglobal.com.',
     ],
   },
   {
@@ -102,14 +97,14 @@ const SECTIONS = [
     title: 'Limitation of liability',
     body: [
       'The website and its content are provided "as is" for general information. To the extent permitted by law, we are not liable for any indirect, incidental or consequential loss arising from your use of the website.',
-      'For the consultation, our total liability is limited to the fee you paid for it. Liability for projects and ongoing services is governed by your proposal or service agreement.',
+      'Liability for projects and ongoing services is governed by your proposal or service agreement.',
     ],
   },
   {
     id: 'third-party',
     title: 'Third-party links & services',
     body: [
-      'This website may link to or rely on third-party services, such as Razorpay, WhatsApp and social media platforms. We are not responsible for their content, availability or policies.',
+      'This website may link to or rely on third-party services, such as WhatsApp and social media platforms. We are not responsible for their content, availability or policies.',
     ],
   },
   {

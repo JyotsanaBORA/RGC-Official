@@ -36,12 +36,12 @@ export default function ServicePlans({ serviceSlug, serviceTitle }) {
       form.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'center' });
     }
 
-    // Brief gold glow so the plan change registers; restart it on repeat clicks
+    // Brief accent glow so the plan change registers; restart it on repeat clicks
     form.removeAttribute('data-plan-pulse');
     void form.offsetWidth;
     form.setAttribute('data-plan-pulse', '');
     const onPulseEnd = (e) => {
-      if (e.animationName !== 'rgFormPulse') return;
+      if (e.animationName !== 'rgV2FormPulse') return;
       form.removeAttribute('data-plan-pulse');
       form.removeEventListener('animationend', onPulseEnd);
     };
@@ -62,7 +62,7 @@ export default function ServicePlans({ serviceSlug, serviceTitle }) {
           Pick a plan, <span className="gold-italic">we&apos;ll tailor it.</span>
         </h2>
         <p className="svc-plans-head__sub">
-          Every business is different. Book a ₹99 consultation and our expert recommends the right plan, scope, timeline
+          Every business is different. Submit a query and our expert recommends the right plan, scope, timeline
           and final quote for you.
         </p>
       </div>

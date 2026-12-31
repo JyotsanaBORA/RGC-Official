@@ -7,8 +7,8 @@
  * pm2 start scripts/cron-scheduler.js --name "reddington-cron"
  *
  * Automatically triggers the daily 24-hour leads report every day at exactly 10:00 AM IST (Asia/Kolkata),
- * the sales, leads & traffic performance report every Monday and Thursday at 10:30 AM IST,
- * and a one-time booking reminder email to unpaid leads (checked every 15 minutes).
+ * the leads, callbacks & traffic performance report every Monday and Thursday at 10:30 AM IST,
+ * and a one-time follow-up reminder email to incomplete leads (checked every 15 minutes).
  */
 
 const fs = require('fs');
@@ -38,22 +38,22 @@ async function triggerDailyReport() {
   if (isRunning) return;
   isRunning = true;
   console.log(`\n======================================================`);
-  console.log(`[${new Date().toISOString()}] 🚀 Triggering Scheduled 10:00 AM IST Report...`);
+  console.log(`[${new Date().toISOString()}] Triggering Scheduled 10:00 AM IST Report...`);
   console.log(`======================================================`);
 
   try {
     const { generateDailyLeadsReport } = await import('../lib/reports/dailyLeadsReport.js');
     const result = await generateDailyLeadsReport({ sendEmail: true });
 
-    console.log(`✅ [${new Date().toISOString()}] Daily Leads Report Completed Successfully:`);
+    console.log(`[${new Date().toISOString()}] Daily Leads Report Completed Successfully:`);
     console.log(`- Total Leads: ${result.leadCount}`);
-    console.log(`- Paid Bookings: ${result.metrics.paid} (₹${result.metrics.revenue})`);
+    console.log(`- Callback Requests: ${result.metrics.callbacks}`);
     console.log(`- Left in Form: ${result.metrics.abandoned}`);
-    console.log(`- Failed Payments: ${result.metrics.failed}`);
+    console.log(`- Pending Calls: ${result.metrics.pendingCalls}`);
     console.log(`- Recipients: ${result.recipients.join(', ')}`);
     console.log(`- Email Status:`, result.emailResult);
   } catch (err) {
-    console.error(`❌ [${new Date().toISOString()}] Error in scheduled report:`, err);
+    console.error(`[${new Date().toISOString()}] Error in scheduled report:`, err);
   } finally {
     isRunning = false;
   }
@@ -69,19 +69,19 @@ async function triggerPerformanceReport(weekday) {
   const prevWeekday = PERFORMANCE_REPORT_WEEKDAYS[(idx - 1 + PERFORMANCE_REPORT_WEEKDAYS.length) % PERFORMANCE_REPORT_WEEKDAYS.length];
   const days = (weekday - prevWeekday + 7) % 7 || 7;
 
-  console.log(`[${new Date().toISOString()}] 📈 Triggering performance report (last ${days} days)...`);
+  console.log(`[${new Date().toISOString()}] Triggering performance report (last ${days} days)...`);
   try {
     const { generatePerformanceReport } = await import('../lib/reports/performanceReport.js');
     const result = await generatePerformanceReport({ days, sendEmail: true });
-    console.log(`✅ Performance report for ${result.period.label}:`, result.sales);
+    console.log(`Performance report for ${result.period.label}:`, result.sales);
     console.log('- Traffic:', result.traffic, '- Search:', result.search);
     console.log('- Email Status:', result.emailResult);
   } catch (err) {
-    console.error(`❌ [${new Date().toISOString()}] Error in performance report:`, err);
+    console.error(`[${new Date().toISOString()}] Error in performance report:`, err);
   }
 }
 
-// Booking reminders: one email to leads who stopped without paying (see lib/lead-followup.js)
+// Follow-up reminders: one email to leads who started a form without submitting (see lib/lead-followup.js)
 const REMINDER_INTERVAL_MS = 15 * 60 * 1000;
 let lastReminderRun = 0;
 let remindersRunning = false;
@@ -93,10 +93,10 @@ async function triggerBookingReminders() {
     const { sendDueBookingReminders } = await import('../lib/lead-followup.js');
     const result = await sendDueBookingReminders();
     if (result.checked) {
-      console.log(`[${new Date().toISOString()}] 📧 Booking reminders: ${result.sent} sent, skipped:`, result.skipped);
+      console.log(`[${new Date().toISOString()}] Follow-up reminders: ${result.sent} sent, skipped:`, result.skipped);
     }
   } catch (err) {
-    console.error(`❌ [${new Date().toISOString()}] Error sending booking reminders:`, err);
+    console.error(`[${new Date().toISOString()}] Error sending follow-up reminders:`, err);
   } finally {
     remindersRunning = false;
   }
@@ -145,11 +145,11 @@ function checkSchedule() {
 }
 
 console.log('------------------------------------------------------------');
-console.log('🕒 Reddington Global Lead Report Cron Daemon Initialized');
-console.log('⏰ Scheduled to run daily at 10:00 AM IST (Asia/Kolkata)');
-console.log('📈 Performance report: Monday & Thursday at 10:30 AM IST');
-console.log('📧 Booking reminders to unpaid leads: checked every 15 minutes');
-console.log('👥 Recipients: Jyotsana Bora, Vishal Bora, sales@reddingtonglobal.com');
+console.log('Reddington Global Lead Report Cron Daemon Initialized');
+console.log('Scheduled to run daily at 10:00 AM IST (Asia/Kolkata)');
+console.log('Performance report: Monday & Thursday at 10:30 AM IST');
+console.log('Follow-up reminders to unsubmitted leads: checked every 15 minutes');
+console.log('Recipients: Jyotsana Bora, Vishal Bora, sales@reddingtonglobal.com');
 console.log('------------------------------------------------------------');
 
 // Check every 25 seconds for the 10:00 AM IST mark

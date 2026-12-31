@@ -214,15 +214,15 @@ export default function ClientScripts() {
       el.classList.add('is-visible');
     });
 
-    // ── Interaction Tracking: Creative Poster, Mobile Sticky CTA, Invoice Print ──
+    // ── Interaction Tracking: Creative Poster & Mobile Sticky CTA ──
     const posterLink = document.querySelector('.svc-poster-link');
     const onPosterClick = () => {
       trackMetaCustom('PosterBannerClick', {
-        creative: 'red_gold_4999_bundle',
+        creative: 'service_poster_cta',
         destination: '#consultation-form',
       });
       trackEvent('poster_banner_click', {
-        creative: 'red_gold_4999_bundle',
+        creative: 'service_poster_cta',
       });
     };
     posterLink?.addEventListener('click', onPosterClick);
@@ -236,15 +236,6 @@ export default function ClientScripts() {
     };
     mobileStickyBtn?.addEventListener('click', onStickyCtaClick);
 
-    const printBtn = document.getElementById('printBtn');
-    const onPrintClick = () => {
-      trackMetaCustom('InvoiceDownloaded', {
-        type: 'print_pdf',
-      });
-      trackEvent('invoice_pdf_download');
-    };
-    printBtn?.addEventListener('click', onPrintClick);
-
     // Cleanup
     return () => {
       window.removeEventListener('scroll', onScroll);
@@ -252,7 +243,6 @@ export default function ClientScripts() {
       spotlightCards.forEach(card => card.removeEventListener('pointermove', onCardMove));
       posterLink?.removeEventListener('click', onPosterClick);
       mobileStickyBtn?.removeEventListener('click', onStickyCtaClick);
-      printBtn?.removeEventListener('click', onPrintClick);
     };
   }, []);
 
