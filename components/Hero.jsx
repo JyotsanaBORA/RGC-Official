@@ -342,7 +342,7 @@ export default function Hero({
               </div>
               <h3 className="rg-v2-spotlight-card__title">Experience with Audio On</h3>
               <p className="rg-v2-spotlight-card__desc">
-                Tap unmute to play our hero story with sound and unlock voice walkthroughs on service cards as you scroll.
+                Tap unmute to play sound and get a better viewing experience.
               </p>
               <div className="rg-v2-spotlight-card__actions">
                 <button

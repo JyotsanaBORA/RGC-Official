@@ -877,6 +877,10 @@ describe('Homepage dropdown tokens, 4-vertical HR pages & dark-mode WCAG contras
     assert.match(footerJsx, /rg-v2-footer__list--services/);
 
     const showcaseSrc = readText('components/ServiceShowcase.jsx');
+    assert.match(
+      showcaseSrc,
+      /name:\s*'Vishal Bora'[\s\S]*name:\s*'Jyotsana Bora'[\s\S]*name:\s*'Aditya'[\s\S]*role:\s*'Software Development Engineer'[\s\S]*name:\s*'Sharda'[\s\S]*role:\s*'HR Consultant and HRO Lead'[\s\S]*title:\s*'Bookkeeping, Accountancy and Tax'[\s\S]*name:\s*'Bindia'[\s\S]*role:\s*'Bookkeeping and Accountancy Lead'/
+    );
     for (const imgFile of ['VISHAL SIR.webp', 'ADITYA.webp', 'BINDIA.webp', 'SHARDA.webp', 'JYOTSANA MAM.webp']) {
       assert.equal(
         fs.existsSync(path.join(ROOT, 'public/assets/img', imgFile)),

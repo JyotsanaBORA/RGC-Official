@@ -58,147 +58,8 @@ const SERVICES_SHOWCASE = [
     ctaHref: '/vendor-client-vetting',
   },
   {
-    id: 'software-saas-ai',
-    index: '02',
-    meaningfulTag: 'Full-Stack & AI · 100% IP Ownership',
-    category: 'Software Development, SaaS & AI',
-    title: 'Software Development, SaaS & AI',
-    tagline:
-      'Custom business websites, scalable enterprise SaaS, private LLM agents, API fabrics, and cloud DevOps engineered for velocity.',
-    howWeHelp:
-      'We help you replace rigid templates and manual bottlenecks with custom-engineered software. Our pods ship responsive websites, multi-tenant SaaS dashboards, secure AI workflows, payment and CRM integrations, and ROI-tracked digital growth with full IP ownership.',
-    avatar: {
-      name: 'Aditya',
-      role: 'Software, SaaS & AI Lead',
-      src: '/assets/img/ADITYA.webp',
-      objectPosition: '50% 22%',
-      alt: 'Aditya, Software Development and AI Advisor',
-      speech:
-        'Hi, I am Aditya. We help businesses launch high-converting websites, custom SaaS platforms, and secure AI automation in two-week agile sprints, complete with payment, WhatsApp, and CRM integrations.',
-    },
-    audioSrc: '/assets/voice/Aditya_Software_&_Saas_Voice.mp3',
-    speechTiming: {
-      durationSec: 14.56,
-      segments: [
-        { endWord: 'Hi,', startSec: 0.04, endSec: 0.40 },
-        { endWord: 'Aditya.', startSec: 0.72, endSec: 1.52 },
-        { endWord: 'websites,', startSec: 2.08, endSec: 4.68 },
-        { endWord: 'platforms,', startSec: 4.92, endSec: 6.20 },
-        { endWord: 'payment,', startSec: 6.48, endSec: 10.80 },
-        { endWord: 'integrations.', startSec: 11.16, endSec: 14.44 },
-      ],
-    },
-    highlights: [
-      'Custom Business Websites & Portals',
-      'Enterprise AI, RAG & Workflow Automation',
-      'Full-Stack SaaS Apps, REST & GraphQL APIs',
-      'Cloud DevOps (AWS / Azure / GCP) & SEO',
-    ],
-    stats: [
-      { metric: '10 Days*', label: 'Fastest Site Launch' },
-      { metric: '99.95%', label: 'Target Cloud Uptime' },
-      { metric: '2-Week', label: 'Agile Sprints' },
-    ],
-    ctaLabel: 'Explore Software & AI',
-    ctaHref: '/services/saas-digital-solutions',
-  },
-  {
-    id: 'bookkeeping-accountancy',
-    index: '03',
-    meaningfulTag: 'Audit-Ready Ledgers · GST & TDS',
-    category: 'Bookkeeping & Accountancy',
-    title: 'Bookkeeping, Tax & Payroll',
-    tagline:
-      'Spotless general ledgers, monthly MIS reporting, GST/TDS compliance, and precision payroll balance statements.',
-    howWeHelp:
-      'We help founders and finance leaders maintain transparent books with zero statutory penalties. Our chartered specialists manage daily ledgers, bank reconciliations, GST and TDS filings, monthly P&L and cash-flow statements, and accurate payroll calculations across Tally, Zoho Books, and QuickBooks.',
-    avatar: {
-      name: 'Bindia',
-      role: 'Finance & Statutory Compliance Lead',
-      src: '/assets/img/BINDIA.webp',
-      objectPosition: '50% 15%',
-      alt: 'Bindia, Bookkeeping and Accountancy Advisor',
-      speech:
-        'Hi, I am Bindia. We help businesses maintain financial accuracy, strengthen accounting controls and stay compliant with statutory requirements through reliable bookkeeping, account reconciliations and tax coordination, ensuring transparent financial records and audit readiness at every stage of business growth.',
-    },
-    audioSrc: '/assets/voice/Bindia_Accounts_and_Finance_Voice.mp3',
-    speechTiming: {
-      durationSec: 18.80,
-      segments: [
-        { endWord: 'Hi,', startSec: 0.08, endSec: 0.52 },
-        { endWord: 'Bindia.', startSec: 0.84, endSec: 1.68 },
-        { endWord: 'requirements', startSec: 2.32, endSec: 9.12 },
-        { endWord: 'coordination,', startSec: 9.36, endSec: 13.36 },
-        { endWord: 'growth.', startSec: 13.56, endSec: 18.56 },
-      ],
-    },
-    highlights: [
-      'Daily Ledgers & Bank Reconciliation',
-      'GST (GSTR-1/3B/9) & TDS Compliance',
-      'End-to-End Payroll & Balance Sheets',
-      'Monthly MIS, P&L & Audit Defense',
-    ],
-    stats: [
-      { metric: '100%', label: 'Filing Accuracy' },
-      { metric: 'Punctual', label: 'Monthly Books Close' },
-      { metric: 'Zero', label: 'Compliance Penalties' },
-    ],
-    ctaLabel: 'Explore Bookkeeping',
-    ctaHref: '/services/bookkeeping-accountancy',
-  },
-  {
-    id: 'hr-consultancy-management',
-    index: '04',
-    meaningfulTag: 'Talent Strategy · High-Retention Teams',
-    category: 'HR Consultancy & Management',
-    title: 'HR Consultancy & Workforce Management',
-    tagline:
-      'Structured talent acquisition, salary benchmarking, HRMS governance, and floor performance frameworks built for retention.',
-    howWeHelp:
-      'We help organizations hire faster, reduce attrition, and run disciplined people operations. From multi-tier candidate vetting and role architecture to onboarding SOPs, QA coaching cadences, attendance/HRMS sync, and statutory workforce compliance, we build teams that stay and perform.',
-    avatar: {
-      name: 'Sharda',
-      role: 'HR Consultancy & HRO Lead',
-      voiceGender: 'male',
-      src: '/assets/img/SHARDA.webp',
-      objectPosition: '50% 22%',
-      alt: 'Sharda, HR Consultancy, Management and HRO Advisor',
-      speech:
-        "Hi, I'm Sharda, an HR Consultant and HRO Lead. We help businesses streamline HR operations through Strategic Consulting, HRMS Administration, Employee Lifecycle Management, Statutory Compliance and Performance Management. Our goal is simple: Smarter HR, Stronger Processes and Better Workplaces."
-    },
-    audioSrc: '/assets/voice/Sharda_HRO_Voice.mp3',
-    speechTiming: {
-      durationSec: 20.64,
-      segments: [
-        { endWord: 'Hi,', startSec: 0.24, endSec: 0.48 },
-        { endWord: 'Sharda,', startSec: 0.84, endSec: 1.48 },
-        { endWord: 'Lead.', startSec: 1.80, endSec: 4.00 },
-        { endWord: 'Consulting,', startSec: 4.60, endSec: 8.48 },
-        { endWord: 'Administration,', startSec: 8.76, endSec: 10.16 },
-        { endWord: 'Management,', startSec: 10.40, endSec: 11.88 },
-        { endWord: 'Management.', startSec: 12.20, endSec: 14.60 },
-        { endWord: 'simple:', startSec: 15.20, endSec: 16.36 },
-        { endWord: 'HR,', startSec: 16.80, endSec: 17.68 },
-        { endWord: 'Workplaces.', startSec: 17.96, endSec: 20.12 },
-      ],
-    },
-    highlights: [
-      'End-to-End Sourcing & Multi-Tier Vetting',
-      'Compensation Benchmarking & Pay Structure',
-      'Performance Scorecards & Coaching Cadences',
-      'Onboarding SOPs, HRMS & Compliance Setup',
-    ],
-    stats: [
-      { metric: '3–7 Days', label: 'Pod Mobilization' },
-      { metric: 'Multi-Tier', label: 'Candidate Screening' },
-      { metric: '360°', label: 'HR & SLA Governance' },
-    ],
-    ctaLabel: 'Explore HR Consulting',
-    ctaHref: '/services/hr-consulting-advisory',
-  },
-  {
     id: 'hrtech-platforms',
-    index: '05',
+    index: '02',
     meaningfulTag: 'Founder Vision · Hire-to-F&F HRTech',
     category: 'HRTech & Digital People Ops',
     title: 'HRTech: Hire-to-Exit Automation',
@@ -242,6 +103,145 @@ const SERVICES_SHOWCASE = [
     ],
     ctaLabel: 'Explore HRTech',
     ctaHref: '/services/hr-technology-digital-transformation',
+  },
+  {
+    id: 'software-saas-ai',
+    index: '03',
+    meaningfulTag: 'Full-Stack & AI · 100% IP Ownership',
+    category: 'Software Development, SaaS & AI',
+    title: 'Software Development, SaaS & AI',
+    tagline:
+      'Custom business websites, scalable enterprise SaaS, private LLM agents, API fabrics, and cloud DevOps engineered for velocity.',
+    howWeHelp:
+      'We help you replace rigid templates and manual bottlenecks with custom-engineered software. Our pods ship responsive websites, multi-tenant SaaS dashboards, secure AI workflows, payment and CRM integrations, and ROI-tracked digital growth with full IP ownership.',
+    avatar: {
+      name: 'Aditya',
+      role: 'Software Development Engineer',
+      src: '/assets/img/ADITYA.webp',
+      objectPosition: '50% 22%',
+      alt: 'Aditya, Software Development and AI Advisor',
+      speech:
+        'Hi, I am Aditya. We help businesses launch high-converting websites, custom SaaS platforms, and secure AI automation in two-week agile sprints, complete with payment, WhatsApp, and CRM integrations.',
+    },
+    audioSrc: '/assets/voice/Aditya_Software_&_Saas_Voice.mp3',
+    speechTiming: {
+      durationSec: 14.56,
+      segments: [
+        { endWord: 'Hi,', startSec: 0.04, endSec: 0.40 },
+        { endWord: 'Aditya.', startSec: 0.72, endSec: 1.52 },
+        { endWord: 'websites,', startSec: 2.08, endSec: 4.68 },
+        { endWord: 'platforms,', startSec: 4.92, endSec: 6.20 },
+        { endWord: 'payment,', startSec: 6.48, endSec: 10.80 },
+        { endWord: 'integrations.', startSec: 11.16, endSec: 14.44 },
+      ],
+    },
+    highlights: [
+      'Custom Business Websites & Portals',
+      'Enterprise AI, RAG & Workflow Automation',
+      'Full-Stack SaaS Apps, REST & GraphQL APIs',
+      'Cloud DevOps (AWS / Azure / GCP) & SEO',
+    ],
+    stats: [
+      { metric: '10 Days*', label: 'Fastest Site Launch' },
+      { metric: '99.95%', label: 'Target Cloud Uptime' },
+      { metric: '2-Week', label: 'Agile Sprints' },
+    ],
+    ctaLabel: 'Explore Software & AI',
+    ctaHref: '/services/saas-digital-solutions',
+  },
+  {
+    id: 'hr-consultancy-management',
+    index: '04',
+    meaningfulTag: 'Talent Strategy · High-Retention Teams',
+    category: 'HR Consultancy & Management',
+    title: 'HR Consultancy & Workforce Management',
+    tagline:
+      'Structured talent acquisition, salary benchmarking, HRMS governance, and floor performance frameworks built for retention.',
+    howWeHelp:
+      'We help organizations hire faster, reduce attrition, and run disciplined people operations. From multi-tier candidate vetting and role architecture to onboarding SOPs, QA coaching cadences, attendance/HRMS sync, and statutory workforce compliance, we build teams that stay and perform.',
+    avatar: {
+      name: 'Sharda',
+      role: 'HR Consultant and HRO Lead',
+      voiceGender: 'male',
+      src: '/assets/img/SHARDA.webp',
+      objectPosition: '50% 22%',
+      alt: 'Sharda, HR Consultancy, Management and HRO Advisor',
+      speech:
+        "Hi, I'm Sharda, an HR Consultant and HRO Lead. We help businesses streamline HR operations through Strategic Consulting, HRMS Administration, Employee Lifecycle Management, Statutory Compliance and Performance Management. Our goal is simple: Smarter HR, Stronger Processes and Better Workplaces."
+    },
+    audioSrc: '/assets/voice/Sharda_HRO_Voice.mp3',
+    speechTiming: {
+      durationSec: 20.64,
+      segments: [
+        { endWord: 'Hi,', startSec: 0.24, endSec: 0.48 },
+        { endWord: 'Sharda,', startSec: 0.84, endSec: 1.48 },
+        { endWord: 'Lead.', startSec: 1.80, endSec: 4.00 },
+        { endWord: 'Consulting,', startSec: 4.60, endSec: 8.48 },
+        { endWord: 'Administration,', startSec: 8.76, endSec: 10.16 },
+        { endWord: 'Management,', startSec: 10.40, endSec: 11.88 },
+        { endWord: 'Management.', startSec: 12.20, endSec: 14.60 },
+        { endWord: 'simple:', startSec: 15.20, endSec: 16.36 },
+        { endWord: 'HR,', startSec: 16.80, endSec: 17.68 },
+        { endWord: 'Workplaces.', startSec: 17.96, endSec: 20.12 },
+      ],
+    },
+    highlights: [
+      'End-to-End Sourcing & Multi-Tier Vetting',
+      'Compensation Benchmarking & Pay Structure',
+      'Performance Scorecards & Coaching Cadences',
+      'Onboarding SOPs, HRMS & Compliance Setup',
+    ],
+    stats: [
+      { metric: '3–7 Days', label: 'Pod Mobilization' },
+      { metric: 'Multi-Tier', label: 'Candidate Screening' },
+      { metric: '360°', label: 'HR & SLA Governance' },
+    ],
+    ctaLabel: 'Explore HR Consulting',
+    ctaHref: '/services/hr-consulting-advisory',
+  },
+  {
+    id: 'bookkeeping-accountancy',
+    index: '05',
+    meaningfulTag: 'Audit-Ready Ledgers · GST & TDS',
+    category: 'Bookkeeping & Accountancy',
+    title: 'Bookkeeping, Accountancy and Tax',
+    tagline:
+      'Spotless general ledgers, monthly MIS reporting, GST/TDS compliance, and precision payroll balance statements.',
+    howWeHelp:
+      'We help founders and finance leaders maintain transparent books with zero statutory penalties. Our chartered specialists manage daily ledgers, bank reconciliations, GST and TDS filings, monthly P&L and cash-flow statements, and accurate payroll calculations across Tally, Zoho Books, and QuickBooks.',
+    avatar: {
+      name: 'Bindia',
+      role: 'Bookkeeping and Accountancy Lead',
+      src: '/assets/img/BINDIA.webp',
+      objectPosition: '50% 15%',
+      alt: 'Bindia, Bookkeeping and Accountancy Advisor',
+      speech:
+        'Hi, I am Bindia. We help businesses maintain financial accuracy, strengthen accounting controls and stay compliant with statutory requirements through reliable bookkeeping, account reconciliations and tax coordination, ensuring transparent financial records and audit readiness at every stage of business growth.',
+    },
+    audioSrc: '/assets/voice/Bindia_Accounts_and_Finance_Voice.mp3',
+    speechTiming: {
+      durationSec: 18.80,
+      segments: [
+        { endWord: 'Hi,', startSec: 0.08, endSec: 0.52 },
+        { endWord: 'Bindia.', startSec: 0.84, endSec: 1.68 },
+        { endWord: 'requirements', startSec: 2.32, endSec: 9.12 },
+        { endWord: 'coordination,', startSec: 9.36, endSec: 13.36 },
+        { endWord: 'growth.', startSec: 13.56, endSec: 18.56 },
+      ],
+    },
+    highlights: [
+      'Daily Ledgers & Bank Reconciliation',
+      'GST (GSTR-1/3B/9) & TDS Compliance',
+      'End-to-End Payroll & Balance Sheets',
+      'Monthly MIS, P&L & Audit Defense',
+    ],
+    stats: [
+      { metric: '100%', label: 'Filing Accuracy' },
+      { metric: 'Punctual', label: 'Monthly Books Close' },
+      { metric: 'Zero', label: 'Compliance Penalties' },
+    ],
+    ctaLabel: 'Explore Bookkeeping',
+    ctaHref: '/services/bookkeeping-accountancy',
   },
 ];
 
