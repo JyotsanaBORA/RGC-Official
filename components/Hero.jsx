@@ -317,10 +317,24 @@ export default function Hero({
 
             <div
               className="rg-v2-spotlight-card"
-              style={{
-                right: `${Math.max(16, spotlightRect.vw - spotlightRect.right - 4)}px`,
-                bottom: `${Math.max(20, spotlightRect.vh - spotlightRect.top + 22)}px`,
-              }}
+              style={(() => {
+                const cardLeft = Math.min(
+                  Math.max(16, spotlightRect.left - 8),
+                  Math.max(16, spotlightRect.vw - 316)
+                );
+                const arrowLeft = Math.max(
+                  16,
+                  Math.round(spotlightRect.left + spotlightRect.width / 2 - cardLeft - 6)
+                );
+                return {
+                  left: `${cardLeft}px`,
+                  top: `${Math.min(
+                    spotlightRect.vh - 210,
+                    spotlightRect.top + spotlightRect.height + 20
+                  )}px`,
+                  '--coach-arrow-x': `${arrowLeft}px`,
+                };
+              })()}
             >
               <div className="rg-v2-spotlight-card__badge">
                 <span className="rg-v2-spotlight-card__dot" aria-hidden="true"></span>
@@ -328,7 +342,7 @@ export default function Hero({
               </div>
               <h3 className="rg-v2-spotlight-card__title">Experience with Audio On</h3>
               <p className="rg-v2-spotlight-card__desc">
-                Tap unmute to play our hero story with sound and unlock voice walkthroughs on service cards as you scroll.
+                Tap unmute to play sound and get a better viewing experience.
               </p>
               <div className="rg-v2-spotlight-card__actions">
                 <button

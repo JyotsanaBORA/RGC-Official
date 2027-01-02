@@ -877,6 +877,10 @@ describe('Homepage dropdown tokens, 4-vertical HR pages & dark-mode WCAG contras
     assert.match(footerJsx, /rg-v2-footer__list--services/);
 
     const showcaseSrc = readText('components/ServiceShowcase.jsx');
+    assert.match(
+      showcaseSrc,
+      /name:\s*'Vishal Bora'[\s\S]*name:\s*'Jyotsana Bora'[\s\S]*name:\s*'Aditya'[\s\S]*role:\s*'Software Development Engineer'[\s\S]*name:\s*'Sharda'[\s\S]*role:\s*'HR Consultant and HRO Lead'[\s\S]*title:\s*'Bookkeeping, Accountancy and Tax'[\s\S]*name:\s*'Bindia'[\s\S]*role:\s*'Bookkeeping and Accountancy Lead'/
+    );
     for (const imgFile of ['VISHAL SIR.webp', 'ADITYA.webp', 'BINDIA.webp', 'SHARDA.webp', 'JYOTSANA MAM.webp']) {
       assert.equal(
         fs.existsSync(path.join(ROOT, 'public/assets/img', imgFile)),
@@ -997,9 +1001,18 @@ describe('Homepage dropdown tokens, 4-vertical HR pages & dark-mode WCAG contras
 
     const homeCss = readText('app/home.css');
     assert.match(homeCss, /\.rg-v2-hero__stage\s*\{[^}]*aspect-ratio:\s*16\s*\/\s*9/);
-    assert.match(homeCss, /\.rg-v2-hero__stage\s*\{[^}]*#000 7%/);
+    assert.match(homeCss, /\.rg-v2-hero__video\s*\{[^}]*#000 7%/);
+    assert.match(homeCss, /\.rg-v2-hero__controls\s*\{[^}]*left:\s*22px;[^}]*top:\s*16px/);
     assert.match(homeCss, /\.rg-v2-hero__video\s*\{[^}]*object-fit:\s*contain/);
     assert.match(homeCss, /\.rg-v2-spotlight-overlay\s*\{[^}]*z-index:\s*10050/);
+
+    const globalsCss = readText('app/globals.css');
+    const chatSectionStart = globalsCss.indexOf('FLOATING AI CHATBOT');
+    const chatSectionSlice = globalsCss.slice(chatSectionStart, chatSectionStart + 11500);
+    assert.ok(chatSectionStart > 0);
+    assert.doesNotMatch(chatSectionSlice, /#0E0701|#1A0D02|#2A1605|#E6B037|#B88219/i);
+    assert.match(chatSectionSlice, /\.floating-ai-btn[\s\S]*#17145C/);
+    assert.match(chatSectionSlice, /\.floating-chat-window[\s\S]*#F1F5EF/);
   });
 
   it('removes stale ₹4,999/Razorpay copy, aligns menus/vetting, deduplicates draft helper, and cleans unused media', async () => {
