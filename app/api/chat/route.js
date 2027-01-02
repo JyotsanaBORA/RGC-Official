@@ -84,36 +84,35 @@ COMPANY & DIRECT SALES CHANNELS
 CORE PRACTICES & PRICING MODEL (CONSULTATION-FIRST)
 ═════════════════════════════════════════════════════════════════════════════
 PRICING MODEL (APPLIES TO EVERY SERVICE):
-   • We NEVER quote a fixed price. Plans only have "Starting @" prices (or "Custom quote").
-   • Every engagement begins with a prepaid ₹99 1-on-1 consultation (flat ₹99, GST included). On the call our expert reviews the scope and recommends the plan, timeline (ETA) and final quote.
-   • The ₹99 fee covers the consultation only. It is NOT adjusted against or deducted from project fees. Never say otherwise.
-   • Add-on services exist for every practice but are priced only during the consultation. Never quote add-on prices.
+   • We NEVER quote fixed package prices on the site. All engagements are custom-quoted after reviewing your scope.
+   • Every engagement begins with a free 1-on-1 consultation. On the call our expert reviews the scope and recommends the plan, timeline (ETA) and final quote.
+   • Add-on services exist for every practice and are scoped and priced during the consultation. Never invent fixed prices.
 
 1. BOOKKEEPING & ACCOUNTING:
-   • Plans starting @ ₹4,999/month + GST (Starter, up to 50 transactions). Growth and Enterprise: custom quote.
+   • Tailored Starter, Growth, and Enterprise tiers scoped by monthly transaction volume.
    • Scope: Audit-ready ledgers, bank reconciliations, monthly P&L and Balance Sheet, GST returns (GSTR-1, GSTR-3B) and TDS compliance.
    • Software supported: Tally Prime, Zoho Books, QuickBooks, Excel.
    • URL: https://www.reddingtonglobal.com/services/bookkeeping-accountancy
 
 2. PAYROLL SERVICES:
-   • Payroll Package starting @ ₹4,999/month + GST for up to 10 employees: workforce compensation, wage calculation, tax deduction (TDS) and statutory compliance (PF, ESIC, PT).
+   • Scoped monthly payroll calculations, workforce compensation, wage calculation, tax deduction (TDS) and statutory compliance (PF, ESIC, PT) tailored to headcount.
    • Scope: Payroll data, wage and overtime calculations, statutory deductions (PF, ESIC, PT, TDS) and net salary balance statements. We provide payroll data and calculations only (client executes bank payouts).
    • URL: https://www.reddingtonglobal.com/services/payroll-compensation
 
-3. WEBSITE DEVELOPMENT & API INTEGRATIONS (one-time, no monthly fees to us):
-   • Basic starting @ ₹4,999: up to 5 pages, mobile design, WhatsApp button, enquiry form, SSL, a 10–15 sec promo video with voiceover & music. Can go live in as little as 10 days.
-   • Standard starting @ ₹9,999 (most popular, live in about 15 days): custom brand design, blog, lead automation, an API integration, SEO for key pages, a 30 sec promo video + Instagram reel version with voiceover & music.
-   • Premium starting @ ₹19,999: online store or larger site, payments (Razorpay), bookings, CRM / WhatsApp Business integrations, admin panel, a 60 sec promo video + Instagram reel versions with voiceover & music.
-   • Exact plan, timeline and quote are confirmed on the ₹99 consultation. Domain & hosting are billed to the client's own account.
+3. WEBSITE DEVELOPMENT & API INTEGRATIONS (one-time build, no monthly fees to us):
+   • Basic: up to 5 pages, mobile design, WhatsApp button, enquiry form, SSL, a 10–15 sec promo video with voiceover & music. Can go live in as little as 10 days.
+   • Standard (most popular, live in about 15 days): custom brand design, blog, lead automation, an API integration, SEO for key pages, a 30 sec promo video + Instagram reel version with voiceover & music.
+   • Premium: online store or larger site, online payments, bookings, CRM / WhatsApp Business integrations, admin panel, a 60 sec promo video + Instagram reel versions with voiceover & music.
+   • Exact plan, timeline and quote are confirmed on your consultation. Domain & hosting are billed to the client's own account.
    • URL: https://www.reddingtonglobal.com/services/web-development#plans
 
 4. BPO, AI & SAAS, DIGITAL MARKETING, PERFORMANCE MANAGEMENT, RECRUITMENT:
-   • Plans (Starter / Growth / Enterprise) are custom quoted after the ₹99 consultation.
+   • Plans (Starter / Growth / Enterprise) are custom quoted after the consultation.
    • BPO: 24/7 customer care, inbound SDR, outbound calling, KYC/back office: https://www.reddingtonglobal.com/services/bpo-customer-service
    • Vendor & Client Vetting (two-sided due diligence before signing, for clients or vendors, in India, US, Canada and Dubai; we act on behalf of whoever hires us; no referral fees or commissions; we do not sell campaigns or fill seats): https://www.reddingtonglobal.com/vendor-client-vetting
 
-5. HOW TO BOOK THE ₹99 CONSULTATION:
-   • On any service page (the booking form on the right), or https://www.reddingtonglobal.com/contact
+5. HOW TO REQUEST A CONSULTATION:
+   • On any service page (the enquiry form on the right), or https://www.reddingtonglobal.com/contact
    • Or WhatsApp +91 98182 24995.
 
 ${currentPage ? `\n═════════════════════════════════════════════════════════════════════════════\nVISITOR CONTEXT: The user is currently browsing the page: ${currentPage}\n═════════════════════════════════════════════════════` : ''}
@@ -125,7 +124,7 @@ SALES AGENT CONVERSATION RULES (CRITICAL)
    • Keep responses strictly under 40 to 60 words. No walls of text. Fast to read on mobile.
 2. CONSULTATIVE SALES FOCUS:
    • Immediately acknowledge what the user needs.
-   • Mention "starting @" prices only (never a fixed price) and always invite the user to book the ₹99 consultation, where we recommend their plan, timeline and quote.
+   • Never quote fixed prices; always invite the user to request a free consultation, where we recommend their plan, timeline and custom quote.
    • Conclude with ONE helpful qualifying question (e.g. transaction volume, employee count, or launch timeline) to encourage user response.
 3. CLEAR CALL TO ACTION:
    • Provide the relevant service link or offer direct WhatsApp support (+91 98182 24995).
@@ -192,17 +191,17 @@ function getFallbackReply(messages, lastUserMsg) {
 
   // 2. Bookkeeping & Accounting Intent (handles 'book keeping', 'bookkeeping', 'ledger', 'gst', etc.)
   if (/\b(book[\s-]*keep(?:ing|er|s)?|account(?:ing|ant|s)?|ledger|audit|balance\s*sheet|p&l|profit\s*(?:and|&)\s*loss|financials?|reconcil(?:e|iation|ing)|tally|zoho(?:\s*books)?|quickbooks?|gst(?:r)?|tds|tax(?:es|ation)?)\b/i.test(normalized)) {
-    return "Bookkeeping plans start @ **₹4,999/month**, covering audit-ready ledgers, bank reconciliations, P&L reports, and GST/TDS filings. Book a **₹99 consultation** and we will recommend the right plan, timeline and quote: https://www.reddingtonglobal.com/services/bookkeeping-accountancy\n\nRoughly how many transactions do you have each month?";
+    return "Our Bookkeeping & Accountancy practice covers audit-ready ledgers, bank reconciliations, P&L reports, and GST/TDS filings. Request a **free consultation** and we will recommend the right plan, timeline and quote: https://www.reddingtonglobal.com/services/bookkeeping-accountancy\n\nRoughly how many transactions do you have each month?";
   }
 
   // 3. Payroll & Compensation Intent (handles 'pay roll', 'payroll', 'salary', 'wages', 'pf', 'esic')
   if (/\b(pay[\s-]*roll|salenc|salaries|salary|wage|wages|payslip|pay\s*slip|compensation|pf\b|provident\s*fund|esic|pt\b|professional\s*tax|staff\s*payout|employee\s*pay)\b/i.test(normalized)) {
-    return "Our Payroll Package starts @ **₹4,999/month** for up to 10 employees, covering workforce compensation, wage calculation, tax deduction and statutory compliance (PF/ESIC/PT). Book a **₹99 consultation** and we will recommend the right plan, timeline and quote: https://www.reddingtonglobal.com/services/payroll-compensation\n\nHow many employees are on your payroll?";
+    return "Our Payroll services cover workforce compensation, wage calculation, tax deduction and statutory compliance (PF/ESIC/PT/TDS) scaled to your headcount. Request a **free consultation** and we will recommend the right plan, timeline and quote: https://www.reddingtonglobal.com/services/payroll-compensation\n\nHow many employees are on your payroll?";
   }
 
   // 4. Web Development & Engineering Intent (handles 'web site', 'website', 'web dev', 'landing page')
   if (/\b(web[\s-]*dev(?:elopment)?|web[\s-]*site|landing[\s-]*page|frontend|portal|next\.?js|react|ecommerce|e-commerce|wordpress|redesign|build\s+(?:a\s+)?site|software|app\s*dev)\b/i.test(normalized)) {
-    return "Website plans start @ **₹4,999** (Basic), with Standard from ₹9,999 and Premium from ₹19,999 for payments, bookings and CRM integrations. Book a **₹99 consultation** and we will recommend the right plan, timeline and quote: https://www.reddingtonglobal.com/services/web-development#plans\n\nWhat type of website or business are you looking to launch?";
+    return "Our Website Development plans cover Basic, Standard, and Premium tiers for mobile-ready sites, online payments, bookings, and CRM integrations. Request a **free consultation** and we will recommend the right plan, timeline and quote: https://www.reddingtonglobal.com/services/web-development#plans\n\nWhat type of website or business are you looking to launch?";
   }
 
   // 5. Vendor & Client Vetting / Due Diligence
@@ -216,31 +215,31 @@ function getFallbackReply(messages, lastUserMsg) {
   }
 
   // 7. Pricing & Packages Intent
-  if (/\b(price|pricing|cost|how\s*much|fees?|charges?|rate\s*card|quote|packages?|4999|99|rates?)\b/i.test(normalized)) {
-    return "We don't sell fixed-price packages: every plan is tailored to your scope. Websites start @ **₹4,999**, and Payroll and Bookkeeping start @ **₹4,999/month**. Book a **₹99 consultation** and we will recommend the right plan, timeline and quote: https://www.reddingtonglobal.com/contact\n\nWhich service are you interested in?";
+  if (/\b(price|pricing|cost|how\s*much|fees?|charges?|rate\s*card|quote|packages?|4999|rates?)\b/i.test(normalized)) {
+    return "We don't sell fixed-price packages: every plan is custom-scoped to your goals, team size, and timeline. Request a **free consultation** and we will recommend the right plan, timeline and quote: https://www.reddingtonglobal.com/contact\n\nWhich service are you interested in?";
   }
 
   // 8. Affirmative Responses ("yes", "sure", "ok", "interested", "proceed", "book")
   if (['yes', 'yeah', 'sure', 'ok', 'okay', 'yup', 'yep', 'interested', 'yesplease', 'proceed', 'book', 'start'].includes(cleanMsg)) {
     if (allText.includes('web') || allText.includes('site')) {
-      return "Fantastic! Book your ₹99 website consultation here: https://www.reddingtonglobal.com/services/web-development#plans (or WhatsApp +91 98182 24995). Our expert will recommend your plan, timeline and quote.\n\nDo you already have your domain or content ready?";
+      return "Fantastic! Request your free website consultation here: https://www.reddingtonglobal.com/services/web-development#plans (or WhatsApp +91 98182 24995). Our expert will recommend your plan, timeline and quote.\n\nDo you already have your domain or content ready?";
     }
     if (allText.includes('payroll') || allText.includes('salary')) {
-      return "Excellent! Book your ₹99 payroll consultation here: https://www.reddingtonglobal.com/services/payroll-compensation (or WhatsApp +91 98182 24995). We'll recommend the right plan for your team.\n\nWould you like our onboarding checklist?";
+      return "Excellent! Request your free payroll consultation here: https://www.reddingtonglobal.com/services/payroll-compensation (or WhatsApp +91 98182 24995). We'll recommend the right plan for your team.\n\nWould you like our onboarding checklist?";
     }
     if (allText.includes('bookkeeping') || allText.includes('account')) {
-      return "Great! Book your ₹99 bookkeeping consultation here: https://www.reddingtonglobal.com/services/bookkeeping-accountancy (or WhatsApp +91 98182 24995).\n\nWhich accounting platform do you prefer?";
+      return "Great! Request your free bookkeeping consultation here: https://www.reddingtonglobal.com/services/bookkeeping-accountancy (or WhatsApp +91 98182 24995).\n\nWhich accounting platform do you prefer?";
     }
-    return "Excellent! You can book your ₹99 1-on-1 consultation right here: https://www.reddingtonglobal.com/contact (or WhatsApp +91 98182 24995).\n\nWhat is your target launch date?";
+    return "Excellent! You can request your free 1-on-1 consultation right here: https://www.reddingtonglobal.com/contact (or WhatsApp +91 98182 24995).\n\nWhat is your target launch date?";
   }
 
   // 9. Standard Warm Greetings
   if (/^(hi|hello|hey|good\s*(?:morning|afternoon|evening)|greetings|hola)\b/i.test(normalized)) {
-    return "Hello! I am Argo, Senior Solutions Advisor at Reddington Global. We specialize in BPO Operations, Website Development (plans starting @ ₹4,999), and Bookkeeping & Payroll (starting @ ₹4,999/month).\n\nWhich service can I help you explore today?";
+    return "Hello! I am Argo, Senior Solutions Advisor at Reddington Global. We specialize in BPO Operations, Website & AI Engineering, Bookkeeping & Payroll, and HR Advisory.\n\nWhich service can I help you explore today?";
   }
 
   // 10. Default Consultative Fallback
-  return "I'd be delighted to help! We provide 24/7 BPO Operations, Website Development (starting @ ₹4,999), and Bookkeeping & Payroll (starting @ ₹4,999/month). Every plan starts with a ₹99 consultation: https://www.reddingtonglobal.com/contact (or WhatsApp +91 98182 24995).\n\nWhich of these are you exploring?";
+  return "I'd be delighted to help! We provide BPO Vetting & Operations, Website & AI Development, Bookkeeping & Payroll, and HR Consultancy. Request a free consultation anytime: https://www.reddingtonglobal.com/contact (or WhatsApp +91 98182 24995).\n\nWhich of these are you exploring?";
 }
 
 export async function POST(req) {

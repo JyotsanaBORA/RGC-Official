@@ -1,0 +1,300 @@
+/* ═══════════════ WEBSITE FOOTER (Shared across all routes) ═══════════════ */
+.rg-v2-footer {
+  --v2-bg-inverse: #17145c;
+  --v2-ink-on-inverse: #f1f5ef;
+  --v2-ink-on-inverse-accent: #a8d5bd;
+  --v2-footer-cta-bg: #c44d18;
+  --v2-footer-cta-hover: #ae3d0b;
+  --v2-ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+  position: relative;
+  z-index: 1;
+  background: var(--v2-bg-inverse);
+  color: var(--v2-ink-on-inverse);
+  border-top: 1px solid rgba(93, 150, 120, 0.3);
+  padding: clamp(40px, 5vw, 64px) 0 26px;
+}
+
+[data-theme="dark"] .rg-v2-footer,
+html.dark-theme .rg-v2-footer {
+  --v2-bg-inverse: #090729;
+  --v2-ink-on-inverse-accent: #8cc3a5;
+}
+
+.rg-v2-footer .rg-v2-container {
+  position: relative;
+  width: min(1220px, 92%);
+  margin-inline: auto;
+}
+
+.rg-v2-footer a {
+  text-decoration: none;
+}
+
+.rg-v2-footer__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.7fr) minmax(0, 1.75fr) minmax(0, 0.9fr);
+  gap: clamp(22px, 2.8vw, 36px);
+  padding-bottom: 34px;
+  border-bottom: 1px solid rgba(241, 245, 239, 0.16);
+}
+
+.rg-v2-footer__logo-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.rg-v2-footer__logo-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 5px 10px;
+  border-radius: 12px;
+  background: rgba(241, 245, 239, 0.96);
+  border: 1px solid rgba(241, 245, 239, 0.4);
+}
+
+.rg-v2-footer__logo {
+  height: 36px;
+  width: auto;
+  display: block;
+  object-fit: contain;
+}
+
+.rg-v2-footer__brand-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.08;
+}
+
+.rg-v2-footer__brand-name {
+  font-family: var(--font-display);
+  font-size: 13.5px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: #f1f5ef;
+}
+
+.rg-v2-footer__brand-sub {
+  font-family: var(--font-display);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  color: var(--v2-ink-on-inverse-accent);
+  margin-top: 2px;
+}
+
+.rg-v2-footer__desc {
+  font-size: 14px;
+  line-height: 1.65;
+  color: rgba(241, 245, 239, 0.82);
+  max-width: 34ch;
+  margin: 0 0 18px;
+}
+
+.rg-v2-footer__cert {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.rg-v2-footer__cert-label {
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--v2-ink-on-inverse-accent);
+}
+
+.rg-v2-footer__cert-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 10px;
+  border-radius: 9px;
+  background: #ffffff;
+}
+
+.rg-v2-footer__cert-img {
+  height: 22px;
+  width: auto;
+  display: block;
+  object-fit: contain;
+}
+
+.rg-v2-footer__heading {
+  font-family: var(--font-display);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--v2-ink-on-inverse-accent);
+  margin: 0 0 14px;
+}
+
+.rg-v2-footer__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.rg-v2-footer__list--services {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 20px;
+  row-gap: 8px;
+}
+
+.rg-v2-footer__list a {
+  display: inline-block;
+  font-size: 13.5px;
+  line-height: 1.45;
+  color: rgba(241, 245, 239, 0.84);
+  transition: color 160ms ease, transform 160ms ease;
+}
+
+.rg-v2-footer__list a:hover {
+  color: #ffffff;
+  transform: translateX(2px);
+}
+
+.rg-v2-footer__addr {
+  font-size: 13px;
+  line-height: 1.55;
+  color: rgba(241, 245, 239, 0.78);
+  margin: 12px 0 16px;
+}
+
+.rg-v2-footer__cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 9px 18px;
+  border-radius: 999px;
+  font-family: var(--font-display);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  background: var(--v2-footer-cta-bg);
+  color: #ffffff;
+  border: 1px solid transparent;
+  box-shadow: 0 6px 18px rgba(196, 77, 24, 0.32);
+  transition: transform 180ms var(--v2-ease), background-color 180ms ease, box-shadow 180ms ease;
+}
+
+.rg-v2-footer__cta:hover {
+  background: var(--v2-footer-cta-hover);
+  color: #ffffff;
+  transform: translateY(-1px);
+  box-shadow: 0 10px 24px rgba(174, 61, 11, 0.4);
+}
+
+.rg-v2-footer__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+  padding-top: 22px;
+}
+
+.rg-v2-footer__bar-left {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+.rg-v2-footer__copy {
+  margin: 0;
+  font-size: 13px;
+  color: rgba(241, 245, 239, 0.78);
+}
+
+.rg-v2-footer__legal {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--v2-ink-on-inverse-accent);
+}
+
+.rg-v2-footer__legal a {
+  color: inherit;
+}
+
+.rg-v2-footer__legal a:hover {
+  color: #ffffff;
+  text-decoration: underline;
+}
+
+.rg-v2-footer__tagline {
+  margin: 0;
+  font-size: 12.5px;
+  color: rgba(241, 245, 239, 0.76);
+}
+
+.rg-v2-footer__bar-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.rg-v2-footer__social {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.rg-v2-footer__social-link,
+.rg-v2-footer__top {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: rgba(241, 245, 239, 0.08);
+  border: 1px solid rgba(241, 245, 239, 0.22);
+  color: #f1f5ef;
+  transition: background-color 160ms ease, border-color 160ms ease, transform 160ms var(--v2-ease);
+}
+
+.rg-v2-footer__social-link:hover,
+.rg-v2-footer__top:hover {
+  background: rgba(93, 150, 120, 0.3);
+  border-color: #5d9678;
+  color: #ffffff;
+  transform: translateY(-2px);
+}
+
+@media (max-width: 1023px) {
+  .rg-v2-footer__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .rg-v2-footer__col--services {
+    grid-column: span 2;
+  }
+}
+
+@media (max-width: 767px) {
+  .rg-v2-footer__grid {
+    grid-template-columns: 1fr;
+  }
+
+  .rg-v2-footer__col--services {
+    grid-column: auto;
+  }
+}
+
+@media (max-width: 520px) {
+  .rg-v2-footer__list--services {
+    grid-template-columns: 1fr;
+  }
+}

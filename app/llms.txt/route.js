@@ -14,19 +14,19 @@ export function GET() {
 
   const body = `# Reddington Global
 
-> Reddington Global Consultancy Pvt Ltd is a Gurugram, India based firm offering BPO services, website development, AI & SaaS solutions, bookkeeping & accountancy, payroll, digital marketing, performance management consultancy and recruitment for small and mid-sized businesses.
+> Reddington Global Consultancy Pvt Ltd is a Gurugram, India based firm offering BPO due diligence & vetting, website development, AI & SaaS solutions, bookkeeping & accountancy, payroll & statutory compliance, digital marketing, and HR consultancy & operations for small and mid-sized businesses.
 
-Every engagement starts with a 1-on-1 consultation @ ₹99 (inclusive of GST, paid in advance and not adjusted against project fees). After the call we recommend a plan, timeline (ETA) and quote. Plan prices on the website are "Starting @" prices, exclusive of GST; some plans are custom quote.
+Every engagement starts with a free 1-on-1 consultation. After the call we recommend a tailored plan, timeline (ETA), and custom quote matched to your scope.
 
 ## Services
 
 ${services}
 
-## Pricing highlights
+## Engagement Model
 
-- Website Development: Basic, Standard and Premium plans starting @ ₹4,999, ₹9,999 and ₹19,999 (+ GST). Basic sites can go live in as little as 10 days.
-- Payroll: starting @ ₹4,999/month for up to 10 employees (wage calculation, tax deduction, statutory compliance).
-- Bookkeeping: Starter plan starting @ ₹4,999/month; larger plans on custom quote.
+- Website Development: Basic, Standard, and Premium scopes built by dedicated engineers with 100% source code ownership and custom timelines.
+- Payroll & Statutory Compliance: Monthly wage calculation, tax deductions (TDS), EPF/ESIC/PT compliance, and net salary balance statements tailored to your headcount.
+- Bookkeeping & Accountancy: Monthly ledgers, bank reconciliations, GST/TDS filings, and executive MIS reporting scoped by transaction volume.
 
 ## Company
 

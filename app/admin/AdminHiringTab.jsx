@@ -1,14 +1,15 @@
 'use client';
 
 import { useState, useEffect, useMemo } from 'react';
+import SvgIcon from '../../components/SvgIcon';
 
 const APP_STATUS_META = {
-  submitted: { label: 'New / Submitted', bg: '#ECFDF5', color: '#047857', icon: '📄' },
-  shortlisted: { label: 'Shortlisted', bg: '#EFF6FF', color: '#1D4ED8', icon: '⭐' },
-  interview: { label: 'Interview', bg: '#F5F3FF', color: '#6D28D9', icon: '🎙️' },
-  hired: { label: 'Hired', bg: '#DCFCE7', color: '#15803D', icon: '🎉' },
-  rejected: { label: 'Rejected', bg: '#FEF2F2', color: '#B91C1C', icon: '✕' },
-  draft_abandoned: { label: 'Dropped Before CV', bg: '#FFFBEB', color: '#B45309', icon: '📝' },
+  submitted: { label: 'New / Submitted', bg: '#ECFDF5', color: '#047857', icon: 'file-text' },
+  shortlisted: { label: 'Shortlisted', bg: '#EFF6FF', color: '#1D4ED8', icon: 'star' },
+  interview: { label: 'Interview', bg: '#F5F3FF', color: '#6D28D9', icon: 'mic' },
+  hired: { label: 'Hired', bg: '#DCFCE7', color: '#15803D', icon: 'award' },
+  rejected: { label: 'Rejected', bg: '#FEF2F2', color: '#B91C1C', icon: 'x-circle' },
+  draft_abandoned: { label: 'Dropped Before CV', bg: '#FFF7ED', color: '#AE3D0B', icon: 'edit-note' },
 };
 
 const EMPTY_JOB_FORM = {
@@ -281,10 +282,10 @@ export default function AdminHiringTab() {
           <div style={{ fontSize: '26px', fontWeight: 800, color: '#1E40AF', marginTop: '6px' }}>{shortlistedCount}</div>
           <div style={{ fontSize: '11px', color: '#1D4ED8', marginTop: '4px' }}>Active pipeline candidates</div>
         </div>
-        <div style={{ ...kpiCard, background: '#FFFBEB', borderColor: '#FDE68A' }}>
-          <div style={{ fontSize: '11px', fontWeight: 700, color: '#B45309', textTransform: 'uppercase' }}>Dropped Before CV</div>
-          <div style={{ fontSize: '26px', fontWeight: 800, color: '#D97706', marginTop: '6px' }}>{droppedCount}</div>
-          <div style={{ fontSize: '11px', color: '#92400E', marginTop: '4px' }}>Partial Meta Ad leads captured</div>
+        <div style={{ ...kpiCard, background: '#FFF7ED', borderColor: '#FED7AA' }}>
+          <div style={{ fontSize: '11px', fontWeight: 700, color: '#AE3D0B', textTransform: 'uppercase' }}>Dropped Before CV</div>
+          <div style={{ fontSize: '26px', fontWeight: 800, color: '#C44D18', marginTop: '6px' }}>{droppedCount}</div>
+          <div style={{ fontSize: '11px', color: '#AE3D0B', marginTop: '4px' }}>Partial Meta Ad leads captured</div>
         </div>
       </div>
 
@@ -301,11 +302,14 @@ export default function AdminHiringTab() {
               fontWeight: 700,
               fontSize: '13px',
               cursor: 'pointer',
-              background: subView === 'pool' ? '#0F172A' : '#FFFFFF',
-              color: subView === 'pool' ? '#F6D97E' : '#334155',
+              background: subView === 'pool' ? '#17145C' : '#FFFFFF',
+              color: subView === 'pool' ? '#A8D5BD' : '#334155',
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '7px',
             }}
           >
-            📂 CV Pool by Position Folder ({applications.length})
+            <SvgIcon name="folder-open" size={14} /> CV Pool by Position Folder ({applications.length})
           </button>
           <button
             type="button"
@@ -317,11 +321,14 @@ export default function AdminHiringTab() {
               fontWeight: 700,
               fontSize: '13px',
               cursor: 'pointer',
-              background: subView === 'jobs' ? '#0F172A' : '#FFFFFF',
-              color: subView === 'jobs' ? '#F6D97E' : '#334155',
+              background: subView === 'jobs' ? '#17145C' : '#FFFFFF',
+              color: subView === 'jobs' ? '#A8D5BD' : '#334155',
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '7px',
             }}
           >
-            📢 Manage Job Postings ({jobs.length})
+            <SvgIcon name="megaphone" size={14} /> Manage Job Postings ({jobs.length})
           </button>
         </div>
 
@@ -339,9 +346,12 @@ export default function AdminHiringTab() {
               fontSize: '13px',
               fontWeight: 700,
               textDecoration: 'none',
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '6px',
             }}
           >
-            🔗 Open /hiring Landing Page
+            <SvgIcon name="link" size={13} /> Open /hiring Landing Page
           </a>
           <button
             type="button"
@@ -354,7 +364,7 @@ export default function AdminHiringTab() {
               padding: '9px 16px',
               borderRadius: '8px',
               border: 'none',
-              background: 'linear-gradient(135deg, #D49F2D 0%, #B8861E 100%)',
+              background: 'linear-gradient(135deg, #C44D18 0%, #AE3D0B 100%)',
               color: '#FFFFFF',
               fontSize: '13px',
               fontWeight: 700,
@@ -523,8 +533,8 @@ export default function AdminHiringTab() {
                   type="submit"
                   disabled={jobSaving}
                   style={{
-                    background: '#0F172A',
-                    color: '#F6D97E',
+                    background: '#17145C',
+                    color: '#A8D5BD',
                     padding: '10px 22px',
                     borderRadius: '8px',
                     border: 'none',
@@ -569,13 +579,13 @@ export default function AdminHiringTab() {
                           </div>
                         </td>
                         <td style={{ padding: '14px 18px' }}>
-                          <code style={{ background: '#F1F5F9', padding: '4px 8px', borderRadius: '6px', fontSize: '12px', color: '#0F172A' }}>
-                            📁 {job.cvFolder}/
+                          <code style={{ background: '#F1F5F9', padding: '4px 8px', borderRadius: '6px', fontSize: '12px', color: '#0F172A', display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
+                            <SvgIcon name="folder" size={12} /> {job.cvFolder}/
                           </code>
                         </td>
                         <td style={{ padding: '14px 18px', fontSize: '12px', color: '#475569' }}>
-                          <div>📍 {job.location}</div>
-                          <div>💼 {job.experience} · {job.salaryRange}</div>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '5px' }}><SvgIcon name="map-pin" size={12} /> {job.location}</div>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '5px', marginTop: '2px' }}><SvgIcon name="briefcase" size={12} /> {job.experience} · {job.salaryRange}</div>
                         </td>
                         <td style={{ padding: '14px 18px' }}>
                           <button
@@ -590,9 +600,12 @@ export default function AdminHiringTab() {
                               cursor: 'pointer',
                               background: job.isActive ? '#ECFDF5' : '#F1F5F9',
                               color: job.isActive ? '#047857' : '#64748B',
+                              display: 'inline-flex',
+                              alignItems: 'center',
+                              gap: '5px',
                             }}
                           >
-                            {job.isActive ? '● Live on /careers & /hiring' : '⏸ Paused (hidden)'}
+                            <SvgIcon name={job.isActive ? 'dot' : 'pause'} size={10} /> {job.isActive ? 'Live on /careers & /hiring' : 'Paused (hidden)'}
                           </button>
                         </td>
                         <td style={{ padding: '14px 18px', textAlign: 'right', whiteSpace: 'nowrap' }}>
@@ -600,28 +613,28 @@ export default function AdminHiringTab() {
                             <button
                               type="button"
                               onClick={() => handleCopyAdUrl(job.slug)}
-                              style={btnSmall}
+                              style={{ ...btnSmall, display: 'inline-flex', alignItems: 'center', gap: '5px' }}
                               title="Copy direct Meta Ads landing page URL for this role"
                             >
-                              {copiedSlug === job.slug ? '✓ Copied URL' : '🎯 Copy Ad Link'}
+                              <SvgIcon name={copiedSlug === job.slug ? 'check' : 'target'} size={12} /> {copiedSlug === job.slug ? 'Copied URL' : 'Copy Ad Link'}
                             </button>
-                            <button type="button" onClick={() => handleEditJob(job)} style={btnSmall}>
-                              ✏️ Edit
+                            <button type="button" onClick={() => handleEditJob(job)} style={{ ...btnSmall, display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
+                              <SvgIcon name="edit-note" size={12} /> Edit
                             </button>
                             <button
                               type="button"
                               onClick={() => handleToggleJob(job)}
-                              style={btnSmall}
+                              style={{ ...btnSmall, display: 'inline-flex', alignItems: 'center', gap: '5px' }}
                               title={job.isActive ? 'Hide this role from /careers and /hiring; applications and CVs are kept' : 'Show this role again on /careers and /hiring'}
                             >
-                              {job.isActive ? '⏸ Pause' : '▶ Resume'}
+                              <SvgIcon name={job.isActive ? 'pause' : 'play'} size={12} /> {job.isActive ? 'Pause' : 'Resume'}
                             </button>
                             <button
                               type="button"
                               onClick={() => handleDeleteJob(job)}
-                              style={{ ...btnSmall, background: '#FEF2F2', color: '#DC2626', borderColor: '#FECACA' }}
+                              style={{ ...btnSmall, background: '#FEF2F2', color: '#DC2626', borderColor: '#FECACA', display: 'inline-flex', alignItems: 'center', gap: '5px' }}
                             >
-                              🗑️ Delete
+                              <SvgIcon name="trash" size={12} /> Delete
                             </button>
                           </div>
                         </td>
@@ -643,8 +656,8 @@ export default function AdminHiringTab() {
                     loadHiringData({ silent: true, limit: 'all' });
                   }}
                   style={{
-                    background: '#0F172A',
-                    color: '#F6D97E',
+                    background: '#17145C',
+                    color: '#A8D5BD',
                     border: 'none',
                     padding: '7px 14px',
                     borderRadius: '8px',
@@ -676,11 +689,13 @@ export default function AdminHiringTab() {
                   padding: '14px 16px',
                   borderRadius: '12px',
                   cursor: 'pointer',
-                  border: selectedFolder === 'all' ? '2px solid #D49F2D' : '1px solid #E2E8F0',
-                  background: selectedFolder === 'all' ? '#FFFDF5' : '#FFFFFF',
+                  border: selectedFolder === 'all' ? '2px solid #5D9678' : '1px solid #E2E8F0',
+                  background: selectedFolder === 'all' ? '#EDF5F0' : '#FFFFFF',
                 }}
               >
-                <div style={{ fontSize: '13px', fontWeight: 800, color: '#0F172A' }}>📁 All Position Folders</div>
+                <div style={{ fontSize: '13px', fontWeight: 800, color: '#0F172A', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                  <SvgIcon name="folder" size={14} /> All Position Folders
+                </div>
                 <div style={{ fontSize: '11.5px', color: '#64748B', marginTop: '4px' }}>
                   <code>cv/*</code>
                 </div>
@@ -701,19 +716,19 @@ export default function AdminHiringTab() {
                       padding: '14px 16px',
                       borderRadius: '12px',
                       cursor: 'pointer',
-                      border: active ? '2px solid #D49F2D' : '1px solid #E2E8F0',
-                      background: active ? '#FFFDF5' : '#FFFFFF',
+                      border: active ? '2px solid #5D9678' : '1px solid #E2E8F0',
+                      background: active ? '#EDF5F0' : '#FFFFFF',
                     }}
                   >
-                    <div style={{ fontSize: '13px', fontWeight: 800, color: '#0F172A', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                      📁 {folder.positionTitle}
+                    <div style={{ fontSize: '13px', fontWeight: 800, color: '#0F172A', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                      <SvgIcon name="folder" size={13} /> <span>{folder.positionTitle}</span>
                     </div>
                     <div style={{ fontSize: '11px', color: '#64748B', marginTop: '4px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                       <code>{folder.cvFolder}/</code>
                     </div>
-                    <div style={{ fontSize: '11.5px', fontWeight: 700, color: '#059669', marginTop: '8px' }}>
-                      {folder.withCv} CVs
-                      {folder.shortlisted > 0 ? ` · ${folder.shortlisted} ⭐` : ''}
+                    <div style={{ fontSize: '11.5px', fontWeight: 700, color: '#059669', marginTop: '8px', display: 'flex', alignItems: 'center', gap: '4px' }}>
+                      <span>{folder.withCv} CVs</span>
+                      {folder.shortlisted > 0 ? <span style={{ display: 'inline-flex', alignItems: 'center', gap: '3px' }}>· {folder.shortlisted} <SvgIcon name="star" size={11} /></span> : ''}
                       {folder.dropped > 0 ? ` · ${folder.dropped} dropped` : ''}
                     </div>
                   </button>
@@ -726,12 +741,12 @@ export default function AdminHiringTab() {
           <div style={{ background: '#FFFFFF', padding: '14px 18px', borderRadius: '12px', border: '1px solid #E2E8F0', marginBottom: '18px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px' }}>
             <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
               {[
-                { key: 'all', label: 'All' },
-                { key: 'submitted', label: '📄 New' },
-                { key: 'shortlisted', label: '⭐ Shortlisted' },
-                { key: 'interview', label: '🎙️ Interview' },
-                { key: 'hired', label: '🎉 Hired' },
-                { key: 'draft_abandoned', label: '📝 Dropped Leads' },
+                { key: 'all', label: 'All', icon: null },
+                { key: 'submitted', label: 'New', icon: 'file-text' },
+                { key: 'shortlisted', label: 'Shortlisted', icon: 'star' },
+                { key: 'interview', label: 'Interview', icon: 'mic' },
+                { key: 'hired', label: 'Hired', icon: 'award' },
+                { key: 'draft_abandoned', label: 'Dropped Leads', icon: 'edit-note' },
               ].map((tab) => (
                 <button
                   key={tab.key}
@@ -746,9 +761,12 @@ export default function AdminHiringTab() {
                     cursor: 'pointer',
                     background: statusFilter === tab.key ? '#0F172A' : '#F1F5F9',
                     color: statusFilter === tab.key ? '#FFFFFF' : '#475569',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '5px',
                   }}
                 >
-                  {tab.label}
+                  {tab.icon ? <SvgIcon name={tab.icon} size={12} /> : null} {tab.label}
                 </button>
               ))}
             </div>
@@ -773,9 +791,12 @@ export default function AdminHiringTab() {
                   fontSize: '12.5px',
                   fontWeight: 700,
                   cursor: 'pointer',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '6px',
                 }}
               >
-                📥 Export Pool CSV
+                <SvgIcon name="download" size={13} /> Export Pool CSV
               </button>
             </div>
           </div>
@@ -811,26 +832,26 @@ export default function AdminHiringTab() {
                             <div style={{ fontWeight: 700, color: '#0F172A', fontSize: '14px' }}>
                               {app.fullName || 'Prospect'}
                             </div>
-                            <div style={{ fontSize: '12px', color: '#475569', marginTop: '2px' }}>
-                              {app.location ? `📍 ${app.location}` : ''}
-                              {app.experienceYears ? ` · 💼 ${app.experienceYears}` : ''}
+                            <div style={{ fontSize: '12px', color: '#475569', marginTop: '2px', display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
+                              {app.location ? <span style={{ display: 'inline-flex', alignItems: 'center', gap: '3px' }}><SvgIcon name="map-pin" size={11} /> {app.location}</span> : ''}
+                              {app.experienceYears ? <span style={{ display: 'inline-flex', alignItems: 'center', gap: '3px' }}><SvgIcon name="briefcase" size={11} /> {app.experienceYears}</span> : ''}
                             </div>
                             {(app.noticePeriod || app.currentCtc || app.expectedCtc) && (
-                              <div style={{ fontSize: '11px', color: '#64748B', marginTop: '3px' }}>
-                                {app.noticePeriod ? `⏱ ${app.noticePeriod}` : ''}
+                              <div style={{ fontSize: '11px', color: '#64748B', marginTop: '3px', display: 'flex', alignItems: 'center', gap: '5px', flexWrap: 'wrap' }}>
+                                {app.noticePeriod ? <span style={{ display: 'inline-flex', alignItems: 'center', gap: '3px' }}><SvgIcon name="clock" size={11} /> {app.noticePeriod}</span> : ''}
                                 {app.currentCtc ? ` · Curr: ${app.currentCtc}` : ''}
                                 {app.expectedCtc ? ` · Exp: ${app.expectedCtc}` : ''}
                               </div>
                             )}
                             {app.coverNote && (
-                              <div style={{ fontSize: '11px', color: '#334155', marginTop: '4px', maxWidth: '240px' }}>
-                                💬 {app.coverNote}
+                              <div style={{ fontSize: '11px', color: '#334155', marginTop: '4px', maxWidth: '240px', display: 'flex', alignItems: 'flex-start', gap: '4px' }}>
+                                <SvgIcon name="message-circle" size={11} style={{ marginTop: '2px' }} /> <span>{app.coverNote}</span>
                               </div>
                             )}
                             <div style={{ marginTop: '6px', display: 'flex', gap: '4px', flexWrap: 'wrap' }}>
                               {app.attribution?.source && app.attribution.source !== 'direct' ? (
-                                <span style={{ fontSize: '10px', padding: '2px 7px', borderRadius: '4px', background: '#EFF6FF', color: '#1D4ED8', fontWeight: 700 }}>
-                                  🎯 {app.attribution.source.toUpperCase()}
+                                <span style={{ fontSize: '10px', padding: '2px 7px', borderRadius: '4px', background: '#EFF6FF', color: '#1D4ED8', fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+                                  <SvgIcon name="target" size={10} /> {app.attribution.source.toUpperCase()}
                                   {app.attribution.campaign && app.attribution.campaign !== 'none' ? ` · ${app.attribution.campaign}` : ''}
                                 </span>
                               ) : (
@@ -856,11 +877,11 @@ export default function AdminHiringTab() {
                             <div style={{ color: '#64748B', marginTop: '2px' }}>{app.phone || '—'}</div>
                             {app.phone && (
                               <div style={{ display: 'flex', gap: '6px', marginTop: '6px' }}>
-                                <a href={`tel:${app.phone.replace(/\s+/g, '')}`} style={{ fontSize: '11px', padding: '2px 7px', background: '#EFF6FF', color: '#1D4ED8', borderRadius: '4px', textDecoration: 'none', fontWeight: 600 }}>
-                                  📞 Call
+                                <a href={`tel:${app.phone.replace(/\s+/g, '')}`} style={{ fontSize: '11px', padding: '2px 7px', background: '#EFF6FF', color: '#1D4ED8', borderRadius: '4px', textDecoration: 'none', fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+                                  <SvgIcon name="phone" size={11} /> Call
                                 </a>
-                                <a href={`https://wa.me/${app.phone.replace(/[^0-9]/g, '')}`} target="_blank" rel="noreferrer" style={{ fontSize: '11px', padding: '2px 7px', background: '#ECFDF5', color: '#047857', borderRadius: '4px', textDecoration: 'none', fontWeight: 600 }}>
-                                  💬 WA
+                                <a href={`https://wa.me/${app.phone.replace(/[^0-9]/g, '')}`} target="_blank" rel="noreferrer" style={{ fontSize: '11px', padding: '2px 7px', background: '#ECFDF5', color: '#047857', borderRadius: '4px', textDecoration: 'none', fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+                                  <SvgIcon name="message-circle" size={11} /> WA
                                 </a>
                               </div>
                             )}
@@ -879,8 +900,8 @@ export default function AdminHiringTab() {
                           <td style={{ padding: '14px 16px', verticalAlign: 'top' }}>
                             {app.cvFileId ? (
                               <div>
-                                <div style={{ fontSize: '12px', fontWeight: 600, color: '#0F172A', maxWidth: '170px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }} title={app.cvFileName}>
-                                  📄 {app.cvFileName}
+                                <div style={{ fontSize: '12px', fontWeight: 600, color: '#0F172A', maxWidth: '170px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', display: 'flex', alignItems: 'center', gap: '5px' }} title={app.cvFileName}>
+                                  <SvgIcon name="file-text" size={12} /> <span style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>{app.cvFileName}</span>
                                 </div>
                                 <div style={{ fontSize: '11px', color: '#64748B', marginTop: '2px' }}>
                                   {app.cvSizeBytes ? `${(app.cvSizeBytes / 1024).toFixed(1)} KB` : ''}
@@ -890,20 +911,20 @@ export default function AdminHiringTab() {
                                     href={`/api/admin/careers/cv/${app.applicationId}?preview=1`}
                                     target="_blank"
                                     rel="noreferrer"
-                                    style={btnSmall}
+                                    style={{ ...btnSmall, display: 'inline-flex', alignItems: 'center', gap: '4px' }}
                                   >
-                                    👁 View
+                                    <SvgIcon name="eye" size={11} /> View
                                   </a>
                                   <a
                                     href={`/api/admin/careers/cv/${app.applicationId}`}
-                                    style={{ ...btnSmall, background: '#ECFDF5', color: '#047857', borderColor: '#A7F3D0' }}
+                                    style={{ ...btnSmall, background: '#ECFDF5', color: '#047857', borderColor: '#A7F3D0', display: 'inline-flex', alignItems: 'center', gap: '4px' }}
                                   >
-                                    ⬇ CV
+                                    <SvgIcon name="download" size={11} /> CV
                                   </a>
                                 </div>
                               </div>
                             ) : (
-                              <span style={{ fontSize: '11px', color: '#B45309', background: '#FFFBEB', padding: '4px 8px', borderRadius: '6px', fontWeight: 600 }}>
+                              <span style={{ fontSize: '11px', color: '#AE3D0B', background: '#FFF7ED', padding: '4px 8px', borderRadius: '6px', fontWeight: 600 }}>
                                 Dropped before CV
                               </span>
                             )}
@@ -926,7 +947,7 @@ export default function AdminHiringTab() {
                             >
                               {Object.entries(APP_STATUS_META).map(([key, m]) => (
                                 <option key={key} value={key}>
-                                  {m.icon} {m.label}
+                                  {m.label}
                                 </option>
                               ))}
                             </select>
@@ -952,10 +973,11 @@ export default function AdminHiringTab() {
                           <td style={{ padding: '14px 16px', verticalAlign: 'top', textAlign: 'right' }}>
                             <button
                               type="button"
+                              aria-label="Delete application"
                               onClick={() => handleDeleteApp(app)}
-                              style={{ ...btnSmall, background: '#FEF2F2', color: '#DC2626', borderColor: '#FECACA' }}
+                              style={{ ...btnSmall, background: '#FEF2F2', color: '#DC2626', borderColor: '#FECACA', display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}
                             >
-                              🗑️
+                              <SvgIcon name="trash" size={13} />
                             </button>
                           </td>
                         </tr>
@@ -977,8 +999,8 @@ export default function AdminHiringTab() {
                     loadHiringData({ silent: true, limit: 'all' });
                   }}
                   style={{
-                    background: '#0F172A',
-                    color: '#F6D97E',
+                    background: '#17145C',
+                    color: '#A8D5BD',
                     border: 'none',
                     padding: '7px 14px',
                     borderRadius: '8px',

@@ -36,12 +36,11 @@ async function run() {
 
   const result = await generateDailyLeadsReport({ sendEmail: true });
 
-  console.log('✅ Daily Leads Report Finished:');
+  console.log('Daily Leads Report Finished:');
   console.log(`- Total Leads: ${result.leadCount}`);
-  console.log(`- Paid Bookings: ${result.metrics.paid} (₹${result.metrics.revenue})`);
+  console.log(`- Callback Requests: ${result.metrics.callbacks}`);
   console.log(`- Left in Form: ${result.metrics.abandoned}`);
-  console.log(`- Failed Payments: ${result.metrics.failed}`);
-  console.log(`- Gateway Created: ${result.metrics.created}`);
+  console.log(`- Pending Calls: ${result.metrics.pendingCalls}`);
   console.log(`- Recipients: ${result.recipients.join(', ')}`);
   console.log(`- Attached File: ${result.filename}`);
   console.log(`- Email Status:`, result.emailResult);
@@ -50,6 +49,6 @@ async function run() {
 }
 
 run().catch((err) => {
-  console.error('❌ Daily Leads Report Failed:', err);
+  console.error('Daily Leads Report Failed:', err);
   process.exit(1);
 });

@@ -2,6 +2,7 @@
 
 import { useState, useMemo } from 'react';
 import { CALL_STATUS, callStatusInfo, isLandingPageLead, isCallbackRequest as isSubmittedCallback } from '../../lib/lead-status';
+import SvgIcon from '../../components/SvgIcon';
 
 export { isLandingPageLead };
 
@@ -102,10 +103,10 @@ export default function AdminLandingLeadsTab({
           <div style={{ fontSize: '11px', color: '#059669', marginTop: '4px' }}>Completed form submissions</div>
         </div>
 
-        <div style={{ background: '#FFFFFF', padding: '18px', borderRadius: '14px', border: '1px solid #FDE68A', boxShadow: '0 2px 6px rgba(217,119,6,0.06)' }}>
-          <div style={{ fontSize: '11px', fontWeight: '700', color: '#B45309', textTransform: 'uppercase' }}>Partial / Debounced Drafts</div>
-          <div style={{ fontSize: '26px', fontWeight: '800', color: '#92400E', marginTop: '6px' }}>{stats.drafts}</div>
-          <div style={{ fontSize: '11px', color: '#B45309', marginTop: '4px' }}>Auto-saved before submit</div>
+        <div style={{ background: '#FFFFFF', padding: '18px', borderRadius: '14px', border: '1px solid #FED7AA', boxShadow: '0 2px 6px rgba(196,77,24,0.06)' }}>
+          <div style={{ fontSize: '11px', fontWeight: '700', color: '#AE3D0B', textTransform: 'uppercase' }}>Partial / Debounced Drafts</div>
+          <div style={{ fontSize: '26px', fontWeight: '800', color: '#C44D18', marginTop: '6px' }}>{stats.drafts}</div>
+          <div style={{ fontSize: '11px', color: '#AE3D0B', marginTop: '4px' }}>Auto-saved before submit</div>
         </div>
 
         <div style={{ background: '#FFFFFF', padding: '18px', borderRadius: '14px', border: '1px solid #BFDBFE', boxShadow: '0 2px 6px rgba(37,99,235,0.06)' }}>
@@ -137,7 +138,7 @@ export default function AdminLandingLeadsTab({
           <button type="button" onClick={() => setSubTab('submitted')} style={tabButtonStyle(subTab === 'submitted', '#059669', '#ECFDF5', '#FFFFFF', '#047857')}>
             Submitted Callbacks ({stats.submitted})
           </button>
-          <button type="button" onClick={() => setSubTab('drafts')} style={tabButtonStyle(subTab === 'drafts', '#D97706', '#FEF3C7', '#FFFFFF', '#92400E')}>
+          <button type="button" onClick={() => setSubTab('drafts')} style={tabButtonStyle(subTab === 'drafts', '#C44D18', '#FFF7ED', '#FFFFFF', '#AE3D0B')}>
             Partial Drafts ({stats.drafts})
           </button>
           <button type="button" onClick={() => setSubTab('pending_call')} style={tabButtonStyle(subTab === 'pending_call', '#1D4ED8', '#EFF6FF', '#FFFFFF', '#1E40AF')}>
@@ -222,17 +223,20 @@ export default function AdminLandingLeadsTab({
                     <td style={{ padding: '14px 16px', whiteSpace: 'nowrap' }}>
                       <span
                         style={{
-                          display: 'inline-block',
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          gap: '5px',
                           padding: '4px 10px',
                           borderRadius: '999px',
                           fontSize: '11px',
                           fontWeight: '700',
-                          background: submitted ? '#ECFDF5' : '#FEF3C7',
-                          color: submitted ? '#047857' : '#92400E',
-                          border: `1px solid ${submitted ? '#A7F3D0' : '#FDE68A'}`,
+                          background: submitted ? '#ECFDF5' : '#FFF7ED',
+                          color: submitted ? '#047857' : '#AE3D0B',
+                          border: `1px solid ${submitted ? '#A7F3D0' : '#FED7AA'}`,
                         }}
                       >
-                        {submitted ? '✅ Submitted Callback' : '⏳ Partial Draft'}
+                        <SvgIcon name={submitted ? 'check-circle' : 'clock'} size={12} />
+                        {submitted ? 'Submitted Callback' : 'Partial Draft'}
                       </span>
                     </td>
 

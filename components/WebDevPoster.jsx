@@ -1,17 +1,18 @@
 'use client';
 
 import { trackContactClick, trackMetaCustom } from '../lib/analytics/events';
+import SvgIcon from './SvgIcon';
 
 export default function WebDevPoster() {
   const whatsappUrl = `https://wa.me/919818224995?text=${encodeURIComponent(
-    'Hi Reddington Global, I want to book a ₹99 consultation for a business website.'
+    'Hi Reddington Global, I want to enquire about a business website.'
   )}`;
 
   const handleContactClick = () => {
     trackContactClick('whatsapp', '+919818224995');
     trackMetaCustom('WebDevPosterDirectContact', {
       channel: 'whatsapp',
-      package: 'Website consultation (plans starting @ ₹4,999)',
+      package: 'Website consultation',
       destination: whatsappUrl,
     });
   };
@@ -27,17 +28,17 @@ export default function WebDevPoster() {
       {/* ── Hero Statement ── */}
       <div className="rgc-poster__hero">
         <h2 className="rgc-poster__headline">
-          Get your business online <span className="rgc-poster__price">starting @ ₹4,999</span>
+          Get your business online <span className="rgc-poster__price">with Custom Web Engineering</span>
         </h2>
         <p className="rgc-poster__subhead">
-          Book a ₹99 consultation. We recommend the right plan, timeline &amp; quote.
+          Share your requirement. We recommend the right plan, timeline &amp; quote.
         </p>
       </div>
 
       {/* ── High-Contrast WhatsApp & Direct Number Callout ── */}
       <div className="rgc-poster__cta-box">
         <div className="rgc-poster__cta-lead">
-          <span className="rgc-poster__wa-icon" aria-hidden="true">💬</span>
+          <span className="rgc-poster__wa-icon" aria-hidden="true"><SvgIcon name="message-circle" size={17} /></span>
           <span>DM &ldquo;WEBSITE&rdquo; or WhatsApp us</span>
         </div>
         <a

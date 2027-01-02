@@ -40,8 +40,8 @@ async function run() {
   const { generatePerformanceReport } = await import('../lib/reports/performanceReport.js');
   const result = await generatePerformanceReport({ days, sendEmail: !preview, customRecipients: to });
 
-  console.log(`✅ Performance report for ${result.period.label}`);
-  console.log('- Sales:', result.sales);
+  console.log(`Performance report for ${result.period.label}`);
+  console.log('- Enquiries:', result.sales);
   console.log('- Traffic:', result.traffic);
   console.log('- Search:', result.search);
 
@@ -55,6 +55,6 @@ async function run() {
 }
 
 run().catch((err) => {
-  console.error('❌ Performance report failed:', err);
+  console.error('Performance report failed:', err);
   process.exit(1);
 });

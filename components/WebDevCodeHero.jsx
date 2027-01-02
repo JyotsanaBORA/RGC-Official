@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import SvgIcon from './SvgIcon';
 
 /**
  * "Code → website" hero for the Web Development page.
@@ -11,7 +12,7 @@ const LINES = [
   { tokens: [['tag', '<Site'], ['attr', ' name='], ['str', '"Sharma Dental Clinic"'], ['tag', '>']] },
   { tokens: [['pad', '  '], ['tag', '<Nav'], ['attr', ' links='], ['str', "{['Home','Services','Book']}"], ['tag', ' />']], reveal: 'nav' },
   { tokens: [['pad', '  '], ['tag', '<Hero'], ['attr', ' title='], ['str', '"Smile brighter, today."'], ['tag', ' />']], reveal: 'hero' },
-  { tokens: [['pad', '  '], ['tag', '<Button'], ['attr', ' pay='], ['str', '"razorpay"'], ['tag', '>'], ['txt', 'Book visit'], ['tag', '</Button>']], reveal: 'cta' },
+  { tokens: [['pad', '  '], ['tag', '<Button'], ['attr', ' pay='], ['str', '"upi"'], ['tag', '>'], ['txt', 'Book visit'], ['tag', '</Button>']], reveal: 'cta' },
   { tokens: [['pad', '  '], ['tag', '<Services'], ['attr', ' grid='], ['str', '{3}'], ['tag', ' />']], reveal: 'cards' },
   { tokens: [['pad', '  '], ['tag', '<WhatsApp'], ['attr', ' leadAlerts'], ['tag', ' />']], reveal: 'wa' },
   { tokens: [['tag', '</Site>']] },
@@ -99,7 +100,7 @@ export default function WebDevCodeHero() {
       {/* Live preview */}
       <div className="wd-hero__preview" aria-hidden="true">
         <div className="wd-hero__url">
-          <span className="wd-hero__lock">🔒</span>
+          <span className="wd-hero__lock"><SvgIcon name="lock" size={11} /></span>
           <span>sharmadental.in</span>
           <span className={`wd-hero__live${on('live')}`}>● LIVE</span>
         </div>
@@ -114,12 +115,12 @@ export default function WebDevCodeHero() {
           </div>
           <div className={`wd-site__cta${on('cta')}`}>Book visit →</div>
           <div className={`wd-site__cards${on('cards')}`}>
-            <i>🦷<small>Cleaning</small></i>
-            <i>✨<small>Whitening</small></i>
-            <i>🩺<small>Check-up</small></i>
+            <i><SvgIcon name="shield-check" size={15} /><small>Cleaning</small></i>
+            <i><SvgIcon name="sparkles" size={15} /><small>Whitening</small></i>
+            <i><SvgIcon name="stethoscope" size={15} /><small>Check-up</small></i>
           </div>
           <div className={`wd-site__wa${on('wa')}`}>
-            <span className="wd-site__wa-dot">💬</span>
+            <span className="wd-site__wa-dot"><SvgIcon name="message-circle" size={12} /></span>
             <span>New lead: Priya wants a check-up</span>
           </div>
         </div>

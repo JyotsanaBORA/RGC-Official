@@ -13,7 +13,7 @@ export const metadata = {
     template: '%s | Reddington Global',
   },
   description:
-    'Gurugram-based BPO, website development, bookkeeping, payroll and digital marketing services for growing businesses. Book a 1-on-1 consultation @ ₹99.',
+    'Gurugram-based BPO, website development, bookkeeping, payroll and digital marketing services for growing businesses. Request a free 1-on-1 consultation.',
   keywords:
     'BPO services, sales outsourcing, back office operations, customer services, SaaS solutions, bookkeeping, accountancy, IT services, digital marketing, consultancy, India, USA',
   alternates: {
@@ -100,7 +100,7 @@ export default function RootLayout({ children }) {
     <html lang="en" suppressHydrationWarning>
       <head>
         <meta name="viewport" content="width=device-width, initial-scale=1" />
-        <meta name="theme-color" content="#D49F2D" />
+        <meta name="theme-color" content="#17145C" />
         <script
           dangerouslySetInnerHTML={{
             __html: `(function(){try{var t=localStorage.getItem('rgc-theme')||'light';document.documentElement.setAttribute('data-theme',t);if(t==='dark'){document.documentElement.classList.add('dark-theme');}else{document.documentElement.classList.remove('dark-theme');}}catch(e){}})();`,

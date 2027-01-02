@@ -1,23 +1,17 @@
 'use client';
 import React, { useState, useRef, useEffect } from 'react';
-import { trackLeadSubmission, trackContactClick } from '../lib/analytics/events';
-import { startConsultationPayment } from '../lib/payment';
+import { trackLeadSubmission, trackContactClick, trackMetaEvent } from '../lib/analytics/events';
 import { getAttributionData } from '../lib/analytics/attribution';
-import { CONSULTATION, getPackageCharge } from '../lib/packages-data';
 import {
   hasDraftContact,
   getOrCreateSessionId,
-  setSessionId,
   clearSessionId,
-  sendDraftBeacon,
+  submitLeadDraft,
 } from '../lib/draft-client';
+import SvgIcon from './SvgIcon';
+import CustomServiceSelect from './CustomServiceSelect';
 
 const CONTACT_DRAFT_STORAGE_KEY = 'rg_contact_lead_id';
-
-// The server charges the consultation incl. GST; show the same payable amount here
-const consultCharge = getPackageCharge(CONSULTATION);
-const payableLabel = consultCharge.total.toLocaleString('en-IN', { minimumFractionDigits: Number.isInteger(consultCharge.total) ? 0 : 2, maximumFractionDigits: 2 });
-import CustomServiceSelect from './CustomServiceSelect';
 
 /* ── SVG icons ── */
 const IconEmail = () => (
@@ -84,37 +78,40 @@ export default function MotionContact() {
     message: '',
   });
   const [loading, setLoading] = useState(false);
-  const [paymentSuccess, setPaymentSuccess] = useState(null);
-  const [paymentError, setPaymentError] = useState(null);
+  const [submitSuccess, setSubmitSuccess] = useState(null);
+  const [submitError, setSubmitError] = useState(null);
 
   const leadIdRef = useRef(null);
   const debounceTimerRef = useRef(null);
   const lastSavedSnapshotRef = useRef('');
-  const latestStateRef = useRef({ formData, loading, paymentSuccess });
+  const latestStateRef = useRef({ formData, loading, submitSuccess });
 
   useEffect(() => {
-    latestStateRef.current = { formData, loading, paymentSuccess };
-  }, [formData, loading, paymentSuccess]);
+    latestStateRef.current = { formData, loading, submitSuccess };
+  }, [formData, loading, submitSuccess]);
 
   useEffect(() => {
     leadIdRef.current = getOrCreateSessionId(CONTACT_DRAFT_STORAGE_KEY, 'lead');
   }, []);
 
-  const buildDraftPayload = (dataToSave) => ({
+  const buildLeadPayload = (dataToSave, { isFinalSubmit = false } = {}) => ({
     leadId: leadIdRef.current || getOrCreateSessionId(CONTACT_DRAFT_STORAGE_KEY, 'lead'),
     name: dataToSave.name,
     email: dataToSave.email,
     phone: dataToSave.phone,
     company: dataToSave.company,
     service: dataToSave.service || 'Strategic Business Consultancy',
-    selectedPackage: CONSULTATION.name,
-    packageId: CONSULTATION.id,
-    packagePrice: CONSULTATION.price,
-    amount: Math.round(consultCharge.total * 100),
+    selectedPackage: 'Callback Request',
+    packageId: 'contact-callback',
     attribution: getAttributionData(),
+    failureReason: isFinalSubmit
+      ? 'Callback requested via Contact Page'
+      : 'Left in form before submitting callback',
     notes: {
       message: dataToSave.message,
+      lead_source: 'rgc_contact_page',
       form_source: 'contact_page',
+      lead_stage: isFinalSubmit ? 'contact_callback_submitted' : 'abandoned_in_form',
     },
   });
 
@@ -128,52 +125,29 @@ export default function MotionContact() {
       (d.message || '').trim(),
     ]);
 
-  const saveLeadDraft = async (dataToSave = formData, { beacon = false } = {}) => {
-    if (!hasDraftContact(dataToSave.phone, dataToSave.email)) return;
-
-    const snapshot = getSnapshot(dataToSave);
-    if (snapshot === lastSavedSnapshotRef.current) return;
-
-    if (!leadIdRef.current) {
-      leadIdRef.current = getOrCreateSessionId(CONTACT_DRAFT_STORAGE_KEY, 'lead');
+  const persistLead = (
+    dataToSave = formData,
+    { isFinalSubmit = false, beacon = false } = {}
+  ) => {
+    if (!isFinalSubmit && !hasDraftContact(dataToSave.phone, dataToSave.email)) {
+      return Promise.resolve({ ok: false });
     }
-
-    lastSavedSnapshotRef.current = snapshot;
-    const payload = buildDraftPayload(dataToSave);
-
-    if (beacon) {
-      if (!sendDraftBeacon('/api/lead-draft', payload)) {
-        lastSavedSnapshotRef.current = '';
-      }
-      return;
-    }
-
-    try {
-      const res = await fetch('/api/lead-draft', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
-      });
-
-      if (res.ok) {
-        const json = await res.json();
-        if (json.leadId) {
-          leadIdRef.current = json.leadId;
-          setSessionId(CONTACT_DRAFT_STORAGE_KEY, json.leadId);
-        }
-      } else {
-        lastSavedSnapshotRef.current = '';
-      }
-    } catch (_) {
-      lastSavedSnapshotRef.current = '';
-    }
+    return submitLeadDraft({
+      storageKey: CONTACT_DRAFT_STORAGE_KEY,
+      leadIdRef,
+      lastSavedSnapshotRef,
+      snapshot: getSnapshot(dataToSave),
+      payload: buildLeadPayload(dataToSave, { isFinalSubmit }),
+      isFinalSubmit,
+      beacon,
+    });
   };
 
   useEffect(() => {
     const flushOnExit = () => {
-      const { formData: fd, loading: isLoading, paymentSuccess: done } = latestStateRef.current;
+      const { formData: fd, loading: isLoading, submitSuccess: done } = latestStateRef.current;
       if (isLoading || done) return;
-      saveLeadDraft(fd, { beacon: true });
+      persistLead(fd, { isFinalSubmit: false, beacon: true });
     };
     const onVisibility = () => {
       if (document.visibilityState === 'hidden') flushOnExit();
@@ -183,6 +157,7 @@ export default function MotionContact() {
     return () => {
       window.removeEventListener('pagehide', flushOnExit);
       document.removeEventListener('visibilitychange', onVisibility);
+      if (debounceTimerRef.current) clearTimeout(debounceTimerRef.current);
     };
   }, []);
 
@@ -194,63 +169,48 @@ export default function MotionContact() {
     if (name === 'phone' || name === 'email' || name === 'name') {
       if (debounceTimerRef.current) clearTimeout(debounceTimerRef.current);
       debounceTimerRef.current = setTimeout(() => {
-        saveLeadDraft(nextData);
+        persistLead(nextData, { isFinalSubmit: false });
       }, 1800);
     }
   };
 
   const handleBlur = () => {
     if (debounceTimerRef.current) clearTimeout(debounceTimerRef.current);
-    saveLeadDraft(formData);
+    persistLead(formData, { isFinalSubmit: false });
   };
 
   const handleFormSubmit = async (e) => {
     e.preventDefault();
     if (debounceTimerRef.current) clearTimeout(debounceTimerRef.current);
     setLoading(true);
-    setPaymentError(null);
+    setSubmitError(null);
+
+    const result = await persistLead(formData, { isFinalSubmit: true });
+
+    if (!result.ok) {
+      setLoading(false);
+      setSubmitError(result.error || 'Unable to submit your request right now.');
+      return;
+    }
 
     trackLeadSubmission({
+      form_name: 'contact_page_callback',
       service: formData.service,
-      amount: consultCharge.total,
+      company: formData.company,
+    });
+    trackMetaEvent('Schedule', {
+      content_name: formData.service,
+      lead_id: result.leadId || '',
     });
 
-    try {
-      await startConsultationPayment({
-        customer: {
-          leadId: leadIdRef.current,
-          name: formData.name,
-          email: formData.email,
-          phone: formData.phone,
-          company: formData.company,
-          message: formData.message,
-        },
-        serviceName: formData.service || 'Strategic Business Consultancy',
-        amount: consultCharge.total,
-        onSuccess: (data) => {
-          clearSessionId(CONTACT_DRAFT_STORAGE_KEY);
-          setLoading(false);
-          setPaymentSuccess({
-            name: formData.name,
-            email: formData.email,
-            orderId: data.orderId,
-            paymentId: data.paymentId,
-            service: formData.service,
-          });
-        },
-        onFailure: (errMsg) => {
-          setLoading(false);
-          setPaymentError(errMsg || 'Payment was unsuccessful.');
-        },
-        onCancel: () => {
-          setLoading(false);
-          setPaymentError('Payment window was dismissed. A notification has been sent to your email.');
-        },
-      });
-    } catch (err) {
-      setLoading(false);
-      setPaymentError(err.message || 'Error initializing payment gateway.');
-    }
+    clearSessionId(CONTACT_DRAFT_STORAGE_KEY);
+    setLoading(false);
+    setSubmitSuccess({
+      name: formData.name,
+      email: formData.email,
+      leadId: result.leadId || leadIdRef.current,
+      service: formData.service,
+    });
   };
 
   return (
@@ -283,7 +243,6 @@ export default function MotionContact() {
                 <span className="ct-channel__text">
                   <span className="ct-channel__meta">
                     <span className="ct-channel__label">{c.label}</span>
-                    {c.badge && <span className="ct-channel__badge">{c.badge}</span>}
                   </span>
                   <span className="ct-channel__value">{c.value}</span>
                 </span>
@@ -295,7 +254,7 @@ export default function MotionContact() {
           {/* Offices */}
           <div className="ct-offices">
             <p className="ct-offices__head">
-              Corporate Headquarters & Delivery Hub
+              Corporate Headquarters &amp; Delivery Hub
               <span className="ct-offices__line" aria-hidden="true"></span>
             </p>
             <div className="ct-offices__grid">
@@ -311,11 +270,6 @@ export default function MotionContact() {
                           o.name
                         )}
                       </strong>
-                      {o.region && (
-                        <span className="ct-office__badge">
-                          {o.flag && <span aria-hidden="true">{o.flag}</span>} {o.region}
-                        </span>
-                      )}
                     </div>
                     <p className="ct-office__addr">{o.addr}</p>
                     {o.entities && (
@@ -335,40 +289,32 @@ export default function MotionContact() {
         {/* ════ RIGHT — form ════ */}
         <div className="ct-form-wrap reveal">
           <div className="ct-form-header">
-            <p className="ct-form-header__eyebrow">Consultancy @ ₹99</p>
+            <p className="ct-form-header__eyebrow">Book a Call</p>
             <h3 className="ct-form-header__title">Share your requirements</h3>
             <div className="ct-price-pill">
               <span className="ct-price-pill__label">1-on-1 Senior Consultant Session</span>
-              <span className="ct-price-pill__amount">₹99 Only</span>
+              <span className="ct-price-pill__amount">Free Callback</span>
             </div>
             <div className="ct-form-header__rule" aria-hidden="true"></div>
           </div>
 
-          {paymentSuccess ? (
+          {submitSuccess ? (
             <div className="ct-success-card">
               <div className="ct-success-card__icon">✓</div>
-              <h4 className="ct-success-card__title">Consultation Confirmed!</h4>
+              <h4 className="ct-success-card__title">Callback Request Confirmed!</h4>
               <p className="ct-success-card__msg">
-                Thank you, <strong>{paymentSuccess.name || 'Partner'}</strong>. Your strategic consultation session has been booked.
+                Thank you, <strong>{submitSuccess.name || 'Partner'}</strong>. Our team has received your request for{' '}
+                <strong>{submitSuccess.service}</strong> and will reach out within one business day.
               </p>
-              <div className="ct-success-card__meta">
-                <div><span>Order ID:</span> <code>{paymentSuccess.orderId}</code></div>
-                <div><span>Payment ID:</span> <code>{paymentSuccess.paymentId}</code></div>
-              </div>
-              <div className="ct-success-card__invoice-notice">
-                <span>✉️</span> Official tax invoice with GST breakdown has been emailed to <strong>{paymentSuccess.email}</strong>.
-              </div>
+              {submitSuccess.leadId && (
+                <div className="ct-success-card__meta">
+                  <div><span>Reference ID:</span> <code>{submitSuccess.leadId}</code></div>
+                  <div><span>Work Email:</span> <code>{submitSuccess.email}</code></div>
+                </div>
+              )}
               <div className="ct-success-card__actions">
                 <a
-                  href={`/invoice/${paymentSuccess.orderId}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="btn btn--secondary"
-                >
-                  📄 Download Invoice (PDF)
-                </a>
-                <a
-                  href={`https://wa.me/919818224995?text=${encodeURIComponent(`Hi Reddington Global, I have booked a consultation @ ₹99 (Order: ${paymentSuccess.orderId}). Here are my details.`)}`}
+                  href={`https://wa.me/919818224995?text=${encodeURIComponent(`Hi Reddington Global, I have requested a 1-on-1 call for ${submitSuccess.service} (Ref: ${submitSuccess.leadId}).`)}`}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="btn btn--gold"
@@ -382,7 +328,9 @@ export default function MotionContact() {
                 <button
                   type="button"
                   onClick={() => {
-                    setPaymentSuccess(null);
+                    setSubmitSuccess(null);
+                    lastSavedSnapshotRef.current = '';
+                    leadIdRef.current = getOrCreateSessionId(CONTACT_DRAFT_STORAGE_KEY, 'lead');
                     setFormData({ name: '', company: '', email: '', phone: '', service: 'SaaS and IT Digital Solutions', message: '' });
                   }}
                   className="btn btn--ghost"
@@ -397,13 +345,13 @@ export default function MotionContact() {
               className="ct-form"
               onSubmit={handleFormSubmit}
             >
-              {paymentError && (
-                <div className="ct-form__error-banner">
-                  <span>⚠️</span>
+              {submitError && (
+                <div className="ct-form__error-banner" role="alert">
+                  <span><SvgIcon name="alert-triangle" size={16} /></span>
                   <div>
-                    <strong>Payment Alert:</strong> {paymentError}
+                    <strong>Submission Alert:</strong> {submitError}
                     <div style={{ marginTop: '3px', fontSize: '12px' }}>
-                      A status update was sent to your email. You can check your payment details and retry below.
+                      Please verify your contact details and try again, or message us directly via WhatsApp.
                     </div>
                   </div>
                 </div>
@@ -481,7 +429,7 @@ export default function MotionContact() {
                 disabled={loading}
                 className="btn btn--gold ct-form__submit"
               >
-                {loading ? 'Initializing Payment Gateway...' : `Proceed to Pay ₹${payableLabel} & Book →`}
+                {loading ? 'Submitting Request...' : 'Proceed to Book a Call →'}
                 <svg className="ct-form__arrow" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
                   <path d="M4 10h12M11 5l5 5-5 5"/>
                 </svg>
@@ -491,7 +439,7 @@ export default function MotionContact() {
                 <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
                   <path d="M8 1a7 7 0 100 14A7 7 0 008 1zm0 3a.75.75 0 110 1.5A.75.75 0 018 4zm1 8H7v-5h2v5z"/>
                 </svg>
-                Instant Razorpay checkout (UPI, Cards, Netbanking). Tax invoice dispatched immediately on success.
+                Your details stay confidential. A senior practice advisor will contact you within one business day.
               </p>
             </form>
           )}

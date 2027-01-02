@@ -22,8 +22,7 @@ const SECTIONS = [
       'Information you give us:',
       [
         'Contact details: name, email address, phone / WhatsApp number, company or business name.',
-        'Billing details: GSTIN (optional) for tax invoices.',
-        'Requirements: the service and plan you are interested in, business type or team size, and any message you write.',
+        'Requirements: the service and plan you are interested in, business type or team size, and any message or query you write.',
         'Chat messages you send to our website assistant.',
         'Job applications and partnership enquiries submitted through our forms.',
       ],
@@ -34,8 +33,7 @@ const SECTIONS = [
         'Interaction data from Microsoft Clarity, such as clicks, scrolling and mouse movement, used to create heatmaps and session replays that show how visitors use the site. Text you type into form fields is masked and not captured.',
         'Technical data such as browser type, device and IP address, processed by our hosting and analytics providers.',
       ],
-      'Form drafts: to help us follow up if a booking is interrupted, our booking forms save the contact details you have typed (name, email, phone) once you enter a phone number or email, even if you do not complete payment.',
-      'Payment card, UPI and bank details are entered directly on Razorpay’s secure checkout. We do not see or store them; we only receive the payment status and reference IDs.',
+      'Form drafts: to help us follow up if an enquiry is interrupted, our forms save the contact details you have typed (name, email, phone) once you enter a phone number or email, even if you do not submit the form.',
     ],
   },
   {
@@ -43,10 +41,9 @@ const SECTIONS = [
     title: 'How we use your information',
     body: [
       [
-        'To schedule and deliver your ₹99 consultation and call you to understand your requirements.',
+        'To schedule and deliver your 1-on-1 consultation and call you to understand your requirements.',
         'To recommend a plan, timeline and quote, and to deliver services you engage us for.',
-        'To process payments, issue GST tax invoices and send booking confirmations by email.',
-        'To follow up on incomplete bookings and enquiries.',
+        'To send enquiry confirmations and follow up on incomplete enquiries.',
         'To respond to chat messages and support requests.',
         'To measure and improve our website and advertising performance.',
         'To meet legal, tax and accounting obligations, and to prevent fraud or misuse.',
@@ -60,9 +57,8 @@ const SECTIONS = [
     body: [
       'We share personal data only with service providers that help us run our business, and only as needed:',
       [
-        'Razorpay: payment processing.',
-        'Cloud hosting and database providers: to host this website and store booking records.',
-        'Email service providers: to send invoices and confirmations.',
+        'Cloud hosting and database providers: to host this website and store enquiry records.',
+        'Email service providers: to send confirmations and follow-up emails.',
         'Google and Meta: analytics and advertising measurement.',
         'Microsoft (Clarity): heatmaps and session replays to improve our website.',
         'AI providers (such as Groq or xAI): messages you type into our website chat assistant are sent to these providers to generate replies. Please do not share sensitive personal information in the chat.',

@@ -1,7 +1,10 @@
 import { notFound } from 'next/navigation';
 import { SERVICES, getServiceBySlug } from '../../../lib/services-data';
-import SiteNav from '../../../components/SiteNav';
-import SiteFooter from '../../../components/SiteFooter';
+import '../../home.css';
+import './services.css';
+import GridBackdrop from '../../../components/GridBackdrop';
+import Header from '../../../components/Header';
+import Footer from '../../../components/Footer';
 import ClientScripts from '../../../components/ClientScripts';
 import ServiceLeadForm from '../../../components/ServiceLeadForm';
 import ServiceVisualizer from '../../../components/ServiceVisualizer';
@@ -13,6 +16,7 @@ import WebDevCodeHero from '../../../components/WebDevCodeHero';
 import WebDevBuildStory from '../../../components/WebDevBuildStory';
 import WebDevIntegrations from '../../../components/WebDevIntegrations';
 import ServicePageViewTracker from '../../../components/ServicePageViewTracker';
+import SvgIcon from '../../../components/SvgIcon';
 
 export async function generateStaticParams() {
   return SERVICES.flatMap((s) => [
@@ -53,23 +57,11 @@ export default function ServicePage({ params }) {
   const siblingServices = SERVICES.filter((s) => s.category === svc.category);
 
   return (
-    <>
-      {/* Shared gradient definitions */}
-      <svg width="0" height="0" style={{ position: 'absolute' }} aria-hidden="true">
-        <defs>
-          <linearGradient id="gradGold" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#F6D97E" />
-            <stop offset="55%" stopColor="#D9A93F" />
-            <stop offset="100%" stopColor="#A87B1F" />
-          </linearGradient>
-        </defs>
-      </svg>
-
-      <div className="progress" id="progressBar" aria-hidden="true"></div>
-
+    <div className="rg-v2-scope">
+      <GridBackdrop />
       <ServicePageViewTracker service={svc} />
 
-      <SiteNav />
+      <Header />
 
       <main className="svc-dash">
         <div className="svc-layout-wrap">
@@ -169,28 +161,28 @@ export default function ServicePage({ params }) {
                   {isWebDev ? (
                     <>
                       <div className="svc-trust-item">
-                        <span className="svc-trust-icon">⚡</span>
+                        <span className="svc-trust-icon"><SvgIcon name="zap" size={18} /></span>
                         <div>
                           <strong>Live in 10–21 Days*</strong>
                           <small>Fixed turnaround for every plan</small>
                         </div>
                       </div>
                       <div className="svc-trust-item">
-                        <span className="svc-trust-icon">📱</span>
+                        <span className="svc-trust-icon"><SvgIcon name="smartphone" size={18} /></span>
                         <div>
                           <strong>100% Mobile Ready</strong>
                           <small>Sharp on every smartphone & tablet</small>
                         </div>
                       </div>
                       <div className="svc-trust-item">
-                        <span className="svc-trust-icon">🔒</span>
+                        <span className="svc-trust-icon"><SvgIcon name="lock" size={18} /></span>
                         <div>
                           <strong>Zero Monthly Fees</strong>
                           <small>100% custom code & ownership</small>
                         </div>
                       </div>
                       <div className="svc-trust-item">
-                        <span className="svc-trust-icon">🛠️</span>
+                        <span className="svc-trust-icon"><SvgIcon name="wrench" size={18} /></span>
                         <div>
                           <strong>Up to 90 Days Free Support</strong>
                           <small>Revisions & post-launch care in every plan</small>
@@ -200,28 +192,28 @@ export default function ServicePage({ params }) {
                   ) : isPayroll ? (
                     <>
                       <div className="svc-trust-item">
-                        <span className="svc-trust-icon">🧮</span>
+                        <span className="svc-trust-icon"><SvgIcon name="calculator" size={18} /></span>
                         <div>
                           <strong>100% Calculation Accuracy</strong>
                           <small>Zero-error gross, deductions & net wage computation</small>
                         </div>
                       </div>
                       <div className="svc-trust-item">
-                        <span className="svc-trust-icon">📑</span>
+                        <span className="svc-trust-icon"><SvgIcon name="files" size={18} /></span>
                         <div>
                           <strong>Complete Payroll Data</strong>
                           <small>Structured master payroll & net balance registers</small>
                         </div>
                       </div>
                       <div className="svc-trust-item">
-                        <span className="svc-trust-icon">⚖️</span>
+                        <span className="svc-trust-icon"><SvgIcon name="scale" size={18} /></span>
                         <div>
                           <strong>Statutory Compliance</strong>
                           <small>PF, ESIC, PT & TDS deduction aligned with regulations</small>
                         </div>
                       </div>
                       <div className="svc-trust-item">
-                        <span className="svc-trust-icon">🔒</span>
+                        <span className="svc-trust-icon"><SvgIcon name="lock" size={18} /></span>
                         <div>
                           <strong>Strict Confidentiality</strong>
                           <small>Encrypted employee ledger & mutual NDA protection</small>
@@ -231,28 +223,28 @@ export default function ServicePage({ params }) {
                   ) : (
                     <>
                       <div className="svc-trust-item">
-                        <span className="svc-trust-icon">⚡</span>
+                        <span className="svc-trust-icon"><SvgIcon name="zap" size={18} /></span>
                         <div>
                           <strong>Contractual SLAs</strong>
                           <small>Defined uptime & daily QA metrics</small>
                         </div>
                       </div>
                       <div className="svc-trust-item">
-                        <span className="svc-trust-icon">🌐</span>
+                        <span className="svc-trust-icon"><SvgIcon name="globe" size={18} /></span>
                         <div>
                           <strong>Dual-Shore Delivery</strong>
                           <small>Gurugram HQ + Global operations</small>
                         </div>
                       </div>
                       <div className="svc-trust-item">
-                        <span className="svc-trust-icon">🔒</span>
+                        <span className="svc-trust-icon"><SvgIcon name="lock" size={18} /></span>
                         <div>
                           <strong>Zero-Compromise Security</strong>
                           <small>Strict Mutual NDA & ISO protocols</small>
                         </div>
                       </div>
                       <div className="svc-trust-item">
-                        <span className="svc-trust-icon">📄</span>
+                        <span className="svc-trust-icon"><SvgIcon name="file-text" size={18} /></span>
                         <div>
                           <strong>Enterprise Architecture</strong>
                           <small>1-on-1 Practice Director discovery</small>
@@ -264,7 +256,7 @@ export default function ServicePage({ params }) {
               </section>
               )}
 
-              {/* 2b. Indicative plans ("Starting @" / custom quote), discussed on the ₹99 consultation */}
+              {/* 2b. Indicative plans ("Starting @" / custom quote), discussed on the consultation */}
               <ServicePlans serviceSlug={svc.slug} serviceTitle={svc.shortTitle || svc.title} />
 
               {/* 2c. API integrations bento (Web Development only) */}
@@ -311,7 +303,7 @@ export default function ServicePage({ params }) {
                       Payroll Data & <span className="gold-italic">Balance Computation Services.</span>
                     </h2>
                     <p className="svc-sec-sub">
-                      Workforce compensation, wage calculation, tax deduction and statutory compliance for teams of up to 10 employees, starting @ ₹4,999/month. Book a ₹99 consultation to get started.
+                      Workforce compensation, wage calculation, tax deduction and statutory compliance tailored to your team size. Request a callback to get started.
                     </p>
                   </div>
 
@@ -361,7 +353,7 @@ export default function ServicePage({ params }) {
               ) : isPayroll ? (
                 <section className="svc-journey-sec reveal">
                   <div className="svc-sec-head">
-                    <span className="eyebrow" style={{ color: '#D9A93F' }}>MONTHLY PAYROLL CADENCE</span>
+                    <span className="eyebrow">MONTHLY PAYROLL CADENCE</span>
                     <h2 className="svc-sec-title">Simple 3-Step Monthly Payroll Process.</h2>
                     <p className="svc-sec-sub">
                       From raw attendance data to verified salary balance statements in 48 hours.
@@ -436,7 +428,7 @@ export default function ServicePage({ params }) {
               {isWebDev && (
                 <section className="svc-business-types-sec reveal">
                   <div className="svc-sec-head">
-                    <span className="eyebrow" style={{ color: '#10B981' }}>MADE FOR LOCAL BUSINESSES</span>
+                    <span className="eyebrow">MADE FOR LOCAL BUSINESSES</span>
                     <h2 className="svc-sec-title">Perfect if you run a...</h2>
                   </div>
 
@@ -460,7 +452,7 @@ export default function ServicePage({ params }) {
                   </div>
 
                   <div className="svc-trust-callout">
-                    <div className="svc-trust-callout__icon">💡</div>
+                    <div className="svc-trust-callout__icon" style={{ color: 'var(--v2-accent-secondary-deep)' }}><SvgIcon name="lightbulb" size={26} /></div>
                     <div>
                       <h4>Customers Google you before they call.</h4>
                       <p>Be there with a site that builds trust and brings enquiries.</p>
@@ -537,9 +529,9 @@ export default function ServicePage({ params }) {
                 <div className="svc-verify-card">
                   <div className="svc-verify-icon">✓</div>
                   <div className="svc-verify-text">
-                    <strong>Institutional Verification & Compliance Notice</strong>
+                    <strong>Institutional Verification &amp; Compliance Notice</strong>
                     <p>
-                      Reddington Global Consultancy Pvt Ltd (RGC) operates from Suncity Success Tower, Sector 65, Gurgaon, Haryana 122101, India. All service bookings generate an automated GST-compliant tax invoice. All client data and IP are strictly protected under mutual non-disclosure agreements (NDA).
+                      Reddington Global Consultancy Pvt Ltd (RGC) operates from Suncity Success Tower, Sector 65, Gurgaon, Haryana 122101, India. All client data and IP are strictly protected under mutual non-disclosure agreements (NDA).
                     </p>
                   </div>
                 </div>
@@ -554,7 +546,7 @@ export default function ServicePage({ params }) {
                     <li>Larger sites, online stores, API integrations, extra revisions, or delays in sharing content or feedback will extend the timeline.</li>
                     <li>Every plan includes a promotional video with voiceover and music: Basic 10–15 seconds; Standard 30 seconds plus an Instagram reel version; Premium 60 seconds plus Instagram reel versions. Each includes up to 2 revisions and is delivered together with your website by the agreed launch date.</li>
                     <li>The promotional video is a short motion-graphics clip made from your logo, photos and licensed stock footage. On-site video shoots are not included.</li>
-                    <li>Your exact plan, timeline (ETA) and quote are confirmed in writing after your ₹99 consultation.</li>
+                    <li>Your exact plan, timeline (ETA) and quote are confirmed in writing after your consultation.</li>
                     <li>Plan prices are starting points and exclude GST. Domain, hosting and third-party subscriptions are billed separately at actual cost.</li>
                   </ul>
                 </aside>
@@ -577,16 +569,16 @@ export default function ServicePage({ params }) {
         <div className="svc-mobile-sticky-bar">
           <div className="svc-mobile-sticky-bar__info">
             <strong>{svc.shortTitle || svc.title}</strong>
-            <span>1-on-1 Consultation • ₹99 only</span>
+            <span>Free 1-on-1 Consultation</span>
           </div>
           <a href="#consultation-form" className="btn btn--gold svc-mobile-sticky-bar__btn">
-            Book Call @ ₹99 →
+            Ask a Query →
           </a>
         </div>
       </main>
 
-      <SiteFooter />
+      <Footer />
       <ClientScripts />
-    </>
+    </div>
   );
 }

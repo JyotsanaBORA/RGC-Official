@@ -3,6 +3,7 @@ import crypto from 'crypto';
 import { connectDB } from '../../../lib/mongodb';
 import Order from '../../../models/Order';
 import { exportAllLeadsXlsx, exportAllLeadsCsv } from '../../../lib/reports/dailyLeadsReport';
+import { CALLBACK_STAGES, isCallbackRequest } from '../../../lib/lead-status';
 import {
   ADMIN_USER,
   ADMIN_PASS,
@@ -64,6 +65,11 @@ export async function GET(req) {
             _id: null,
             totalBookings: { $sum: 1 },
             totalPaid: { $sum: { $cond: [{ $eq: ['$status', 'paid'] }, 1, 0] } },
+            totalCallbacks: {
+              $sum: {
+                $cond: [{ $in: ['$notes.lead_stage', CALLBACK_STAGES] }, 1, 0],
+              },
+            },
             totalRevenue: {
               $sum: {
                 $cond: [
@@ -78,7 +84,12 @@ export async function GET(req) {
                 $cond: [
                   {
                     $and: [
-                      { $eq: ['$status', 'paid'] },
+                      {
+                        $or: [
+                          { $eq: ['$status', 'paid'] },
+                          { $in: ['$notes.lead_stage', CALLBACK_STAGES] },
+                        ],
+                      },
                       { $eq: [{ $ifNull: ['$callStatus', 'pending'] }, 'pending'] },
                     ],
                   },
@@ -92,7 +103,12 @@ export async function GET(req) {
                 $cond: [
                   {
                     $and: [
-                      { $eq: ['$status', 'paid'] },
+                      {
+                        $or: [
+                          { $eq: ['$status', 'paid'] },
+                          { $in: ['$notes.lead_stage', CALLBACK_STAGES] },
+                        ],
+                      },
                       { $ne: [{ $ifNull: ['$callStatus', 'pending'] }, 'pending'] },
                     ],
                   },
@@ -102,7 +118,20 @@ export async function GET(req) {
               },
             },
             totalFailed: { $sum: { $cond: [{ $eq: ['$status', 'failed'] }, 1, 0] } },
-            totalAbandoned: { $sum: { $cond: [{ $eq: ['$status', 'abandoned'] }, 1, 0] } },
+            totalAbandoned: {
+              $sum: {
+                $cond: [
+                  {
+                    $and: [
+                      { $eq: ['$status', 'abandoned'] },
+                      { $not: [{ $in: ['$notes.lead_stage', CALLBACK_STAGES] }] },
+                    ],
+                  },
+                  1,
+                  0,
+                ],
+              },
+            },
           },
         },
       ]),
@@ -111,6 +140,7 @@ export async function GET(req) {
     const stats = aggStats[0] || {
       totalBookings: 0,
       totalPaid: 0,
+      totalCallbacks: 0,
       totalRevenue: 0,
       pendingCalls: 0,
       completedCalls: 0,
@@ -126,7 +156,13 @@ export async function GET(req) {
         orderId: order.orderId,
         paymentId: order.paymentId || '',
         status: order.status || 'created',
-        failureReason: order.failureReason || (order.status === 'abandoned' ? 'Left in form before initiating payment' : ''),
+        failureReason:
+          order.failureReason ||
+          (isCallbackRequest(order)
+            ? ''
+            : order.status === 'abandoned'
+              ? 'Left in enquiry form before submitting'
+              : ''),
         amount: order.amountInRupees || Math.round((order.amount || 0) / 100),
         currency: order.currency || 'INR',
         service: order.service || 'Strategic Business Consultancy',
@@ -162,6 +198,7 @@ export async function GET(req) {
       metrics: {
         totalBookings: stats.totalBookings,
         totalPaid: stats.totalPaid,
+        totalCallbacks: stats.totalCallbacks ?? 0,
         totalRevenue: stats.totalRevenue,
         pendingCalls: stats.pendingCalls,
         completedCalls: stats.completedCalls,

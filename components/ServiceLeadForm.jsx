@@ -1,21 +1,16 @@
 'use client';
 
 import { useState, useEffect, useRef } from 'react';
-import { trackLeadSubmission } from '../lib/analytics/events';
-import { startConsultationPayment } from '../lib/payment';
-import { CONSULTATION, getPackageCharge, getServicePlans, getPlanPriceLabel } from '../lib/packages-data';
+import { trackLeadSubmission, trackMetaEvent } from '../lib/analytics/events';
+import { getServicePlans, getPlanPriceLabel } from '../lib/packages-data';
+import { getServiceBySlug } from '../lib/services-data';
 import { getAttributionData } from '../lib/analytics/attribution';
 import {
   hasDraftContact,
   getOrCreateSessionId,
-  setSessionId,
   clearSessionId,
-  sendDraftBeacon,
+  submitLeadDraft,
 } from '../lib/draft-client';
-
-// Every service books the same prepaid ₹99 consultation; plans are only an indication of interest
-const charge = getPackageCharge(CONSULTATION);
-const inr = (n) => n.toLocaleString('en-IN', { minimumFractionDigits: Number.isInteger(n) ? 0 : 2, maximumFractionDigits: 2 });
 
 export default function ServiceLeadForm({ serviceTitle, serviceSlug }) {
   const isWebDev =
@@ -27,19 +22,30 @@ export default function ServiceLeadForm({ serviceTitle, serviceSlug }) {
   const isPayroll =
     serviceSlug === 'payroll-compensation' ||
     serviceSlug === 'payroll' ||
-    serviceSlug === 'payroll-services' ||
-    (serviceTitle || '').toLowerCase().includes('payroll');
+    serviceSlug === 'payroll-services';
 
   const plans = getServicePlans(serviceSlug || serviceTitle)?.plans || [];
   const activeService = serviceTitle || 'Strategic Consultation';
+  const currentService = getServiceBySlug(serviceSlug);
+  const serviceOfferingTitles = (currentService?.offerings || [])
+    .map((offering) => offering?.title)
+    .filter(Boolean);
+  const pageServiceOptions =
+    serviceOfferingTitles.length > 0
+      ? [...serviceOfferingTitles, `All ${activeService} Services`]
+      : [activeService];
+  const defaultScopeValue = isWebDev
+    ? 'Clinic / Healthcare'
+    : isPayroll
+      ? 'Upto 10 Employees'
+      : pageServiceOptions[0];
 
   const [formData, setFormData] = useState({
     name: '',
     email: '',
     phone: '',
     company: '',
-    businessType: isWebDev ? 'Clinic / Healthcare' : isPayroll ? 'Upto 10 Employees' : activeService,
-    gstNumber: '',
+    businessType: defaultScopeValue,
     planId: '', // '' = not sure yet
     requirement: '',
   });
@@ -48,8 +54,7 @@ export default function ServiceLeadForm({ serviceTitle, serviceSlug }) {
     loading: false,
     success: false,
     error: '',
-    orderId: '',
-    paymentId: '',
+    leadId: '',
   });
 
   const storageKey = `rg_service_lead_${serviceSlug || 'consult'}`;
@@ -94,81 +99,72 @@ export default function ServiceLeadForm({ serviceTitle, serviceSlug }) {
       (d.phone || '').trim(),
       (d.company || '').trim(),
       d.businessType || '',
-      (d.gstNumber || '').trim(),
       d.planId || '',
       (d.requirement || '').trim(),
     ]);
 
-  const buildDraftPayload = (dataToSave) => {
-    const draftPlan = plans.find((p) => p.id === dataToSave.planId);
+  const formatQueryMessage = (dataToSave, planObj) => {
+    const contextLabel = isWebDev ? 'Business Type' : isPayroll ? 'Team Size' : 'Practice Area';
+    const parts = [`${contextLabel}: ${dataToSave.businessType}`];
+    if (planObj) parts.push(`Interested Plan: ${planObj.name}`);
+    if ((dataToSave.requirement || '').trim()) {
+      parts.push(`Query: ${dataToSave.requirement.trim()}`);
+    }
+    return parts.join('\n');
+  };
+
+  const buildLeadPayload = (dataToSave, { isFinalSubmit = false } = {}) => {
+    const draftPlan = plans.find((p) => p.id === dataToSave.planId) || null;
     return {
       leadId: leadIdRef.current || getOrCreateSessionId(storageKey, 'lead'),
       name: dataToSave.name,
       email: dataToSave.email,
       phone: dataToSave.phone,
       company: dataToSave.company || dataToSave.businessType,
-      gstNumber: dataToSave.gstNumber,
       service: activeService,
-      selectedPackage: CONSULTATION.name,
-      packageId: CONSULTATION.id,
-      packagePrice: CONSULTATION.price,
-      amount: Math.round(charge.total * 100),
+      selectedPackage: 'Service Query / Callback',
+      packageId: `service-${serviceSlug || 'consult'}-callback`,
       interestedPlan: draftPlan ? `${activeService} — ${draftPlan.name}` : '',
       attribution: getAttributionData(),
+      failureReason: isFinalSubmit
+        ? `Query submitted on ${activeService} page`
+        : 'Left in service query form before submitting',
       notes: {
+        message: formatQueryMessage(dataToSave, draftPlan),
         requirement: dataToSave.requirement,
         business_type: dataToSave.businessType,
+        lead_source: 'rgc_service_page',
+        form_source: `service_${serviceSlug || 'consult'}`,
+        service_slug: serviceSlug || '',
+        lead_stage: isFinalSubmit ? 'service_callback_submitted' : 'abandoned_in_form',
       },
     };
   };
 
-  // Background auto-save for abandoned form leads
-  const saveLeadDraft = async (dataToSave = formData, { beacon = false } = {}) => {
-    if (!hasDraftContact(dataToSave.phone, dataToSave.email)) return;
-
-    const snapshot = getDraftSnapshot(dataToSave);
-    if (snapshot === lastSavedSnapshotRef.current) return;
-
-    if (!leadIdRef.current) {
-      leadIdRef.current = getOrCreateSessionId(storageKey, 'lead');
+  const persistLead = (
+    dataToSave = formData,
+    { isFinalSubmit = false, beacon = false } = {}
+  ) => {
+    if (!isFinalSubmit && !hasDraftContact(dataToSave.phone, dataToSave.email)) {
+      return Promise.resolve({ ok: false });
     }
-
-    lastSavedSnapshotRef.current = snapshot;
-    const payload = buildDraftPayload(dataToSave);
-
-    if (beacon) {
-      if (!sendDraftBeacon('/api/lead-draft', payload)) {
-        lastSavedSnapshotRef.current = '';
-      }
-      return;
-    }
-
-    try {
-      const res = await fetch('/api/lead-draft', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
-      });
-
-      if (res.ok) {
-        const json = await res.json();
-        if (json.leadId) {
-          leadIdRef.current = json.leadId;
-          setSessionId(storageKey, json.leadId);
-        }
-      } else {
-        lastSavedSnapshotRef.current = '';
-      }
-    } catch (_) {
-      lastSavedSnapshotRef.current = '';
-    }
+    return submitLeadDraft({
+      storageKey,
+      leadIdRef,
+      lastSavedSnapshotRef,
+      snapshot: getDraftSnapshot(dataToSave),
+      payload: buildLeadPayload(dataToSave, { isFinalSubmit }),
+      isFinalSubmit,
+      beacon,
+      defaultError: 'Could not save your query. Please try again.',
+    });
   };
 
   useEffect(() => {
     const flushOnExit = () => {
       const { formData: fd, status: st } = latestStateRef.current;
       if (st.loading || st.success) return;
-      saveLeadDraft(fd, { beacon: true });
+      persistLead(fd, { isFinalSubmit: false, beacon: true });
     };
     const onVisibility = () => {
       if (document.visibilityState === 'hidden') flushOnExit();
@@ -178,101 +174,62 @@ export default function ServiceLeadForm({ serviceTitle, serviceSlug }) {
     return () => {
       window.removeEventListener('pagehide', flushOnExit);
       document.removeEventListener('visibilitychange', onVisibility);
+      if (debounceTimerRef.current) clearTimeout(debounceTimerRef.current);
     };
   }, [storageKey]);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
-    let nextData;
-    if (name === 'gstNumber') {
-      const formattedGst = value.toUpperCase().replace(/[^A-Z0-9]/g, '');
-      nextData = { ...formData, gstNumber: formattedGst };
-    } else {
-      nextData = { ...formData, [name]: value };
-    }
+    const nextData = { ...formData, [name]: value };
     setFormData(nextData);
 
     if (name === 'phone' || name === 'email' || name === 'name') {
       if (debounceTimerRef.current) clearTimeout(debounceTimerRef.current);
       debounceTimerRef.current = setTimeout(() => {
-        saveLeadDraft(nextData);
+        persistLead(nextData, { isFinalSubmit: false });
       }, 1800);
     }
   };
 
   const handleBlur = () => {
     if (debounceTimerRef.current) clearTimeout(debounceTimerRef.current);
-    saveLeadDraft(formData);
+    persistLead(formData, { isFinalSubmit: false });
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (debounceTimerRef.current) clearTimeout(debounceTimerRef.current);
-    setStatus({ loading: true, success: false, error: '', orderId: '', paymentId: '' });
+    setStatus({ loading: true, success: false, error: '', leadId: '' });
 
-    trackLeadSubmission({
-      form_name: `service_booking_${serviceSlug || 'consultation'}`,
-      form_location: `service_card_${serviceSlug || 'consultation'}`,
-      service_requested: `${activeService} - Consultation${interestedPlan ? ` (interested: ${interestedPlan.name})` : ''}`,
-      amount: charge.total,
-    });
+    const result = await persistLead(formData, { isFinalSubmit: true });
 
-    try {
-      await startConsultationPayment({
-        customer: {
-          leadId: leadIdRef.current,
-          name: formData.name,
-          email: formData.email,
-          phone: formData.phone,
-          company: formData.company || formData.businessType,
-          gstNumber: formData.gstNumber,
-          selectedPackage: CONSULTATION.name,
-          packageId: CONSULTATION.id,
-          packagePrice: CONSULTATION.price,
-          interestedPlan: interestedPlanLabel,
-          message: `${isWebDev ? 'Business Type' : isPayroll ? 'Team Size' : 'Practice Area'}: ${formData.businessType}. Interested plan: ${interestedPlan ? interestedPlan.name : 'Not sure yet'}. Requirements: ${formData.requirement || 'Not specified'}`,
-        },
-        serviceName: `${activeService} — 1-on-1 Consultation`,
-        amount: charge.total,
-        onSuccess: (data) => {
-          clearSessionId(storageKey);
-          setStatus({
-            loading: false,
-            success: true,
-            error: '',
-            orderId: data.orderId,
-            paymentId: data.paymentId,
-          });
-        },
-        onFailure: (errMsg) => {
-          setStatus({
-            loading: false,
-            success: false,
-            error: errMsg || 'Transaction was declined or cancelled.',
-            orderId: '',
-            paymentId: '',
-          });
-        },
-        onCancel: () => {
-          setStatus({
-            loading: false,
-            success: false,
-            error: 'Payment window was closed. A confirmation summary has been saved.',
-            orderId: '',
-            paymentId: '',
-          });
-        },
-      });
-    } catch (err) {
-      console.error('Submission error:', err);
+    if (!result.ok) {
       setStatus({
         loading: false,
         success: false,
-        error: err.message || 'Error initializing booking gateway.',
-        orderId: '',
-        paymentId: '',
+        error: result.error || 'Unable to submit your query right now.',
+        leadId: '',
       });
+      return;
     }
+
+    trackLeadSubmission({
+      form_name: `service_query_${serviceSlug || 'consultation'}`,
+      form_location: `service_card_${serviceSlug || 'consultation'}`,
+      service_requested: `${activeService}${interestedPlan ? ` (interested: ${interestedPlan.name})` : ''}`,
+    });
+    trackMetaEvent('Schedule', {
+      content_name: interestedPlanLabel || activeService,
+      lead_id: result.leadId || '',
+    });
+
+    clearSessionId(storageKey);
+    setStatus({
+      loading: false,
+      success: true,
+      error: '',
+      leadId: result.leadId || leadIdRef.current || '',
+    });
   };
 
   return (
@@ -286,48 +243,84 @@ export default function ServiceLeadForm({ serviceTitle, serviceSlug }) {
         </div>
 
         <div className="svc-curved-title">
-          <span>Consultation</span>
+          <span>Service Enquiry</span>
         </div>
 
         <div className="svc-curved-status">
           <span className="svc-screen-status-dot"></span>
-          <span>Call in 24h</span>
+          <span>Reply in 24h</span>
         </div>
       </div>
 
       {/* ── Screen Ambient Inner Area ── */}
       <div className="svc-curved-display">
         <div className="svc-clean-card">
-          <h3 className="svc-clean-title">Book Consultation @ ₹99</h3>
+          <h3 className="svc-clean-title">Request a Consultation</h3>
           <p className="svc-clean-subtitle">
-            1-on-1 call for {activeService} &bull; <strong>{CONSULTATION.priceDisplay}</strong>
+            1-on-1 session for {activeService} &bull; <strong>Free Strategy Call</strong>
           </p>
 
           {status.success ? (
             <div className="svc-clean-success">
               <div className="svc-clean-success-icon">✓</div>
-              <h4>Consultation Booked!</h4>
+              <h4>Query Received!</h4>
               <p>
                 Thank you, <strong>{formData.name || 'Partner'}</strong>. Our {activeService} expert will call you within
-                24 hours to understand your scope and recommend the right plan, timeline and quote.
+                24 hours to understand your query and share a recommended plan, timeline and quote.
               </p>
               <div className="svc-clean-success-box">
-                <div>
-                  <strong>Order ID:</strong> {status.orderId}
-                </div>
+                {status.leadId && (
+                  <div>
+                    <strong>Reference ID:</strong> {status.leadId}
+                  </div>
+                )}
                 <div>
                   <strong>Interested plan:</strong> {interestedPlan ? interestedPlan.name : 'Not sure yet (we will advise)'}
                 </div>
               </div>
-              <p style={{ marginTop: '14px', fontSize: '13px', color: '#D4C5B9' }}>
-                A GST tax invoice for your ₹99 consultation has been emailed to you.
-              </p>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', width: '100%', marginTop: '14px' }}>
+                <a
+                  className="svc-wa-btn"
+                  href={`https://wa.me/919818224995?text=${encodeURIComponent(
+                    `Hi Reddington Global, I submitted a query for ${activeService}${status.leadId ? ` (Ref: ${status.leadId})` : ''}.`
+                  )}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <span className="svc-wa-btn__dot" aria-hidden="true"></span>
+                  <span className="svc-wa-btn__text">
+                    <strong>Fast-Track on WhatsApp</strong>
+                    <small>+91 98182 24995</small>
+                  </span>
+                  <span className="svc-wa-btn__arrow" aria-hidden="true">→</span>
+                </a>
+                <button
+                  type="button"
+                  onClick={() => {
+                    lastSavedSnapshotRef.current = '';
+                    leadIdRef.current = getOrCreateSessionId(storageKey, 'lead');
+                    setStatus({ loading: false, success: false, error: '', leadId: '' });
+                    setFormData({
+                      name: '',
+                      email: '',
+                      phone: '',
+                      company: '',
+                      businessType: defaultScopeValue,
+                      planId: '',
+                      requirement: '',
+                    });
+                  }}
+                  className="svc-clean-btn svc-clean-btn-compact"
+                >
+                  Submit Another Query
+                </button>
+              </div>
             </div>
           ) : (
             <form onSubmit={handleSubmit} className="svc-clean-form">
               {status.error && (
-                <div className="svc-clean-alert">
-                  <strong>Booking Alert:</strong> {status.error}
+                <div className="svc-clean-alert" role="alert">
+                  <strong>Submission Alert:</strong> {status.error}
                 </div>
               )}
 
@@ -382,81 +375,62 @@ export default function ServiceLeadForm({ serviceTitle, serviceSlug }) {
                 />
               </div>
 
-              {/* Row 3: Business Type / Team Size / Practice Area & GSTIN */}
-              <div className="svc-clean-row">
-                <div className="svc-clean-select-wrap">
-                  {isWebDev ? (
-                    <select
-                      id="svc-businessType"
-                      name="businessType"
-                      value={formData.businessType}
-                      onChange={handleChange}
-                      onBlur={handleBlur}
-                      className="svc-clean-input svc-clean-select"
-                    >
-                      <option value="Clinic / Healthcare">Clinic / Healthcare</option>
-                      <option value="Café / Restaurant">Café / Restaurant</option>
-                      <option value="Salon / Spa">Salon / Spa</option>
-                      <option value="Coaching / Institute">Coaching / Education</option>
-                      <option value="Boutique / Fashion">Boutique / Retail</option>
-                      <option value="Gym / Fitness">Gym / Fitness</option>
-                      <option value="CA / Legal / Consultant">CA / Legal / Advisory</option>
-                      <option value="Real Estate">Real Estate</option>
-                      <option value="Interior Studio">Interior / Architect</option>
-                      <option value="Tech / Startup">Tech / Startup</option>
-                      <option value="Other Business">Other Business</option>
-                    </select>
-                  ) : isPayroll ? (
-                    <select
-                      id="svc-businessType"
-                      name="businessType"
-                      value={formData.businessType}
-                      onChange={handleChange}
-                      onBlur={handleBlur}
-                      className="svc-clean-input svc-clean-select"
-                    >
-                      <option value="Upto 10 Employees">Upto 10 Employees</option>
-                      <option value="More than 10 Employees">More than 10 Employees</option>
-                    </select>
-                  ) : (
-                    <select
-                      id="svc-businessType"
-                      name="businessType"
-                      value={formData.businessType}
-                      onChange={handleChange}
-                      onBlur={handleBlur}
-                      className="svc-clean-input svc-clean-select"
-                    >
-                      <option value="Customer Service & Support">Customer Service & CX</option>
-                      <option value="Back Office Operations & KYC">Back Office Operations & KYC</option>
-                      <option value="Sales & Lead Generation">Sales & Lead Generation</option>
-                      <option value="Performance Management & QA">Performance Management & QA</option>
-                      <option value="Recruitment & Talent Staffing">Recruitment & Staffing</option>
-                      <option value="AI Engineering & SaaS Solutions">AI Engineering & SaaS</option>
-                      <option value="Bookkeeping & Accountancy">Bookkeeping & Tax (GST/TDS)</option>
-                      <option value="Payroll & Compensation Management">Payroll & Compensation</option>
-                      <option value="Digital Marketing & Growth">Digital Marketing & Growth</option>
-                      <option value="BPO Partnership / Campaign">BPO Partnership / Campaign</option>
-                      <option value="General Enterprise Advisory">General Enterprise Advisory</option>
-                    </select>
-                  )}
-                  <span className="svc-clean-arrow" aria-hidden="true">▾</span>
-                </div>
-
-                <input
-                  id="svc-gst"
-                  name="gstNumber"
-                  type="text"
-                  maxLength={15}
-                  placeholder="GSTIN (Optional for tax invoice)"
-                  value={formData.gstNumber}
-                  onChange={handleChange}
-                  onBlur={handleBlur}
-                  className="svc-clean-input svc-clean-input--uppercase"
-                />
+              {/* Row 3: Business Type / Team Size / Practice Area */}
+              <div className="svc-clean-select-wrap svc-clean-full">
+                {isWebDev ? (
+                  <select
+                    id="svc-businessType"
+                    name="businessType"
+                    value={formData.businessType}
+                    onChange={handleChange}
+                    onBlur={handleBlur}
+                    className="svc-clean-input svc-clean-select"
+                  >
+                    <option value="Clinic / Healthcare">Clinic / Healthcare</option>
+                    <option value="Café / Restaurant">Café / Restaurant</option>
+                    <option value="Salon / Spa">Salon / Spa</option>
+                    <option value="Coaching / Institute">Coaching / Education</option>
+                    <option value="Boutique / Fashion">Boutique / Retail</option>
+                    <option value="Gym / Fitness">Gym / Fitness</option>
+                    <option value="CA / Legal / Consultant">CA / Legal / Advisory</option>
+                    <option value="Real Estate">Real Estate</option>
+                    <option value="Interior Studio">Interior / Architect</option>
+                    <option value="Tech / Startup">Tech / Startup</option>
+                    <option value="Other Business">Other Business</option>
+                  </select>
+                ) : isPayroll ? (
+                  <select
+                    id="svc-businessType"
+                    name="businessType"
+                    value={formData.businessType}
+                    onChange={handleChange}
+                    onBlur={handleBlur}
+                    className="svc-clean-input svc-clean-select"
+                  >
+                    <option value="Upto 10 Employees">Upto 10 Employees</option>
+                    <option value="More than 10 Employees">More than 10 Employees</option>
+                  </select>
+                ) : (
+                  <select
+                    id="svc-businessType"
+                    name="businessType"
+                    aria-label={`Select ${activeService} service`}
+                    value={formData.businessType}
+                    onChange={handleChange}
+                    onBlur={handleBlur}
+                    className="svc-clean-input svc-clean-select"
+                  >
+                    {pageServiceOptions.map((optionLabel) => (
+                      <option key={optionLabel} value={optionLabel}>
+                        {optionLabel}
+                      </option>
+                    ))}
+                  </select>
+                )}
+                <span className="svc-clean-arrow" aria-hidden="true">▾</span>
               </div>
 
-              {/* Row 4: Interested plan (optional) — the price is discussed on the call */}
+              {/* Row 4: Interested plan (optional) */}
               {plans.length > 0 && (
                 <div className="svc-clean-full">
                   <span className="svc-plan-picker__label">Interested in (optional)</span>
@@ -481,49 +455,45 @@ export default function ServiceLeadForm({ serviceTitle, serviceSlug }) {
                 </div>
               )}
 
-              <div className="svc-gst-summary svc-clean-full">
-                <span>
-                  Consultation ₹{inr(charge.base)}
-                  {charge.gst > 0 ? ` + ₹${inr(charge.gst)} GST (18%)` : ' (incl. GST)'}
-                </span>
-                <strong>Payable ₹{inr(charge.total)}</strong>
-              </div>
-
-              {/* Row 5: Notes & Requirements */}
-              <input
+              {/* Row 5: User Query / Requirements */}
+              <textarea
                 id="svc-requirement"
                 name="requirement"
-                type="text"
+                rows={3}
+                maxLength={2000}
+                required
                 placeholder={
                   isWebDev
-                    ? 'Tell us what you need (e.g. 5 pages, logo ready, need bookings)'
+                    ? 'What would you like to query? (e.g. 5 pages, logo ready, need bookings) *'
                     : isPayroll
-                    ? 'Tell us your setup (e.g. 8 staff, salary cycle on 1st)'
-                    : `Scope / Objectives (e.g. team size, current challenges, timeline)`
+                    ? 'What would you like to query? (e.g. 8 staff, salary cycle on 1st) *'
+                    : 'Describe your query, scope, team size, or timeline *'
                 }
                 value={formData.requirement}
                 onChange={handleChange}
                 onBlur={handleBlur}
-                className="svc-clean-input svc-clean-full"
+                className="svc-clean-input svc-clean-textarea svc-clean-full"
               />
 
               {/* Submit CTA */}
               <button type="submit" disabled={status.loading} className="svc-clean-btn">
                 {status.loading ? (
                   <span className="svc-clean-loading">
-                    <span className="svc-form-spinner"></span> Initializing Gateway...
+                    <span className="svc-form-spinner"></span> Submitting Query...
                   </span>
                 ) : (
-                  `Pay ₹${inr(charge.total)} & Book Call ›`
+                  'Request a Free Callback ›'
                 )}
               </button>
 
-              {/* What happens after booking: 3-step journey */}
+              {/* What happens after submitting: 3-step journey */}
               <ol className="svc-form-steps" aria-label="What happens next">
                 <li style={{ '--s': 0 }}>
-                  <span className="svc-form-steps__icon" aria-hidden="true">₹</span>
-                  <strong>Book</strong>
-                  <small>₹99 call</small>
+                  <span className="svc-form-steps__icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" /></svg>
+                  </span>
+                  <strong>Share query</strong>
+                  <small>Takes 30 sec</small>
                 </li>
                 <li style={{ '--s': 1 }}>
                   <span className="svc-form-steps__icon" aria-hidden="true">
@@ -543,14 +513,14 @@ export default function ServiceLeadForm({ serviceTitle, serviceSlug }) {
 
               <p className="svc-consult-note">
                 <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" /></svg>
-                <span>Secure payment · GST invoice · ₹99 covers the consultation only; project pricing is quoted separately.</span>
+                <span>Confidential enquiry · No upfront fee · Clear scope, timeline &amp; quote shared on the call.</span>
               </p>
 
               {/* Direct WhatsApp Fast-Track */}
               <a
                 className="svc-wa-btn"
                 href={`https://wa.me/919818224995?text=${encodeURIComponent(
-                  `Hi Reddington Global, I would like to book a ₹99 consultation for ${activeService}${interestedPlan ? ` (interested in the ${interestedPlan.name} plan)` : ''}.`
+                  `Hi Reddington Global, I have a query about ${activeService}${interestedPlan ? ` (interested in the ${interestedPlan.name} plan)` : ''}.`
                 )}`}
                 target="_blank"
                 rel="noopener noreferrer"

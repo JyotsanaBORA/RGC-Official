@@ -5,7 +5,7 @@ import { trackMetaCustom, trackEvent } from '../lib/analytics/events';
 
 const DEFAULT_FAQS = [
   {
-    q: 'What is covered during the ₹99 Strategic Consultation?',
+    q: 'What is covered during the 1-on-1 Strategic Consultation?',
     a: 'You will meet 1-on-1 with a Senior Operations Director at Reddington Global. We evaluate your current operational workflows, diagnose bottlenecks, estimate cost-saving opportunities, and provide a tailored engagement blueprint with clear SLA benchmarks.',
   },
   {
@@ -15,10 +15,6 @@ const DEFAULT_FAQS = [
   {
     q: 'How does Reddington Global guarantee data privacy and security?',
     a: 'Every engagement is protected under a strict Mutual Non-Disclosure Agreement (NDA). All data transmission and storage follow ISO/IEC compliance protocols, role-based access restrictions, and dual-shore encrypted channels.',
-  },
-  {
-    q: 'Will I receive an official tax invoice with GST input credit?',
-    a: 'Yes. Upon completing your ₹99 booking, an automated GST-compliant tax invoice is generated instantly with our corporate PAN and GSTIN, emailed to your corporate address and downloadable anytime.',
   },
   {
     q: 'Can we scale our team capacity up or down dynamically?',
