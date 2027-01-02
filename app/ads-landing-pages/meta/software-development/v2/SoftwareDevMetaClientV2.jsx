@@ -3,7 +3,7 @@
 import { useEffect, useState, useRef } from 'react';
 import Link from 'next/link';
 import { initAttribution, getAttributionData } from '../../../../../lib/analytics/attribution';
-import { trackContactClick, trackEvent, trackMetaEvent, trackMetaCustom } from '../../../../../lib/analytics/events';
+import { trackContactClick, trackEvent, trackMetaEvent, trackMetaCustom, trackAdLandingLinkedInEvent } from '../../../../../lib/analytics/events';
 import {
   hasDraftContact,
   getOrCreateSessionId,
@@ -68,6 +68,8 @@ function trackAdPlatformEvent(platform, eventName, params = {}) {
   } else {
     trackMetaCustom(eventName, { ...params, ad_platform: platform });
   }
+
+  trackAdLandingLinkedInEvent('software', eventName);
 
   if (platform === 'tiktok' && typeof window.ttq?.track === 'function') {
     const tiktokMap = {

@@ -1,6 +1,6 @@
 'use client';
 
-import { trackContactClick, trackMetaCustom } from '../lib/analytics/events';
+import { trackContactClick, trackMetaCustom, trackLinkedInConversion } from '../lib/analytics/events';
 import SvgIcon from './SvgIcon';
 
 export default function WebDevPoster() {
@@ -15,6 +15,7 @@ export default function WebDevPoster() {
       package: 'Website consultation',
       destination: whatsappUrl,
     });
+    trackLinkedInConversion('webDevPosterDirectContact');
   };
 
   return (

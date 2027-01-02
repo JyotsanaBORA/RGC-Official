@@ -6,6 +6,7 @@ import {
   trackLeadSubmission,
   trackContactClick,
   trackMetaEvent,
+  trackLinkedInConversion,
 } from '../lib/analytics/events';
 import { getAttributionData } from '../lib/analytics/attribution';
 import {
@@ -274,6 +275,7 @@ export default function ContactSection() {
       content_name: formData.service,
       lead_id: result.leadId || '',
     });
+    trackLinkedInConversion('mainSchedule');
 
     clearSessionId(CONTACT_DRAFT_STORAGE_KEY);
     setLoading(false);

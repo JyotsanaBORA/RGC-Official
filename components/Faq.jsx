@@ -2,7 +2,7 @@
 
 import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import { trackMetaCustom, trackEvent } from '../lib/analytics/events';
+import { trackMetaCustom, trackEvent, trackLinkedInConversion } from '../lib/analytics/events';
 
 const DEFAULT_FAQS = [
   {
@@ -120,6 +120,7 @@ export default function Faq({ faqs = DEFAULT_FAQS }) {
         question: visibleFaqs[idx].q,
         service: 'Homepage Revamp',
       });
+      trackLinkedInConversion('faqQuestionViewed');
       trackEvent('faq_interaction', {
         question: visibleFaqs[idx].q,
         service: 'Homepage Revamp',

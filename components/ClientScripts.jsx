@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect } from 'react';
-import { trackMetaCustom, trackEvent } from '../lib/analytics/events';
+import { trackMetaCustom, trackEvent, trackLinkedInConversion } from '../lib/analytics/events';
 
 export default function ClientScripts() {
   useEffect(() => {
@@ -221,6 +221,7 @@ export default function ClientScripts() {
         creative: 'service_poster_cta',
         destination: '#consultation-form',
       });
+      trackLinkedInConversion('posterBannerClick');
       trackEvent('poster_banner_click', {
         creative: 'service_poster_cta',
       });
@@ -232,6 +233,7 @@ export default function ClientScripts() {
       trackMetaCustom('MobileStickyCtaClick', {
         destination: '#consultation-form',
       });
+      trackLinkedInConversion('mobileStickyCtaClick');
       trackEvent('mobile_sticky_cta_click');
     };
     mobileStickyBtn?.addEventListener('click', onStickyCtaClick);

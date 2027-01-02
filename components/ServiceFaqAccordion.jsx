@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { trackMetaCustom, trackEvent } from '../lib/analytics/events';
+import { trackMetaCustom, trackEvent, trackLinkedInConversion } from '../lib/analytics/events';
 
 const DEFAULT_FAQS = [
   {
@@ -36,6 +36,7 @@ export default function ServiceFaqAccordion({ service }) {
         question: faqs[idx].q,
         service: service?.title || 'General',
       });
+      trackLinkedInConversion('faqQuestionViewed');
       trackEvent('faq_interaction', {
         question: faqs[idx].q,
         service: service?.title || 'General',
