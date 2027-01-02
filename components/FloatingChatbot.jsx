@@ -2,7 +2,7 @@
 
 import { useState, useRef, useEffect } from 'react';
 import { usePathname } from 'next/navigation';
-import { trackMetaCustom, trackEvent } from '../lib/analytics/events';
+import { trackMetaCustom, trackEvent, trackLinkedInConversion } from '../lib/analytics/events';
 import SvgIcon from './SvgIcon';
 
 function getContextualPrompts(path = '') {
@@ -207,6 +207,7 @@ function ChatMessageContent({ content }) {
                 destination: localHref || matchedUrl,
                 cta_label: btnLabel,
               });
+              trackLinkedInConversion('chatbotCtaClick');
               trackEvent('chatbot_cta_click', {
                 destination: localHref || matchedUrl,
                 cta_label: btnLabel,
@@ -224,6 +225,7 @@ function ChatMessageContent({ content }) {
             className="chat-bubble-cta chat-bubble-cta--wa"
             onClick={() => {
               trackMetaCustom('ChatbotWhatsAppClick', { channel: 'whatsapp' });
+              trackLinkedInConversion('chatbotWhatsAppClick');
               trackEvent('chatbot_whatsapp_click', { channel: 'whatsapp' });
             }}
           >
@@ -327,6 +329,7 @@ export default function FloatingChatbot() {
           setIsOpen(nextState);
           if (nextState) {
             trackMetaCustom('ChatbotOpened', { page: pathname });
+            trackLinkedInConversion('chatbotOpened');
             trackEvent('chatbot_open', { page: pathname });
           }
         }}
@@ -444,6 +447,7 @@ export default function FloatingChatbot() {
                     className="chat-chip-btn"
                     onClick={() => {
                       trackMetaCustom('ChatbotQuickPrompt', { prompt });
+                      trackLinkedInConversion('chatbotQuickPrompt');
                       trackEvent('chatbot_quick_prompt', { prompt });
                       sendMessage(prompt);
                     }}

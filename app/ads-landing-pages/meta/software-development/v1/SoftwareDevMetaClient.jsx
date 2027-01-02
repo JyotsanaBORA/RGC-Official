@@ -8,6 +8,7 @@ import {
   trackEvent,
   trackMetaEvent,
   trackMetaCustom,
+  trackAdLandingLinkedInEvent,
 } from '../../../../../lib/analytics/events';
 import {
   hasDraftContact,
@@ -141,6 +142,8 @@ function trackAdPlatformEvent(platform, eventName, params = {}) {
   } else {
     trackMetaCustom(eventName, { ...params, ad_platform: platform });
   }
+
+  trackAdLandingLinkedInEvent('software', eventName);
 
   if (platform === 'tiktok' && typeof window.ttq?.track === 'function') {
     const tiktokMap = {

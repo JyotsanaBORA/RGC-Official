@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { trackContactClick, trackMetaCustom } from '../lib/analytics/events';
+import { trackContactClick, trackMetaCustom, trackLinkedInConversion } from '../lib/analytics/events';
 import SvgIcon from './SvgIcon';
 
 export default function PayrollPoster() {
@@ -16,6 +16,7 @@ export default function PayrollPoster() {
       package: 'Payroll consultation',
       destination: whatsappUrl,
     });
+    trackLinkedInConversion('payrollPosterDirectContact');
   };
 
   return (

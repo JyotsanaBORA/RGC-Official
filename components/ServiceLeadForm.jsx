@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect, useRef } from 'react';
-import { trackLeadSubmission, trackMetaEvent } from '../lib/analytics/events';
+import { trackLeadSubmission, trackMetaEvent, trackLinkedInConversion } from '../lib/analytics/events';
 import { getServicePlans, getPlanPriceLabel } from '../lib/packages-data';
 import { getServiceBySlug } from '../lib/services-data';
 import { getAttributionData } from '../lib/analytics/attribution';
@@ -222,6 +222,7 @@ export default function ServiceLeadForm({ serviceTitle, serviceSlug }) {
       content_name: interestedPlanLabel || activeService,
       lead_id: result.leadId || '',
     });
+    trackLinkedInConversion('mainSchedule');
 
     clearSessionId(storageKey);
     setStatus({

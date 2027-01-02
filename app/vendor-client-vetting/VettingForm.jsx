@@ -1,6 +1,6 @@
 'use client';
 import React, { useState, useRef, useEffect } from 'react';
-import { trackLeadSubmission, trackMetaEvent } from '../../lib/analytics/events';
+import { trackLeadSubmission, trackMetaEvent, trackLinkedInConversion } from '../../lib/analytics/events';
 import { getAttributionData } from '../../lib/analytics/attribution';
 import { getOrCreateSessionId, clearSessionId } from '../../lib/draft-client';
 
@@ -74,11 +74,13 @@ export default function VettingForm() {
         form_name: 'vetting_enquiry',
         service_requested: `Vendor & Client Vetting - ${formData.role}`,
         company: formData.companyName,
+        linkedinConversionKey: 'vettingLead',
       });
       trackMetaEvent('Schedule', {
         content_name: `Vendor & Client Vetting - ${formData.role}`,
         lead_id: confirmedLeadId,
       });
+      trackLinkedInConversion('vettingSchedule');
       clearSessionId(VETTING_LEAD_STORAGE_KEY);
       leadIdRef.current = null;
       setSubmittedLeadId(confirmedLeadId);

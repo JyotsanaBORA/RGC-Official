@@ -30,7 +30,13 @@ import {
   trackLeadSubmission,
   trackServiceView,
   trackCareerSubmission,
+  trackHiringApplicationSubmitted,
+  trackContactClick,
+  trackLinkedInPageView,
+  trackLinkedInConversion,
+  trackAdLandingLinkedInEvent,
 } from '../lib/analytics/events.js';
+import { ANALYTICS_CONFIG } from '../lib/analytics/config.js';
 import {
   extractCampaignParams,
   initAttribution,
@@ -759,6 +765,122 @@ describe('Meta Pixel events & attribution persistence', () => {
 
     const trackerSrc = readText('components/MetaPixelTracker.jsx');
     assert.match(trackerSrc, /trackMetaEvent\(['"]PageView['"]\)/);
+  });
+});
+
+describe('LinkedIn Insight Tag events & li_fat_id attribution', () => {
+  it('fires window.lintrk conversions when configured and safely no-ops when conversion_id is unset', () => {
+    const prevWindow = global.window;
+    const prevConversions = { ...ANALYTICS_CONFIG.linkedinConversions };
+    const lintrkCalls = [];
+    const fbCalls = [];
+    const dataLayer = [];
+
+    global.window = {
+      dataLayer,
+      fbq: (...args) => fbCalls.push(args),
+      lintrk: (...args) => lintrkCalls.push(args),
+    };
+
+    try {
+      // Unset conversion keys should not dispatch lintrk
+      ANALYTICS_CONFIG.linkedinConversions.mainLead = null;
+      trackLeadSubmission({ service: 'Bookkeeping' });
+      assert.equal(lintrkCalls.length, 0);
+
+      // Configured split conversion IDs should dispatch exact conversion_id payloads
+      ANALYTICS_CONFIG.linkedinConversions.mainLead = 1001;
+      ANALYTICS_CONFIG.linkedinConversions.vettingLead = 1002;
+      ANALYTICS_CONFIG.linkedinConversions.mainViewContent = 1003;
+      ANALYTICS_CONFIG.linkedinConversions.hiringSubmitApplication = 1004;
+      ANALYTICS_CONFIG.linkedinConversions.hiringCompleteRegistration = 1005;
+      ANALYTICS_CONFIG.linkedinConversions.mainContact = 1006;
+      ANALYTICS_CONFIG.linkedinConversions.adsBookkeepingLead = 2001;
+      ANALYTICS_CONFIG.linkedinConversions.adsSoftwareLead = 3001;
+
+      trackLinkedInPageView();
+      trackLeadSubmission({ service: 'Bookkeeping' });
+      trackLeadSubmission({ service: 'Vendor & Client Vetting', linkedinConversionKey: 'vettingLead' });
+      trackServiceView({ slug: 'bookkeeping', title: 'Bookkeeping', category: 'Finance' });
+      trackHiringApplicationSubmitted({ position: 'Analyst', applicationId: 'app-1' });
+      trackContactClick('whatsapp', '+919818224995');
+      trackAdLandingLinkedInEvent('bookkeeping', 'Lead');
+      trackAdLandingLinkedInEvent('software', 'Lead');
+      trackLinkedInConversion('nonExistentKey');
+
+      assert.deepEqual(lintrkCalls, [
+        ['track'],
+        ['track', { conversion_id: 1001 }],
+        ['track', { conversion_id: 1002 }],
+        ['track', { conversion_id: 1003 }],
+        ['track', { conversion_id: 1004 }],
+        ['track', { conversion_id: 1005 }],
+        ['track', { conversion_id: 1006 }],
+        ['track', { conversion_id: 2001 }],
+        ['track', { conversion_id: 3001 }],
+      ]);
+    } finally {
+      Object.assign(ANALYTICS_CONFIG.linkedinConversions, prevConversions);
+      global.window = prevWindow;
+    }
+  });
+
+  it('persists LinkedIn li_fat_id across visits and wires Insight Tag across layout and event components', () => {
+    const prevWindow = global.window;
+    const prevSessionDesc = Object.getOwnPropertyDescriptor(globalThis, 'sessionStorage');
+    const prevLocalDesc = Object.getOwnPropertyDescriptor(globalThis, 'localStorage');
+    const prevDocument = global.document;
+
+    const makeStorage = () => {
+      const store = new Map();
+      return {
+        getItem: (k) => (store.has(k) ? store.get(k) : null),
+        setItem: (k, v) => store.set(k, String(v)),
+        clear: () => store.clear(),
+      };
+    };
+
+    const sessionStore = makeStorage();
+    const localStore = makeStorage();
+    Object.defineProperty(globalThis, 'sessionStorage', { value: sessionStore, configurable: true });
+    Object.defineProperty(globalThis, 'localStorage', { value: localStore, configurable: true });
+    global.document = { referrer: '' };
+    global.window = {
+      location: { pathname: '/ads-landing-pages/meta/bookkeeping-and-accountancy', search: '?li_fat_id=li_click_789' },
+    };
+
+    try {
+      const first = initAttribution();
+      assert.equal(first.source, 'linkedin');
+      assert.equal(first.medium, 'paid_social');
+      assert.equal(first.li_fat_id, 'li_click_789');
+
+      sessionStore.clear();
+      global.window.location = { pathname: '/contact', search: '' };
+      const returned = initAttribution();
+      assert.equal(returned.li_fat_id, 'li_click_789');
+      assert.equal(getAttributionData().li_fat_id, 'li_click_789');
+    } finally {
+      global.window = prevWindow;
+      if (prevSessionDesc) Object.defineProperty(globalThis, 'sessionStorage', prevSessionDesc);
+      else delete globalThis.sessionStorage;
+      if (prevLocalDesc) Object.defineProperty(globalThis, 'localStorage', prevLocalDesc);
+      else delete globalThis.localStorage;
+      global.document = prevDocument;
+    }
+
+    assert.match(readText('components/LinkedInInsightTag.jsx'), /snap\.licdn\.com\/li\.lms-analytics\/insight\.min\.js/);
+    assert.match(readText('app/layout.jsx'), /<LinkedInInsightTag\s*\/>/);
+    assert.match(readText('components/MetaPixelTracker.jsx'), /trackLinkedInPageView\(\)/);
+    assert.match(readText('components/ContactSection.jsx'), /trackLinkedInConversion\(['"]mainSchedule['"]\)/);
+    assert.match(readText('components/MotionContact.jsx'), /trackLinkedInConversion\(['"]mainSchedule['"]\)/);
+    assert.match(readText('components/ServiceLeadForm.jsx'), /trackLinkedInConversion\(['"]mainSchedule['"]\)/);
+    assert.match(readText('app/vendor-client-vetting/VettingForm.jsx'), /trackLinkedInConversion\(['"]vettingSchedule['"]\)/);
+    assert.match(readText('app/ads-landing-pages/meta/bookkeeping-and-accountancy/v1/BookkeepingMetaClient.jsx'), /trackAdLandingLinkedInEvent\(['"]bookkeeping['"]/);
+    assert.match(readText('app/ads-landing-pages/meta/bookkeeping-and-accountancy/v2/BookkeepingMetaClientV2.jsx'), /trackAdLandingLinkedInEvent\(['"]bookkeeping['"]/);
+    assert.match(readText('app/ads-landing-pages/meta/software-development/v1/SoftwareDevMetaClient.jsx'), /trackAdLandingLinkedInEvent\(['"]software['"]/);
+    assert.match(readText('app/ads-landing-pages/meta/software-development/v2/SoftwareDevMetaClientV2.jsx'), /trackAdLandingLinkedInEvent\(['"]software['"]/);
+    assert.match(readText('app/privacy-policy/page.jsx'), /LinkedIn Insight Tag/);
   });
 });
 
